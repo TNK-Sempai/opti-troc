@@ -1,0 +1,103 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { countryLabels, euros, homeListings } from '@/lib/copy/home'
+import type { HomeListingCard } from './home-data'
+import { ChevronIcon } from './HomeIcons'
+import s from './home.module.css'
+
+interface HomeListingRailProps {
+  title: string
+  cards: HomeListingCard[]
+  /** Prix visibles seulement pour les membres validés (même règle que /shop). */
+  showPrices: boolean
+  /** Ventes récentes : badge Vendue, prix grisé, pas de lien (fiche pas encore publique). */
+  sold?: boolean
+  link?: { href: string; label: string }
+}
+
+function cardTitle(card: HomeListingCard) {
+  if (card.type === 'lot') return homeListings.lotTitle(card.brand)
+  return [card.brand, card.model].filter(Boolean).join(' ')
+}
+
+function cardSpec(card: HomeListingCard) {
+  if (card.type === 'lot') {
+    return card.lotRefs > 0 ? homeListings.lotSpec(card.lotPieces, card.lotRefs) : null
+  }
+  return card.calibre
+}
+
+function cardBadge(card: HomeListingCard, sold: boolean) {
+  if (sold) return homeListings.soldBadge
+  if (card.type === 'lot') {
+    return card.lotPieces > 0 ? `${homeListings.lotBadge} · ${card.lotPieces}` : homeListings.lotBadge
+  }
+  return card.state ? homeListings.states[card.state] ?? null : null
+}
+
+function CardBody({ card, showPrices, sold }: { card: HomeListingCard; showPrices: boolean; sold: boolean }) {
+  const title = cardTitle(card)
+  const spec = cardSpec(card)
+  const badge = cardBadge(card, sold)
+  const where = card.city || (card.country ? countryLabels[card.country] ?? card.country : '')
+
+  return (
+    <>
+      <span className={s.pcMedia}>
+        {card.photoUrl ? (
+          <Image src={card.photoUrl} alt={title} fill sizes="(max-width: 700px) 76vw, 300px" />
+        ) : (
+          <span className={s.pcEmpty}>{homeListings.photoMissing}</span>
+        )}
+        {badge && <span className={`${s.tag} ${sold ? s.tagSold : ''}`}>{badge}</span>}
+      </span>
+      <span>
+        <span className={s.pcT}>{title}</span>
+        <span className={`${s.pcS} ${s.pcSpec}`}>{spec}</span>
+      </span>
+      <span className={s.pcFoot}>
+        {showPrices && card.price != null ? (
+          <span className={s.pcP}>{euros(Number(card.price))}</span>
+        ) : (
+          <span className={s.pcHidden}>{homeListings.priceHidden}</span>
+        )}
+        {where && <span className={s.hint}>{where}</span>}
+      </span>
+    </>
+  )
+}
+
+export function HomeListingRail({ title, cards, showPrices, sold = false, link }: HomeListingRailProps) {
+  if (cards.length === 0) return null
+
+  return (
+    <section className={`${s.bgW} ${s.sec} ${s.railSec} ${sold ? s.railSecNext : ''}`}>
+      <div className={s.wl}>
+        <div className={s.railHead}>
+          <h2 className={`${s.disp} ${s.dM} ${s.rv}`}>{title}</h2>
+          {link && (
+            <Link href={link.href} className={`${s.tl} ${s.rv}`}>
+              {link.label}
+              <ChevronIcon />
+            </Link>
+          )}
+        </div>
+        <ul className={s.rail}>
+          {cards.map((card) => (
+            <li key={card.id} className={`${s.railItem} ${s.rv}`}>
+              {sold ? (
+                <div className={`${s.pc} ${s.pcSold}`}>
+                  <CardBody card={card} showPrices={showPrices} sold />
+                </div>
+              ) : (
+                <Link href={`/listing/${card.id}`} className={s.pc}>
+                  <CardBody card={card} showPrices={showPrices} sold={false} />
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

@@ -8,6 +8,12 @@
 /** Formule annuelle, en euros. */
 export const ANNUAL_PRICE_EUROS = 129
 
+/** Formule mensuelle, en euros. */
+export const MONTHLY_PRICE_EUROS = 14.99
+
+/** Frais de souscription de l'offre de lancement, en euros. */
+export const EARLY_BIRD_FEE_EUROS = 3
+
 /**
  * Prix de la première année avec un code promo en pourcentage, arrondi au
  * centime comme Stripe (ex. 10 % de 129 = 116.10).
