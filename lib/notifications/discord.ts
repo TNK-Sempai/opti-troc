@@ -306,7 +306,11 @@ interface NotifyAdminContactMessageArgs {
   subject: string
   message: string
   company?: string | null
+  /** Expéditeur connecté et abonné (actif ou en essai) : support prioritaire. */
+  priority?: boolean
 }
+
+const CONTACT_PRIORITY_LABEL = 'Prioritaire : membre abonné'
 
 /**
  * Prévient les admins d'un nouveau message du formulaire de contact.
@@ -320,6 +324,7 @@ export async function notifyAdminContactMessage({
   subject,
   message,
   company,
+  priority = false,
 }: NotifyAdminContactMessageArgs): Promise<void> {
   try {
     const webhookUrl = process.env.DISCORD_WEBHOOK_URL
@@ -343,10 +348,13 @@ export async function notifyAdminContactMessage({
         allowed_mentions: { parse: [] },
         embeds: [
           {
-            title: '✉️ Nouveau message de contact',
+            title: priority
+              ? `⭐ ${CONTACT_PRIORITY_LABEL} · Nouveau message de contact`
+              : '✉️ Nouveau message de contact',
             url: adminLink,
             color: EMBED_COLOR,
             fields: [
+              ...(priority ? [{ name: 'Priorité', value: CONTACT_PRIORITY_LABEL, inline: false }] : []),
               { name: 'Nom', value: truncate(name, 256) || '-', inline: true },
               { name: 'Email', value: truncate(email, 256) || '-', inline: true },
               ...(company ? [{ name: 'Entreprise', value: truncate(company, 256), inline: true }] : []),

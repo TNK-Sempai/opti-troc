@@ -348,7 +348,6 @@ export function ProfileForm({ profile, email }: ProfileFormProps) {
                   <SelectItem value="NL">🇳🇱 Pays-Bas</SelectItem>
                   <SelectItem value="LU">🇱🇺 Luxembourg</SelectItem>
                   <SelectItem value="FR">🇫🇷 France</SelectItem>
-                  <SelectItem value="CH">🇨🇭 Suisse</SelectItem>
                 </SelectContent>
               </Select>
               {form.formState.errors.country && (

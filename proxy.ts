@@ -44,25 +44,23 @@ export async function proxy(request: NextRequest) {
     return redirectResponse
   }
 
-  // Routes publiques
-  const publicRoutes = [
-    '/',
-    '/register',
-    '/register/success',
-    '/login',
-    '/forgot-password',
-    '/shop',
-    '/about',
-    '/contact',
-    '/want-to-buy',
+  // Seuls ces préfixes exigent une session (et suivent le parcours selon le
+  // statut du compte). Tout le reste est public : pages vitrine, annonces,
+  // pages légales, /api/* (webhook Stripe compris, chaque route vérifie
+  // elle-même), et les adresses inconnues, qui arrivent sur la page 404.
+  const protectedPrefixes = [
+    '/dashboard',   // espace membre
+    '/admin',       // panneau d'administration
+    '/onboarding',  // dossier professionnel, page d'attente
+    '/inscription', // choix de la formule, retour de Stripe
+    '/auth',        // pages compte refusé ou suspendu
   ]
 
-  const isPublicRoute = publicRoutes.includes(pathname) ||
-                        pathname.startsWith('/listing/') ||
-                        pathname.startsWith('/legal/') ||
-                        pathname.startsWith('/api/')
+  const isProtectedRoute = protectedPrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  )
 
-  if (isPublicRoute) {
+  if (!isProtectedRoute) {
     return supabaseResponse
   }
 

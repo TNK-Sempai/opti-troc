@@ -1,4 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { LegalMarkdown } from '@/components/legal/LegalMarkdown'
+import { CGV_ABONNEMENT_MARKDOWN, CGV_ABONNEMENT_TITLE } from '@/lib/legal/cgv-abonnement'
 
 export default function CGVPage() {
   return (
@@ -63,6 +65,15 @@ export default function CGVPage() {
             <p>
               Les garanties applicables sont celles prévues par le Code de commerce pour les ventes entre professionnels.
             </p>
+          </CardContent>
+        </Card>
+
+        <Card id="abonnement" className="mb-6 bg-off-white border-light-grey scroll-mt-20">
+          <CardHeader>
+            <CardTitle className="text-pine-teal font-serif">{CGV_ABONNEMENT_TITLE}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm text-dark-grey">
+            <LegalMarkdown source={CGV_ABONNEMENT_MARKDOWN} />
           </CardContent>
         </Card>
 

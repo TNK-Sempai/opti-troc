@@ -31,7 +31,8 @@ import {
   listingTypeLabels,
   NEW_STATES,
 } from '@/lib/copy/listing';
-import { shopCopy } from '@/lib/copy/shop';
+import { shopCopy } from '@/lib/copy/shop'
+import { notFoundMeta } from '@/lib/copy/notfound';
 import s from '@/components/shop/shop.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -65,7 +66,8 @@ function initials(name: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const listing = await getPublicListing(id);
-  if (!listing) return {};
+  // Annonce introuvable : même titre que la page 404.
+  if (!listing) return { title: notFoundMeta.title };
   return {
     title: listingCopy.metaTitle(listingTitle(listing)),
     // Une annonce vendue reste accessible par son lien mais n'est pas indexée.

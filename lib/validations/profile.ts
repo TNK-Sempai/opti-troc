@@ -23,7 +23,7 @@ export const profileSchema = z.object({
   shopAddress: z.string().min(5, 'Adresse complète requise'),
   city: z.string().min(2, 'Ville requise'),
   postalCode: z.string().min(4, 'Code postal requis'),
-  country: z.enum(['BE', 'NL', 'LU', 'FR', 'CH'], {
+  country: z.enum(['BE', 'NL', 'LU', 'FR'], {
     required_error: 'Veuillez sélectionner un pays',
   }),
   vatNumber: z

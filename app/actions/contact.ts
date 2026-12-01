@@ -2,6 +2,8 @@
 
 import { after } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { createClient } from '@/lib/supabase/server'
+import { hasActiveSubscription } from '@/lib/subscription'
 import { logError } from '@/lib/logger'
 import { notifyAdminContactMessage } from '@/lib/notifications/discord'
 import { CONTACT_INBOX, sendEmail } from '@/lib/email'
@@ -60,6 +62,30 @@ async function emailContactMessage(data: ContactData): Promise<void> {
   })
 }
 
+/**
+ * Support prioritaire : l'expéditeur est connecté et son abonnement est
+ * actif ou en essai. Ne lève jamais : en cas d'erreur, message normal.
+ */
+async function isSubscribedSender(): Promise<boolean> {
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) return false
+    const { data: profile, error } = await supabaseAdmin
+      .from('user_profiles')
+      .select('subscription_status')
+      .eq('id', user.id)
+      .maybeSingle()
+    if (error) throw error
+    return hasActiveSubscription(profile?.subscription_status)
+  } catch (error) {
+    logError('submitContactMessage.priority', error)
+    return false
+  }
+}
+
 export async function submitContactMessage(formData: FormData) {
 
   const data: ContactData = {
@@ -87,7 +113,8 @@ export async function submitContactMessage(formData: FormData) {
   // Message enregistré : on prévient l'équipe (Discord et email). after()
   // sort ces envois de la réponse, et aucune des deux fonctions ne lève :
   // un échec de notification ne fait pas échouer le formulaire.
-  after(() => notifyAdminContactMessage(data))
+  const priority = await isSubscribedSender()
+  after(() => notifyAdminContactMessage({ ...data, priority }))
   after(() => emailContactMessage(data))
 
   return { success: true }

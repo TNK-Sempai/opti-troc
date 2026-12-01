@@ -111,11 +111,10 @@ export const footerCopy = {
 } as const
 
 /**
- * Routes annoncées dans les textes mais pas encore créées. Leurs liens sont
- * masqués. Pour réactiver Tarifs : retirer '/tarifs' de cette liste une fois
- * la page créée.
+ * Routes annoncées dans les textes mais pas encore créées : leurs liens sont
+ * masqués. Ajouter ici une route future, la retirer une fois la page créée.
  */
-export const PENDING_ROUTES: readonly string[] = ['/tarifs']
+export const PENDING_ROUTES: readonly string[] = []
 
 export function isLinkAvailable(link: CopyLink): boolean {
   return !PENDING_ROUTES.includes(link.href)

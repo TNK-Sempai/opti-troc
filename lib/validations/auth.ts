@@ -25,7 +25,7 @@ export type SimpleRegistrationForm = z.infer<typeof simpleRegistrationSchema>
 // Étape 1 : Informations entreprise
 export const onboardingCompanySchema = z.object({
   companyName: z.string().min(2, 'Le nom de société doit contenir au moins 2 caractères'),
-  country: z.enum(['BE', 'NL', 'LU', 'FR', 'CH'], {
+  country: z.enum(['BE', 'NL', 'LU', 'FR'], {
     required_error: 'Veuillez sélectionner un pays',
   }),
   companyNumber: z.string().min(5, 'Numéro d\'entreprise invalide'),

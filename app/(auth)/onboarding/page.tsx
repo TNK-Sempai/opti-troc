@@ -208,7 +208,6 @@ export default function OnboardingPage() {
                       <SelectItem value="NL">🇳🇱 Pays-Bas</SelectItem>
                       <SelectItem value="LU">🇱🇺 Luxembourg</SelectItem>
                       <SelectItem value="FR">🇫🇷 France</SelectItem>
-                      <SelectItem value="CH">🇨🇭 Suisse</SelectItem>
                     </SelectContent>
                   </Select>
                   {step1Form.formState.errors.country && (
