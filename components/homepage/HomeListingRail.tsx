@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { countryLabels, euros, homeListings } from '@/lib/copy/home'
+import { listingStateLabels } from '@/lib/copy/listing'
 import type { HomeListingCard } from './home-data'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
@@ -10,7 +11,7 @@ interface HomeListingRailProps {
   cards: HomeListingCard[]
   /** Prix visibles seulement pour les membres validés (même règle que /shop). */
   showPrices: boolean
-  /** Ventes récentes : badge Vendue, prix grisé, pas de lien (fiche pas encore publique). */
+  /** Ventes récentes : badge Vendue, prix grisé ; la fiche reste accessible par son lien. */
   sold?: boolean
   link?: { href: string; label: string }
 }
@@ -32,7 +33,7 @@ function cardBadge(card: HomeListingCard, sold: boolean) {
   if (card.type === 'lot') {
     return card.lotPieces > 0 ? `${homeListings.lotBadge} · ${card.lotPieces}` : homeListings.lotBadge
   }
-  return card.state ? homeListings.states[card.state] ?? null : null
+  return card.state ? listingStateLabels[card.state] ?? null : null
 }
 
 function CardBody({ card, showPrices, sold }: { card: HomeListingCard; showPrices: boolean; sold: boolean }) {
@@ -85,15 +86,9 @@ export function HomeListingRail({ title, cards, showPrices, sold = false, link }
         <ul className={s.rail}>
           {cards.map((card) => (
             <li key={card.id} className={`${s.railItem} ${s.rv}`}>
-              {sold ? (
-                <div className={`${s.pc} ${s.pcSold}`}>
-                  <CardBody card={card} showPrices={showPrices} sold />
-                </div>
-              ) : (
-                <Link href={`/listing/${card.id}`} className={s.pc}>
-                  <CardBody card={card} showPrices={showPrices} sold={false} />
-                </Link>
-              )}
+              <Link href={`/listing/${card.id}`} className={`${s.pc} ${sold ? s.pcSold : ''}`}>
+                <CardBody card={card} showPrices={showPrices} sold={sold} />
+              </Link>
             </li>
           ))}
         </ul>

@@ -18,12 +18,21 @@ interface ContactSellerButtonProps {
   listingId: string
   sellerName: string
   listingTitle: string
+  /** Libellé du bouton d'ouverture. Par défaut : "Contacter". */
+  label?: string
+  /** Classes du bouton d'ouverture, à la place de l'habillage par défaut. */
+  className?: string
 }
+
+const DEFAULT_TRIGGER_CLASS =
+  'w-full h-9 text-sm font-semibold bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800'
 
 export function ContactSellerButton({
   listingId,
   sellerName,
   listingTitle,
+  label = 'Contacter',
+  className = DEFAULT_TRIGGER_CLASS,
 }: ContactSellerButtonProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -74,9 +83,9 @@ export function ContactSellerButton({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full h-9 text-sm font-semibold bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800">
+        <Button className={className}>
           <MessageCircle className="w-4 h-4 mr-1.5" />
-          Contacter
+          {label}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">

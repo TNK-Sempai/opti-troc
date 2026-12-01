@@ -8,6 +8,7 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { getLaunchOfferCounts } from '@/lib/launch-offer'
 import { logError } from '@/lib/logger'
+import { formatCalibre } from '@/lib/copy/listing'
 
 /** En dessous, l'accueil reste en état de lancement (pas de rangée d'annonces). */
 export const HOME_LISTINGS_THRESHOLD = 6
@@ -17,7 +18,8 @@ export const HOME_WANTED_THRESHOLD = 3
 const LATEST_LIMIT = 10
 const WANTED_LIMIT = 3
 const SOLD_LIMIT = 4
-const SOLD_WINDOW_MS = 48 * 60 * 60 * 1000
+/** Fenêtre de la rangée Vendues récemment (accueil et /shop). */
+export const SOLD_WINDOW_MS = 48 * 60 * 60 * 1000
 
 export interface HomeListingCard {
   id: string
@@ -25,6 +27,7 @@ export interface HomeListingCard {
   brand: string | null
   model: string | null
   state: string | null
+  reference: string | null
   price: number | null
   /** Calibre "50 □ 19 · 145", seulement s'il est renseigné. */
   calibre: string | null
@@ -33,6 +36,8 @@ export interface HomeListingCard {
   photoUrl: string | null
   city: string | null
   country: string | null
+  /** Date de vente (annonces vendues), sinon null. */
+  soldAt: string | null
 }
 
 export interface HomeWantedItem {
@@ -55,29 +60,32 @@ export interface HomeData {
   wanted: HomeWantedItem[]
 }
 
-const LISTING_COLUMNS = `
-  id, listing_type,
-  unit_listings(brand, model, price, state, size_lens, size_bridge, size_temple),
-  lot_listings(total_price, lot_items(brand, quantity)),
+/**
+ * Colonnes d'une carte d'annonce (accueil, /shop, fiche). Jamais de nom,
+ * d'e-mail ni d'identifiant de vendeur : seulement sa ville et son pays.
+ * `inner` transforme une jointure en filtre (seules les annonces qui ont
+ * une ligne liée correspondante sont gardées).
+ */
+export function listingCardColumns(inner: { unit?: boolean; lot?: boolean } = {}) {
+  return `
+  id, listing_type, sold_at,
+  unit_listings${inner.unit ? '!inner' : ''}(brand, model, reference, price, state, size_lens, size_bridge, size_temple),
+  lot_listings${inner.lot ? '!inner' : ''}(total_price, lot_items(brand, quantity)),
   listing_photos(photo_url, is_primary, display_order),
   user_profiles!listings_user_id_fkey(city, country)
 `
+}
+
+const LISTING_COLUMNS = listingCardColumns()
 
 function one<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) return value[0] ?? null
   return value ?? null
 }
 
-function formatCalibre(lens?: string | null, bridge?: string | null, temple?: string | null) {
-  if (!lens) return null
-  let text = bridge ? `${lens} □ ${bridge}` : lens
-  if (temple) text += ` · ${temple}`
-  return text
-}
-
 // Les jointures imbriquées ne sont pas typées finement par le client Supabase.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function toCard(row: any): HomeListingCard {
+export function toCard(row: any): HomeListingCard {
   const unit = one(row.unit_listings)
   const lot = one(row.lot_listings)
   const seller = one(row.user_profiles)
@@ -96,6 +104,7 @@ function toCard(row: any): HomeListingCard {
     brand: isUnit ? unit?.brand ?? null : brands.size === 1 ? [...brands][0] : null,
     model: isUnit ? unit?.model ?? null : null,
     state: isUnit ? unit?.state ?? null : null,
+    reference: isUnit ? unit?.reference ?? null : null,
     price: isUnit ? unit?.price ?? null : lot?.total_price ?? null,
     calibre: isUnit ? formatCalibre(unit?.size_lens, unit?.size_bridge, unit?.size_temple) : null,
     lotPieces: items.reduce((sum, i) => sum + (i.quantity ?? 0), 0),
@@ -103,6 +112,7 @@ function toCard(row: any): HomeListingCard {
     photoUrl: photo?.photo_url ?? null,
     city: seller?.city ?? null,
     country: seller?.country ?? null,
+    soldAt: row.sold_at ?? null,
   }
 }
 
@@ -132,7 +142,8 @@ async function loadLatest(): Promise<HomeListingCard[]> {
   return (data ?? []).map(toCard)
 }
 
-async function loadSold(): Promise<HomeListingCard[]> {
+/** Annonces vendues depuis moins de 48 h, 4 au plus (accueil et /shop). */
+export async function loadSold(): Promise<HomeListingCard[]> {
   const since = new Date(Date.now() - SOLD_WINDOW_MS).toISOString()
   const { data, error } = await supabaseAdmin
     .from('listings')

@@ -149,13 +149,6 @@ export const homeListings = {
     `${pieces} ${pieces > 1 ? 'pièces' : 'pièce'} · ${refs} réf.`,
   priceHidden: 'Prix réservé aux membres',
   photoMissing: 'Photo à venir',
-  /** Mêmes libellés que la liste des annonces (components/shop/ListingCard.tsx). */
-  states: {
-    neuf_etiquette: 'Neuf',
-    neuf_sans_etiquette: 'Comme neuf',
-    tres_bon: 'Bon',
-    bon: 'Correct',
-  } as Record<string, string>,
 } as const
 
 /** Pays du demandeur ou du vendeur, quand la ville manque. */
