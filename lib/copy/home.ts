@@ -56,8 +56,8 @@ export const homeSearch = {
   title2: 'qu’un client attend.',
   action: '/shop',
   param: 'search',
-  label: 'Rechercher une marque, un modèle ou une référence',
-  placeholder: 'Marque, modèle ou référence',
+  label: 'Rechercher une marque, un modèle, une référence ou un calibre',
+  placeholder: 'Marque, modèle, référence ou calibre',
   submit: 'Rechercher',
   launchHint:
     'Les premières annonces sont en cours de publication. En attendant, publiez une recherche : les confrères qui ont la monture vous écrivent.',

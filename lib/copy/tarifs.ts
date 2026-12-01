@@ -99,6 +99,7 @@ export const tarifsCopy = {
       { t: 'Publier des annonces à l’unité', d: 'Sans limite de nombre, jusqu’à 5 photos chacune', visitor: false },
       { t: 'Publier des lots de déstockage', d: 'Prix global, vente partielle possible, jusqu’à 10 photos', visitor: false },
       { t: 'Publier vos recherches', d: 'Le modèle qu’un client attend, avec votre budget', visitor: false },
+      { t: 'Être prévenu des correspondances par e-mail', d: 'Quand une annonce répond à l’une de vos recherches', visitor: false },
       { t: 'Répondre aux recherches', d: 'Proposer votre stock aux confrères qui cherchent', visitor: false },
       { t: 'Catalogue marques et modèles', d: 'Pour remplir vos annonces sans tout taper', visitor: false },
       { t: 'Entreprise vérifiée', d: 'Mention visible sur la fiche de chacune de vos annonces', visitor: false },

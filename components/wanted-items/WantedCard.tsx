@@ -1,0 +1,75 @@
+import Link from 'next/link'
+import { ContactBuyerButton } from '@/components/messages/ContactBuyerButton'
+import { countryLabels, euros } from '@/lib/copy/home'
+import { relativeDay, wantedCalibre, wantedPublicCopy as c } from '@/lib/copy/wanted'
+import type { PublicWantedItem } from './wanted-data'
+import s from '@/components/shop/shop.module.css'
+import w from './wanted.module.css'
+
+interface WantedCardProps {
+  item: PublicWantedItem
+  /** Membre validé et abonné : peut répondre (même règle qu'avant). */
+  isValidated: boolean
+  isLoggedIn: boolean
+}
+
+/** "Namur, BE" : ville et code pays, jamais le nom du demandeur. */
+function placeOf(item: PublicWantedItem) {
+  return [item.city, item.country].filter(Boolean).join(', ')
+}
+
+export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
+  const title = [item.brand, item.model].filter(Boolean).join(' ')
+  const spec = [
+    item.reference ? `${c.ref} ${item.reference}` : null,
+    wantedCalibre(item.sizeLens, item.sizeBridge, item.sizeTemple),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const place = placeOf(item)
+  const placeLabel = item.city || (item.country ? countryLabels[item.country] ?? item.country : '')
+
+  return (
+    <article className={`${s.panel} ${w.item}`}>
+      <div className={w.itemHead}>
+        <span className={s.hint}>{relativeDay(item.createdAt)}</span>
+      </div>
+      <div>
+        <h2 className={w.itemTitle}>{title}</h2>
+        {spec && <span className={w.itemSpec}>{spec}</span>}
+      </div>
+      {item.description && <p className={w.itemNote}>{item.description}</p>}
+      <div className={w.itemFoot}>
+        <span className={w.budget}>
+          <span className={s.hint}>{c.budget}</span>
+          <span className={w.budgetValue}>{item.maxPrice != null ? euros(Number(item.maxPrice)) : c.noBudget}</span>
+        </span>
+        {place && <span className={s.where}>{place}</span>}
+        <div className={w.itemAction}>
+          {/* Logique de réponse inchangée : propre recherche, membre validé, connecté, visiteur. */}
+          {item.isOwn ? (
+            <button type="button" disabled className={`${s.btn} ${s.btnLine} ${w.btnSm} ${s.btnBlock}`}>
+              {c.own}
+            </button>
+          ) : isValidated ? (
+            <ContactBuyerButton
+              wantedItemId={item.id}
+              buyerName={c.buyerLabel(placeLabel)}
+              itemTitle={title}
+              label={c.reply}
+              className={`${s.btn} ${s.btnLine} ${w.btnSm} ${s.btnBlock}`}
+            />
+          ) : isLoggedIn ? (
+            <button type="button" disabled className={`${s.btn} ${s.btnLine} ${w.btnSm} ${s.btnBlock}`}>
+              {c.locked}
+            </button>
+          ) : (
+            <Link href={c.login.href} className={`${s.btn} ${s.btnLine} ${w.btnSm} ${s.btnBlock}`}>
+              {c.login.label}
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}

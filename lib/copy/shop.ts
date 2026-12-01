@@ -26,8 +26,8 @@ export const shopCopy = {
   subtitle: 'Montures et lots en déstockage, vendus par des opticiens vérifiés',
 
   search: {
-    label: 'Rechercher une marque, un modèle ou une référence',
-    placeholder: 'Marque, modèle ou référence',
+    label: 'Rechercher une marque, un modèle, une référence ou un calibre',
+    placeholder: 'Marque, modèle, référence ou calibre',
   },
 
   sort: {

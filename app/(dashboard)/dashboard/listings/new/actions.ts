@@ -1,10 +1,12 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { canAccessApp, isPastDue } from '@/lib/subscription'
 import { logError, logInfo } from '@/lib/logger'
+import { sendWantedMatchAlerts } from '@/lib/wanted-alerts'
 
 /**
  * Refus de création d'annonce, ou null si autorisé. canAccessApp accepte
@@ -229,6 +231,12 @@ export async function createUnitListing(data: {
         throw photosError
       }
     }
+
+    // Annonce publiée : alerte e-mail aux demandeurs dont une recherche
+    // correspond (notifications créées par le déclencheur en base). Hors de
+    // la réponse, et sans effet sur la publication en cas d'échec.
+    const publishedId = listing.id as string
+    after(() => sendWantedMatchAlerts(publishedId, new Date(0)))
 
     revalidatePath('/dashboard')
     revalidatePath('/dashboard/listings')

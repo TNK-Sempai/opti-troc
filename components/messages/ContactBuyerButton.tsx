@@ -18,12 +18,21 @@ interface ContactBuyerButtonProps {
   wantedItemId: string
   buyerName: string
   itemTitle: string
+  /** Libellé du bouton d'ouverture. Par défaut : "J'ai cette paire". */
+  label?: string
+  /** Classes du bouton d'ouverture, à la place de l'habillage par défaut. */
+  className?: string
 }
+
+const DEFAULT_TRIGGER_CLASS =
+  'w-full text-sm font-semibold bg-gradient-to-r from-pine-teal to-hunter-green hover:from-hunter-green hover:to-hunter-green'
 
 export function ContactBuyerButton({
   wantedItemId,
   buyerName,
   itemTitle,
+  label = "J'ai cette paire",
+  className = DEFAULT_TRIGGER_CLASS,
 }: ContactBuyerButtonProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -74,12 +83,9 @@ export function ContactBuyerButton({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          className="w-full text-sm font-semibold bg-gradient-to-r from-pine-teal to-hunter-green hover:from-hunter-green hover:to-hunter-green"
-          size="sm"
-        >
+        <Button className={className} size="sm">
           <MessageCircle className="w-4 h-4 mr-1.5" />
-          J'ai cette paire
+          {label}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">

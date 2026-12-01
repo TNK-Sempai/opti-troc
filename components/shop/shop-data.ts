@@ -16,7 +16,13 @@ import {
   toCard,
   type HomeListingCard,
 } from '@/components/homepage/home-data'
-import { containsPattern, splitSearchWords, unitSearchFilter } from './search-filter'
+import {
+  containsPattern,
+  extractLensCalibre,
+  lensCalibreValues,
+  splitSearchWords,
+  unitSearchFilter,
+} from './search-filter'
 
 export const SHOP_PAGE_SIZE = 12
 /** Au-delà, le bouton "Afficher plus" s'arrête (240 annonces affichées). */
@@ -120,7 +126,11 @@ export async function loadShopListings(
   f: ShopFilters
 ): Promise<{ cards: HomeListingCard[]; hasMore: boolean }> {
   // Les filtres propres aux montures à l'unité excluent les lots, comme avant.
-  const unitOnly = f.type === 'unit' || !!(f.brand || f.model || f.gender || f.category || f.state)
+  // Calibre verre saisi dans la recherche ("lindberg 52") : seules les
+  // montures à l'unité ont un calibre, donc les lots sont exclus.
+  const { lens, words } = extractLensCalibre(splitSearchWords(f.search))
+  const unitOnly =
+    f.type === 'unit' || lens !== null || !!(f.brand || f.model || f.gender || f.category || f.state)
   const lotOnly = f.type === 'lot' && !unitOnly
   const both = !unitOnly && !lotOnly
 
@@ -145,8 +155,11 @@ export async function loadShopListings(
     if (!unitOnly) query = query.lte('lot_listings.total_price', f.maxPrice)
   }
 
+  // Calibre verre à 1 mm près (size_lens est du texte : liste des valeurs exactes).
+  if (lens !== null) query = query.in('unit_listings.size_lens', lensCalibreValues(lens))
+
   // Chaque mot doit être trouvé (marque, modèle ou référence ; description d'un lot).
-  const words = splitSearchWords(f.search)
+
   const unitFilter = unitSearchFilter(words)
   if (unitFilter) {
     if (!lotOnly) query = query.or(unitFilter, { referencedTable: 'unit_listings' })

@@ -3,7 +3,9 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/auth-helpers'
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { sendEmail } from '@/lib/email'
+import { sendWantedMatchAlerts } from '@/lib/wanted-alerts'
 
 
 /** Le titre et la raison sont saisis par des humains : on échappe avant injection HTML. */
@@ -143,6 +145,9 @@ export async function reactivateListing(listingId: string) {
     return { success: false, error: auth.error }
   }
 
+  // Marge pour un éventuel décalage d'horloge entre le serveur et la base.
+  const reactivatedSince = new Date(Date.now() - 30_000)
+
   const { error } = await supabaseAdmin
     .from('listings')
     .update({ 
@@ -155,6 +160,10 @@ export async function reactivateListing(listingId: string) {
   if (error) {
     return { success: false, error: error.message }
   }
+
+  // Annonce de nouveau active : alerte e-mail pour les correspondances créées
+  // par le déclencheur de réactivation (annonces unitaires seulement).
+  after(() => sendWantedMatchAlerts(listingId, reactivatedSince))
 
   revalidatePath('/admin/listings')
   revalidatePath(`/admin/listings/${listingId}`)

@@ -47,3 +47,30 @@ export function unitSearchFilter(words: string[]): string | null {
   })
   return `and(${groups.join(',')})`
 }
+
+/** Calibre verre reconnu dans la saisie : nombre de 2 chiffres entre ces bornes. */
+const CALIBRE_MIN = 38
+const CALIBRE_MAX = 62
+
+/**
+ * Sépare un calibre verre des autres mots : le premier nombre de 2 chiffres
+ * entre 38 et 62 ("lindberg 52"). Il est cherché à 1 mm près ; les autres
+ * mots restent cherchés comme du texte.
+ */
+export function extractLensCalibre(words: string[]): { lens: number | null; words: string[] } {
+  const index = words.findIndex((word) => {
+    if (!/^\d{2}$/.test(word)) return false
+    const value = Number(word)
+    return value >= CALIBRE_MIN && value <= CALIBRE_MAX
+  })
+  if (index === -1) return { lens: null, words }
+  return { lens: Number(words[index]), words: words.filter((_, i) => i !== index) }
+}
+
+/**
+ * Valeurs exactes de size_lens (texte en base) acceptées pour un calibre,
+ * à 1 mm près : 52 donne ['51', '52', '53'].
+ */
+export function lensCalibreValues(lens: number): string[] {
+  return [lens - 1, lens, lens + 1].map(String)
+}
