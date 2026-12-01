@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -23,16 +24,17 @@ interface Plan {
 const PLANS: Plan[] = [
   {
     id: 'early_bird',
-    name: 'Early Bird',
-    price: '3 €',
-    period: 'pour 3 mois',
-    description: 'Offre de lancement : 1 par établissement, places limitées',
+    name: 'Offre de lancement',
+    // Prix affiché selon offer.feeWaived (voir le rendu).
+    price: '3 euros',
+    period: "aujourd'hui",
+    description:
+      'Renouvellement automatique, résiliable à tout moment. Une offre par numéro de TVA, places limitées.',
     features: [
       'Accès complet à la marketplace',
       'Annonces illimitées',
       'Messagerie professionnelle',
       'Support prioritaire',
-      'Badge Early Adopter',
     ],
     badge: 'Offre exclusive',
     badgeColor: 'bg-gold text-pine-teal',
@@ -59,13 +61,12 @@ const PLANS: Plan[] = [
     name: 'Annuel',
     price: '129 €',
     period: '/ an',
-    description: 'Économisez 51 € par rapport au mensuel',
+    description: 'Économisez 51 euros par rapport au mensuel',
     features: [
       'Accès complet à la marketplace',
       'Annonces illimitées',
       'Messagerie professionnelle',
       'Support prioritaire',
-      '2 mois offerts',
     ],
     badge: 'Meilleure valeur',
     badgeColor: 'bg-fern text-white',
@@ -74,15 +75,35 @@ const PLANS: Plan[] = [
   },
 ]
 
+/** Messages de repli si la réponse du checkout n'en contient pas. */
+const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
+  OFFER_FULL: "L'offre de lancement n'est plus disponible",
+  EARLY_BIRD_ALREADY_USED: "Votre compte a déjà bénéficié de l'offre de lancement",
+  VAT_ALREADY_USED: "Ce numéro de TVA a déjà bénéficié d'une offre",
+  VAT_REQUIRED: "Un numéro de TVA est nécessaire pour l'offre de lancement",
+  FREE_GONE: "Les 50 gratuités viennent d'être attribuées. L'offre reste à 3 euros.",
+}
+
+/** Codes après lesquels l'état de l'offre affiché n'est plus juste. */
+const OFFER_REFRESH_CODES = new Set([
+  'OFFER_FULL',
+  'EARLY_BIRD_ALREADY_USED',
+  'VAT_ALREADY_USED',
+  'FREE_GONE',
+])
+
 interface PlanSelectionClientProps {
   /** État calculé côté serveur (lib/launch-offer.ts). */
-  offer: { available: boolean; placesLeft: number }
+  offer: { available: boolean; placesLeft: number; feeWaived: boolean; freeLeft: number }
+  /** Date du prélèvement de 129 euros (jour 90), jj/mm/aaaa. */
+  chargeDateLabel: string
   displayName: string
 }
 
-export function PlanSelectionClient({ offer, displayName }: PlanSelectionClientProps) {
+export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: PlanSelectionClientProps) {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
 
   async function handleSelectPlan(planId: string) {
     // Garde en plus du `disabled` des boutons : ferme la fenêtre entre le clic
@@ -98,13 +119,28 @@ export function PlanSelectionClient({ offer, displayName }: PlanSelectionClientP
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: planId }),
+        body: JSON.stringify({
+          plan: planId,
+          // Le serveur refuse (FREE_GONE) si la gratuité affichée n'est plus
+          // disponible, plutôt que de facturer 3 euros sans prévenir.
+          expectFeeWaived: planId === 'early_bird' && offer.feeWaived,
+        }),
       })
 
       const data = await res.json()
 
       if (!res.ok) {
-        throw new Error(data.error || 'Erreur lors de la création de la session')
+        const code = typeof data.code === 'string' ? data.code : null
+        // L'offre a changé (gratuité ou places épuisées, TVA déjà utilisée) :
+        // on relit l'état côté serveur pour mettre à jour la carte.
+        if (code && OFFER_REFRESH_CODES.has(code)) {
+          router.refresh()
+        }
+        throw new Error(
+          data.error ||
+            (code ? CHECKOUT_ERROR_MESSAGES[code] : undefined) ||
+            'Erreur lors de la création de la session'
+        )
       }
 
       if (data.url) {
@@ -172,6 +208,10 @@ export function PlanSelectionClient({ offer, displayName }: PlanSelectionClientP
             const Icon = plan.icon
             const isLoading = loadingPlan === plan.id
             const isDisabled = loadingPlan !== null
+            const isLaunchOffer = plan.id === 'early_bird'
+            const isFree = isLaunchOffer && offer.feeWaived
+            const badge = isFree ? '3 euros offerts aux 50 premiers' : plan.badge
+            const price = isLaunchOffer ? (isFree ? '0 euro' : '3 euros') : plan.price
 
             return (
               <Card
@@ -184,17 +224,17 @@ export function PlanSelectionClient({ offer, displayName }: PlanSelectionClientP
                     : 'border border-light-grey shadow-lg hover:shadow-xl'
                 }`}
               >
-                {plan.badge && (
+                {badge && (
                   <div className="absolute top-0 left-0 right-0 flex justify-center">
                     <span
                       className={`${plan.badgeColor} text-xs font-bold px-4 py-1 rounded-b-lg`}
                     >
-                      {plan.badge}
+                      {badge}
                     </span>
                   </div>
                 )}
 
-                <CardContent className="p-6 flex flex-col flex-1" style={{ paddingTop: plan.badge ? '2rem' : undefined }}>
+                <CardContent className="p-6 flex flex-col flex-1" style={{ paddingTop: badge ? '2rem' : undefined }}>
                   {/* Plan header */}
                   <div className="flex items-center gap-3 mb-4">
                     <div
@@ -230,12 +270,24 @@ export function PlanSelectionClient({ offer, displayName }: PlanSelectionClientP
                           : 'text-charcoal'
                       }`}
                     >
-                      {plan.price}
+                      {price}
                     </span>
                     <span className="text-medium-grey text-sm ml-1">{plan.period}</span>
+                    {isLaunchOffer && (
+                      <p className="text-sm text-dark-grey mt-1">
+                        puis 129 euros par an après 90 jours d&apos;essai
+                      </p>
+                    )}
                   </div>
 
                   <p className="text-sm text-dark-grey mb-5">{plan.description}</p>
+
+                  {isFree && (
+                    <div className="mb-5 p-3 bg-gold/10 border border-gold/30 rounded-lg text-sm text-charcoal">
+                      Carte bancaire obligatoire. 129 euros seront prélevés automatiquement le{' '}
+                      {chargeDateLabel}, sauf résiliation avant cette date depuis votre profil.
+                    </div>
+                  )}
 
                   {/* Features */}
                   <ul className="space-y-2.5 mb-6 flex-1">
@@ -284,7 +336,9 @@ export function PlanSelectionClient({ offer, displayName }: PlanSelectionClientP
 
         {/* Footer note */}
         <p className="text-center text-xs text-medium-grey mt-8">
-          Paiement sécurisé par Stripe · Résiliable à tout moment · Sans engagement (formule mensuelle)
+          Paiement sécurisé par Stripe. Renouvellement automatique, résiliable à tout moment
+          depuis votre profil, avec effet en fin de période. Mensuel sans engagement. TVA non
+          applicable, régime de franchise.
         </p>
       </div>
     </div>

@@ -12,6 +12,25 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 /** Une réservation plus ancienne est considérée comme abandonnée. */
 const RESERVATION_TTL_MS = 2 * 60 * 60 * 1000
 
+/** Essai de l'offre de lancement avant le premier prélèvement annuel. */
+export const EARLY_BIRD_TRIAL_DAYS = 90
+
+/**
+ * Date du premier prélèvement de 129 euros (aujourd'hui + 90 jours), au
+ * format jj/mm/aaaa, heure de Bruxelles. Stripe démarre l'essai à la
+ * création de l'abonnement, donc au paiement : la session expire après
+ * 30 minutes, l'écart possible est d'un jour autour de minuit.
+ */
+export function getEarlyBirdChargeDateLabel(now: Date = new Date()): string {
+  const chargeDate = new Date(now.getTime() + EARLY_BIRD_TRIAL_DAYS * 24 * 60 * 60 * 1000)
+  return chargeDate.toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Europe/Brussels',
+  })
+}
+
 const DEFAULT_MAX_EARLY_ADOPTERS = 500
 const DEFAULT_MAX_FREE_EARLY_ADOPTERS = 50
 
@@ -141,14 +160,19 @@ export async function getLaunchOfferStatus({
     if (!vatNormalized) return unavailable('no_vat')
 
     // Une seule offre par n° de TVA, tous types confondus (early_bird, promo).
+    // Seules les lignes early_bird de l'utilisateur lui-même sont ignorées
+    // (sa propre réservation en cours) ; ses lignes promo comptent.
     const { data: vatRows, error: vatError } = await supabaseAdmin
       .from('offer_redemptions')
-      .select('user_id')
+      .select('user_id, kind')
       .eq('vat_normalized', vatNormalized)
       .or(activeRedemptionFilter())
 
     if (vatError) throw new LaunchOfferReadError('offer_redemptions (TVA)', vatError)
-    if ((vatRows ?? []).some((row) => row.user_id !== userId)) return unavailable('vat_used')
+    const vatTaken = (vatRows ?? []).some(
+      (row) => !(row.user_id === userId && row.kind === 'early_bird')
+    )
+    if (vatTaken) return unavailable('vat_used')
 
     if (counts.placesLeft <= 0) return unavailable('full')
 

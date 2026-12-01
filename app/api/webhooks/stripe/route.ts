@@ -67,7 +67,7 @@ async function updateProfileExtras(
   update: Record<string, unknown>,
   context: string,
   logContext: { userId?: string | null; subscriptionId?: string | null },
-  onlyIfNull?: string
+  guard?: { column: string; isNull: true } | { column: string; equals: string | boolean }
 ): Promise<void> {
   try {
     let query = supabaseAdmin
@@ -75,8 +75,12 @@ async function updateProfileExtras(
       .update(update)
       .eq(match.column, match.value)
 
-    if (onlyIfNull) {
-      query = query.is(onlyIfNull, null)
+    // Condition d'écriture unique (champ encore vide, ou encore à sa valeur
+    // initiale) : un rejeu de l'événement ne réécrit rien.
+    if (guard && 'isNull' in guard) {
+      query = query.is(guard.column, null)
+    } else if (guard) {
+      query = query.eq(guard.column, guard.equals)
     }
 
     const { error } = await query
@@ -97,6 +101,33 @@ async function updateProfileExtras(
       columns: Object.keys(update),
       message: err instanceof Error ? err.message : String(err),
     })
+  }
+}
+
+/**
+ * Confirme la réservation de l'offre liée à la session. Idempotent côté SQL :
+ * aucune ligne renvoyée = déjà confirmée, succès silencieux.
+ * Une erreur renvoyée par l'appel lève : le webhook répond 500 et Stripe
+ * renvoie l'événement (les écritures déjà faites sont idempotentes).
+ */
+async function confirmRedemption(
+  sessionId: string,
+  subscriptionId: string | null,
+  logContext: { userId: string; redemptionId: string }
+): Promise<void> {
+  const { error } = await supabaseAdmin.rpc('confirm_redemption', {
+    p_session_id: sessionId,
+    p_subscription_id: subscriptionId,
+  })
+
+  if (error) {
+    console.error('[stripe-webhook.checkout.session.completed] Échec confirm_redemption', {
+      ...logContext,
+      sessionId,
+      code: error.code,
+      message: error.message,
+    })
+    throw new Error(`[checkout.session.completed] confirm_redemption failed: ${error.message}`)
   }
 }
 
@@ -223,7 +254,7 @@ export async function POST(req: NextRequest) {
               { early_bird_used_at: new Date().toISOString() },
               'checkout.session.completed',
               { userId, subscriptionId },
-              'early_bird_used_at'
+              { column: 'early_bird_used_at', isNull: true }
             )
           }
         } else {
@@ -243,6 +274,24 @@ export async function POST(req: NextRequest) {
           }
         }
 
+        // Offre de lancement : confirme la réservation faite au checkout.
+        // confirm_redemption ne transitionne qu'une fois (reserved vers
+        // confirmed) : un rejeu de l'événement ne refait rien.
+        const redemptionId = session.metadata?.redemptionId
+        if (redemptionId) {
+          await confirmRedemption(session.id, subscriptionId, { userId, redemptionId })
+
+          if (plan === 'early_bird' && session.metadata?.feeWaived === 'true') {
+            await updateProfileExtras(
+              { column: 'id', value: userId },
+              { early_bird_fee_waived: true },
+              'checkout.session.completed',
+              { userId, subscriptionId },
+              { column: 'early_bird_fee_waived', equals: false }
+            )
+          }
+        }
+
         logInfo(
           'stripe-webhook',
           `checkout.session.completed userId=${userId} previousStatus=${previousStatus} wasValidated=${wasValidated}`
@@ -258,6 +307,29 @@ export async function POST(req: NextRequest) {
           })
         )
 
+        break
+      }
+
+      case 'checkout.session.expired': {
+        // Session abandonnée : libère la place réservée (et la gratuité).
+        // Sans réservation liée, l'appel ne fait rien. En cas d'échec on lève :
+        // 500, Stripe renvoie l'événement, sinon la place resterait bloquée.
+        const session = event.data.object as Stripe.Checkout.Session
+        const { error } = await supabaseAdmin.rpc('release_redemption', {
+          p_session_id: session.id,
+        })
+
+        if (error) {
+          console.error('[stripe-webhook.checkout.session.expired] Échec release_redemption', {
+            userId: session.metadata?.userId ?? null,
+            sessionId: session.id,
+            code: error.code,
+            message: error.message,
+          })
+          throw new Error(`[checkout.session.expired] release_redemption failed: ${error.message}`)
+        }
+
+        logInfo('stripe-webhook', `checkout.session.expired sessionId=${session.id}`)
         break
       }
 

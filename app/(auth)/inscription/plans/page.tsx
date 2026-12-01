@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import { PlanSelectionClient } from './PlanSelectionClient'
 import { hasActiveSubscription } from '@/lib/subscription'
-import { getLaunchOfferStatus } from '@/lib/launch-offer'
+import { getLaunchOfferStatus, getEarlyBirdChargeDateLabel } from '@/lib/launch-offer'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +43,14 @@ export default async function PlansPage() {
 
   return (
     <PlanSelectionClient
-      offer={{ available: offer.available, placesLeft: offer.placesLeft }}
+      offer={{
+        available: offer.available,
+        placesLeft: offer.placesLeft,
+        feeWaived: offer.feeWaived,
+        freeLeft: offer.freeLeft,
+      }}
+      // Calculée côté serveur : même date que le message de la page Stripe.
+      chargeDateLabel={getEarlyBirdChargeDateLabel()}
       displayName={displayName}
     />
   )
