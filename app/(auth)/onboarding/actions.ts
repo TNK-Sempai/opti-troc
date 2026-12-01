@@ -2,12 +2,11 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { Resend } from 'resend'
+import { sendEmail } from '@/lib/email'
 import { after } from 'next/server'
 import { notifyAdminOnboardingCompleted } from '@/lib/notifications/discord'
 import { getLaunchOfferStatus } from '@/lib/launch-offer'
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
 
 interface OnboardingData {
   companyName: string
@@ -166,8 +165,8 @@ export async function completeOnboarding(data: OnboardingData) {
 
     // Envoyer email de confirmation
     try {
-      await resend.emails.send({
-        from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+      await sendEmail({
+        context: 'onboarding-received',
         to: user.email!,
         subject: 'Dossier reçu, réponse sous 24 à 48 h - Opti-Troc',
         html: `

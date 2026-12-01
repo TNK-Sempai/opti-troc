@@ -3,12 +3,11 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/auth-helpers'
 import { revalidatePath } from 'next/cache'
-import { Resend } from 'resend'
+import { sendEmail } from '@/lib/email'
 import { stripe } from '@/lib/stripe'
 import { hasActiveSubscription } from '@/lib/subscription'
 import { getLaunchOfferStatus } from '@/lib/launch-offer'
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
 
 /** Le motif est saisi librement par un admin : on échappe avant injection HTML. */
 function escapeHtml(value: string): string {
@@ -161,8 +160,8 @@ export async function validateUser(userId: string) {
         await getLaunchOfferStatus({ userId, vat: profile?.vat_number })
       ).available
 
-      await resend.emails.send({
-        from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+      await sendEmail({
+        context: 'user-validated',
         to: recipientEmail,
         subject: 'Votre compte est validé : choisissez votre formule',
         html: `
@@ -297,8 +296,8 @@ export async function rejectUser(userId: string, reason: string = '') {
     const supportEmail = process.env.EMAIL_FROM ?? 'contact@opti-troc.com'
 
     if (recipientEmail) {
-      await resend.emails.send({
-        from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+      await sendEmail({
+        context: 'user-rejected',
         to: recipientEmail,
         subject: "Votre compte Opti-Troc n'a pas pu être validé",
         html: `
@@ -431,8 +430,8 @@ export async function suspendUser(userId: string, reason: string = '') {
     const supportEmail = process.env.EMAIL_FROM ?? 'contact@opti-troc.com'
 
     if (recipientEmail) {
-      await resend.emails.send({
-        from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+      await sendEmail({
+        context: 'user-suspended',
         to: recipientEmail,
         subject: 'Votre compte Opti-Troc a été suspendu',
         html: `
@@ -558,8 +557,8 @@ export async function reactivateUser(userId: string) {
     if (recipientEmail) {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
 
-      await resend.emails.send({
-        from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+      await sendEmail({
+        context: 'user-reactivated',
         to: recipientEmail,
         subject: '✅ Votre compte Opti-Troc a été réactivé',
         html: `

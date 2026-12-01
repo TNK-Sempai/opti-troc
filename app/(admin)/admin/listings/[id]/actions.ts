@@ -3,10 +3,8 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/auth-helpers'
 import { revalidatePath } from 'next/cache'
-import { Resend } from 'resend'
-import { logError } from '@/lib/logger'
+import { sendEmail } from '@/lib/email'
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
 
 /** Le titre et la raison sont saisis par des humains : on échappe avant injection HTML. */
 function escapeHtml(value: string): string {
@@ -60,8 +58,8 @@ export async function suspendListing(listingId: string) {
         const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
         const supportEmail = process.env.EMAIL_FROM ?? 'contact@opti-troc.com'
 
-        await resend.emails.send({
-          from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+        await sendEmail({
+          context: 'listing-suspended',
           to: recipientEmail,
           subject: 'Votre annonce a été suspendue sur Opti-Troc',
           html: `
@@ -120,7 +118,12 @@ export async function suspendListing(listingId: string) {
         })
       }
     } catch (emailError) {
-      logError('suspendListing.email', emailError)
+      // Préparation de l'email (lecture du destinataire) : l'envoi lui-même
+      // ne lève jamais, ses refus sont tracés par sendEmail.
+      console.error("[suspendListing.email] Préparation de l'email impossible", {
+        listingId,
+        message: emailError instanceof Error ? emailError.message : String(emailError),
+      })
     }
   }
 
@@ -202,8 +205,8 @@ export async function banListing(listingId: string, reason?: string) {
       if (recipientEmail) {
         const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
 
-        await resend.emails.send({
-          from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+        await sendEmail({
+          context: 'listing-banned',
           to: recipientEmail,
           subject: 'Votre annonce a été suspendue',
           html: `
@@ -258,7 +261,12 @@ export async function banListing(listingId: string, reason?: string) {
         })
       }
     } catch (emailError) {
-      logError('banListing.email', emailError)
+      // Préparation de l'email (lecture du destinataire) : l'envoi lui-même
+      // ne lève jamais, ses refus sont tracés par sendEmail.
+      console.error("[banListing.email] Préparation de l'email impossible", {
+        listingId,
+        message: emailError instanceof Error ? emailError.message : String(emailError),
+      })
     }
   }
 

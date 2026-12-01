@@ -1,8 +1,6 @@
-import { Resend } from 'resend'
+import { sendEmail } from '@/lib/email'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { logError } from '@/lib/logger'
 
-const resend = new Resend(process.env.RESEND_API_KEY!)
 
 /**
  * Si le destinataire a lu la conversation dans cette fenêtre, il est
@@ -83,8 +81,8 @@ export async function notifyNewMessage({
       const recipientEmail = authUser?.user?.email
       if (!recipientEmail) continue
 
-      await resend.emails.send({
-        from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
+      await sendEmail({
+        context: 'message-notification',
         to: recipientEmail,
         subject: 'Vous avez reçu un nouveau message sur Opti-Troc',
         html: `
@@ -126,6 +124,11 @@ export async function notifyNewMessage({
       })
     }
   } catch (error) {
-    logError('notifyNewMessage', error)
+    // Lecture des participants ou de l'expéditeur : l'envoi lui-même ne lève
+    // jamais, ses refus sont tracés par sendEmail.
+    console.error('[notifyNewMessage] Notification impossible', {
+      conversationId,
+      message: error instanceof Error ? error.message : String(error),
+    })
   }
 }
