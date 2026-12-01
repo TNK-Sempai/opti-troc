@@ -1,7 +1,9 @@
 'use server'
 
+import { after } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
+import { notifyAdminContactMessage } from '@/lib/notifications/discord'
 
 export async function submitContactMessage(formData: FormData) {
 
@@ -26,6 +28,11 @@ export async function submitContactMessage(formData: FormData) {
     logError('submitContactMessage', error)
     return { success: false, error: 'Erreur lors de l\'envoi du message' }
   }
+
+  // Message enregistré : on prévient les admins. after() sort la latence
+  // Discord de la réponse, et la fonction ne lève jamais : un échec de
+  // notification ne fait pas échouer le formulaire.
+  after(() => notifyAdminContactMessage(data))
 
   return { success: true }
 }

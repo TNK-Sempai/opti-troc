@@ -6,6 +6,7 @@ import { sendEmail } from '@/lib/email'
 import { after } from 'next/server'
 import { notifyAdminOnboardingCompleted } from '@/lib/notifications/discord'
 import { getLaunchOfferStatus } from '@/lib/launch-offer'
+import { VAT_MENTION, getLaunchOfferEmailText } from '@/lib/pricing'
 
 
 interface OnboardingData {
@@ -25,8 +26,6 @@ interface OnboardingData {
   acceptedTerms: boolean
 }
 
-/** Mention fiscale sous les prix. À aligner avec VAT_MENTION de app/actions/users.ts. */
-const VAT_MENTION = 'TVA non applicable, régime de franchise'
 
 export async function completeOnboarding(data: OnboardingData) {
   try {
@@ -203,7 +202,7 @@ export async function completeOnboarding(data: OnboardingData) {
                 <li>
                   <strong>Choix de votre formule</strong> :
                   <ul>
-                    ${launchOffer.available ? `<li>Offre de lancement : 3 euros aujourd'hui, 90 jours d'essai, puis 129 euros par an, résiliable à tout moment</li>` : ''}
+                    ${launchOffer.available ? `<li>${getLaunchOfferEmailText(launchOffer.feeWaived)}</li>` : ''}
                     <li>Mensuel : 14,99 euros par mois</li>
                   </ul>
                   <span class="small">${VAT_MENTION}.</span>

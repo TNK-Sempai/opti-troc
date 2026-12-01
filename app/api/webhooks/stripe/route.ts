@@ -4,6 +4,8 @@ import { stripe } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError, logInfo } from '@/lib/logger'
 import { notifyAdminNewUser } from '@/lib/notifications/discord'
+import { sendEmail } from '@/lib/email'
+import { ANNUAL_PRICE_EUROS, VAT_MENTION } from '@/lib/pricing'
 
 export const runtime = 'nodejs'
 
@@ -128,6 +130,138 @@ async function confirmRedemption(
       message: error.message,
     })
     throw new Error(`[checkout.session.completed] confirm_redemption failed: ${error.message}`)
+  }
+}
+
+/** Date jj/mm/aaaa, heure de Bruxelles. */
+function formatDateFr(date: Date): string {
+  return date.toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Europe/Brussels',
+  })
+}
+
+/**
+ * Rappel de fin d'essai (customer.subscription.trial_will_end, envoyé par
+ * Stripe 3 jours avant). Ne lève jamais : un échec est tracé et le webhook
+ * répond 200 (sendEmail logue déjà les refus d'envoi).
+ */
+async function sendTrialWillEndEmail(subscription: Stripe.Subscription): Promise<void> {
+  const context = 'customer.subscription.trial_will_end'
+
+  try {
+    // Plus en essai, ou résiliation déjà programmée : aucun prélèvement à
+    // annoncer.
+    if (subscription.status !== 'trialing' || !subscription.trial_end) {
+      logInfo('stripe-webhook', `${context} ignoré : status=${subscription.status}`)
+      return
+    }
+    if (subscription.cancel_at_period_end || subscription.cancel_at) {
+      logInfo('stripe-webhook', `${context} ignoré : résiliation programmée`)
+      return
+    }
+
+    // Profil : metadata userId, sinon subscription_id.
+    const metadataUserId = subscription.metadata?.userId
+    const profileQuery = supabaseAdmin
+      .from('user_profiles')
+      .select('id, first_name, contact_name')
+    const { data: profile, error: profileError } = metadataUserId
+      ? await profileQuery.eq('id', metadataUserId).maybeSingle()
+      : await profileQuery.eq('subscription_id', subscription.id).maybeSingle()
+
+    if (profileError || !profile) {
+      console.error(`[stripe-webhook.${context}] Profil introuvable`, {
+        userId: metadataUserId ?? null,
+        subscriptionId: subscription.id,
+        message: profileError?.message ?? null,
+      })
+      return
+    }
+
+    const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(
+      profile.id
+    )
+    const recipientEmail = authUser?.user?.email
+
+    if (authError || !recipientEmail) {
+      console.error(`[stripe-webhook.${context}] Email introuvable`, {
+        userId: profile.id,
+        subscriptionId: subscription.id,
+        message: authError?.message ?? null,
+      })
+      return
+    }
+
+    const trialEndLabel = formatDateFr(new Date(subscription.trial_end * 1000))
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+    const contactEmail = process.env.EMAIL_FROM ?? 'contact@opti-troc.com'
+    const greetingName = profile.first_name || profile.contact_name || ''
+
+    await sendEmail({
+      context: 'trial-will-end',
+      to: recipientEmail,
+      subject: `Votre essai Opti-Troc se termine le ${trialEndLabel}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .notice { background: #fef3c7; padding: 16px; border-radius: 8px; margin: 20px 0; border: 2px solid #f59e0b; }
+            .cta-box { text-align: center; margin: 28px 0; }
+            .cta { display: inline-block; background: #1a2332; color: #ffffff !important; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; }
+            .small { font-size: 13px; color: #666; }
+            .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e5; font-size: 12px; color: #666; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <h1 style="color: #1a2332;">Votre essai se termine bientôt</h1>
+
+            <p>Bonjour ${greetingName},</p>
+            <p>Votre période d'essai Opti-Troc se termine le <strong>${trialEndLabel}</strong>.</p>
+
+            <div class="notice">
+              <strong>${ANNUAL_PRICE_EUROS} euros seront prélevés automatiquement à cette date, puis chaque année.</strong>
+            </div>
+
+            <p>
+              Pour ne pas être prélevé, résiliez avant cette date depuis votre profil :
+              rubrique Abonnement, bouton <strong>Gérer mon abonnement</strong>.
+            </p>
+
+            <div class="cta-box">
+              <a href="${appUrl}/dashboard/profil" class="cta">Accéder à mon profil</a>
+            </div>
+
+            <p class="small">${VAT_MENTION}.</p>
+
+            <p>
+              Une question ? Écrivez-nous à
+              <a href="mailto:${contactEmail}">${contactEmail}</a>.
+            </p>
+
+            <p>L'équipe Opti-Troc</p>
+
+            <div class="footer">
+              <p>Opti-troc - Marketplace B2B pour opticiens professionnels</p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `,
+    })
+  } catch (err) {
+    console.error(`[stripe-webhook.${context}] Exception`, {
+      userId: subscription.metadata?.userId ?? null,
+      subscriptionId: subscription.id,
+      message: err instanceof Error ? err.message : String(err),
+    })
   }
 }
 
@@ -342,6 +476,14 @@ export async function POST(req: NextRequest) {
         }
 
         logInfo('stripe-webhook', `checkout.session.expired sessionId=${session.id}`)
+        break
+      }
+
+      case 'customer.subscription.trial_will_end': {
+        // Rappel avant le premier prélèvement. Toujours 200 : un email raté
+        // ne doit pas faire rejouer l'événement (et renvoyer des doublons).
+        const subscription = event.data.object as Stripe.Subscription
+        await sendTrialWillEndEmail(subscription)
         break
       }
 

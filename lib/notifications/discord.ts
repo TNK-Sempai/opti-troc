@@ -15,6 +15,22 @@ const PLAN_LABELS: Record<string, string> = {
   annuel: 'Annuel - 129 euros par an',
 }
 
+/** Date jj/mm/aaaa, heure de Bruxelles. */
+function formatDiscordDate(value: string): string {
+  return new Date(value).toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Europe/Brussels',
+  })
+}
+
+/** Tronque un texte saisi par un tiers pour un champ d'embed Discord. */
+function truncate(value: string, max: number): string {
+  const trimmed = value.trim()
+  return trimmed.length > max ? `${trimmed.slice(0, max)}...` : trimmed
+}
+
 interface NotifyAdminNewUserArgs {
   userId: string
   /** Plan Stripe souscrit (early_bird | mensuel | annuel). */
@@ -50,11 +66,27 @@ export async function notifyAdminNewUser({
 
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('company_name, account_type, contact_name')
+      .select(
+        'company_name, account_type, contact_name, subscription_plan, early_bird_fee_waived, promo_code_id, trial_ends_at'
+      )
       .eq('id', userId)
       .single()
 
     const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId)
+
+    // Code promo utilisé (et son canal), lu seulement s'il y en a un.
+    let promo: { code: string; channel: string | null } | null = null
+    if (profile?.promo_code_id) {
+      const { data: promoRow } = await supabaseAdmin
+        .from('promo_codes')
+        .select('code, channel')
+        .eq('id', profile.promo_code_id)
+        .maybeSingle()
+      if (promoRow?.code) promo = { code: promoRow.code, channel: promoRow.channel ?? null }
+    }
+
+    // Formule : metadata de la session, sinon colonne écrite par le webhook.
+    const planKey = plan || profile?.subscription_plan || null
 
     // Le reste du code écrit et lit 'official' (onboarding/actions.ts,
     // register/actions.ts, admin/users/[id]/page.tsx). 'company_proof' est
@@ -105,9 +137,31 @@ export async function notifyAdminNewUser({
               },
               {
                 name: 'Plan souscrit',
-                value: plan ? PLAN_LABELS[plan] || plan : '-',
+                value: planKey ? PLAN_LABELS[planKey] || planKey : '-',
                 inline: true,
               },
+              // Lignes affichées seulement si la donnée existe.
+              ...(profile?.early_bird_fee_waived
+                ? [{ name: 'Gratuité', value: '3 euros offerts', inline: true }]
+                : []),
+              ...(promo
+                ? [
+                    {
+                      name: 'Code promo',
+                      value: promo.channel ? `${promo.code} (canal : ${promo.channel})` : promo.code,
+                      inline: true,
+                    },
+                  ]
+                : []),
+              ...(profile?.trial_ends_at
+                ? [
+                    {
+                      name: "Fin d'essai",
+                      value: formatDiscordDate(profile.trial_ends_at),
+                      inline: true,
+                    },
+                  ]
+                : []),
               {
                 name: 'Document',
                 // Lien masqué : supporté dans les champs d'embed Discord.
@@ -241,6 +295,78 @@ export async function notifyAdminOnboardingCompleted({
   } catch (error) {
     console.error('[notifyAdminOnboardingCompleted] Envoi impossible', {
       userId,
+      message: error instanceof Error ? error.message : String(error),
+    })
+  }
+}
+
+interface NotifyAdminContactMessageArgs {
+  name: string
+  email: string
+  subject: string
+  message: string
+  company?: string | null
+}
+
+/**
+ * Prévient les admins d'un nouveau message du formulaire de contact.
+ *
+ * Ne lève jamais : une notification ratée ne doit pas faire échouer
+ * l'envoi du formulaire.
+ */
+export async function notifyAdminContactMessage({
+  name,
+  email,
+  subject,
+  message,
+  company,
+}: NotifyAdminContactMessageArgs): Promise<void> {
+  try {
+    const webhookUrl = process.env.DISCORD_WEBHOOK_URL
+
+    if (!webhookUrl) {
+      console.error(
+        '[notifyAdminContactMessage] DISCORD_WEBHOOK_URL non définie - notification ignorée'
+      )
+      return
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+    const adminLink = `${appUrl}/admin/messages`
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        // Texte saisi par un visiteur : aucune mention (@everyone...) ne doit
+        // être interprétée par Discord.
+        allowed_mentions: { parse: [] },
+        embeds: [
+          {
+            title: '✉️ Nouveau message de contact',
+            url: adminLink,
+            color: EMBED_COLOR,
+            fields: [
+              { name: 'Nom', value: truncate(name, 256) || '-', inline: true },
+              { name: 'Email', value: truncate(email, 256) || '-', inline: true },
+              ...(company ? [{ name: 'Entreprise', value: truncate(company, 256), inline: true }] : []),
+              { name: 'Sujet', value: truncate(subject, 256) || '-', inline: false },
+              { name: 'Message', value: truncate(message, 200) || '-', inline: false },
+            ],
+            footer: { text: 'Opti-Troc' },
+          },
+        ],
+      }),
+    })
+
+    if (!response.ok) {
+      console.error('[notifyAdminContactMessage] Discord a refusé la requête', {
+        status: response.status,
+        body: await response.text().catch(() => '<illisible>'),
+      })
+    }
+  } catch (error) {
+    console.error('[notifyAdminContactMessage] Envoi impossible', {
       message: error instanceof Error ? error.message : String(error),
     })
   }

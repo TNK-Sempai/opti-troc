@@ -31,3 +31,16 @@ export function formatPercent(percentOff: number): string {
 export function normalizePromoCode(code: string): string {
   return code.replace(/\s+/g, '').toUpperCase()
 }
+
+/** Mention fiscale affichée sous les prix. Source unique. */
+export const VAT_MENTION = 'TVA non applicable, régime de franchise'
+
+/**
+ * Texte de l'offre de lancement pour les emails. Ne jamais écrire
+ * de durée en mois : l'essai est de 90 jours.
+ */
+export function getLaunchOfferEmailText(feeWaived: boolean): string {
+  return feeWaived
+    ? `Offre de lancement : 3 euros offerts, dans la limite des places. 90 jours d'essai, carte bancaire obligatoire. Sans résiliation avant la fin de l'essai, ${ANNUAL_PRICE_EUROS} euros seront prélevés, puis chaque année. Résiliable à tout moment.`
+    : `Offre de lancement : 3 euros aujourd'hui, 90 jours d'essai, puis ${ANNUAL_PRICE_EUROS} euros par an. Renouvellement automatique, résiliable à tout moment.`
+}

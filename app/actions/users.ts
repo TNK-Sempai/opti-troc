@@ -7,6 +7,7 @@ import { sendEmail } from '@/lib/email'
 import { stripe } from '@/lib/stripe'
 import { hasActiveSubscription } from '@/lib/subscription'
 import { getLaunchOfferStatus } from '@/lib/launch-offer'
+import { VAT_MENTION, getLaunchOfferEmailText } from '@/lib/pricing'
 
 
 /** Le motif est saisi librement par un admin : on échappe avant injection HTML. */
@@ -18,12 +19,6 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 }
-
-/**
- * Mention fiscale affichée sous les prix des abonnements. Source unique :
- * à modifier ici si le régime de TVA change.
- */
-const VAT_MENTION = 'TVA non applicable, régime de franchise'
 
 /**
  * cancel : résiliation immédiate, sans remboursement automatique.
@@ -156,9 +151,7 @@ export async function validateUser(userId: string) {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
       // Offre annoncée seulement si l'utilisateur peut encore la prendre :
       // places restantes, n° de TVA présent et non utilisé, offre jamais prise.
-      const showLaunchOffer = (
-        await getLaunchOfferStatus({ userId, vat: profile?.vat_number })
-      ).available
+      const launchOffer = await getLaunchOfferStatus({ userId, vat: profile?.vat_number })
 
       await sendEmail({
         context: 'user-validated',
@@ -197,13 +190,16 @@ export async function validateUser(userId: string) {
                 </a>
               </div>
 
-              ${showLaunchOffer ? `
+              ${launchOffer.available ? `
                 <div class="promo-box">
                   <strong style="color: #b45309;">🎉 Offre de lancement</strong>
                   <p style="margin: 10px 0;">
-                    <strong>3 euros aujourd'hui, 90 jours d'essai, puis 129 euros par an.</strong>
+                    <strong>${getLaunchOfferEmailText(launchOffer.feeWaived)}</strong>
                   </p>
-                  <p class="small" style="margin: 0;">Dans la limite des places disponibles au moment du paiement.</p>
+                  <p class="small" style="margin: 0;">
+                    Dans la limite des places disponibles au moment du paiement.<br>
+                    ${VAT_MENTION}.
+                  </p>
                 </div>
               ` : ''}
 

@@ -201,6 +201,57 @@ async function releaseRedemption(redemptionId: string, userId: string, reason: s
   }
 }
 
+/**
+ * Client Stripe introuvable (supprimé dans le Dashboard, ou créé dans un
+ * autre mode test/live) : Stripe répond resource_missing sur le paramètre
+ * customer.
+ */
+function isMissingCustomerError(err: unknown): boolean {
+  const e = err as { code?: string; param?: string; message?: string }
+  return (
+    e?.code === 'resource_missing' &&
+    (e.param === 'customer' || /customer/i.test(e.message ?? ''))
+  )
+}
+
+/**
+ * Crée un nouveau client Stripe et l'enregistre sur le profil. Un échec
+ * d'écriture est tracé mais ne bloque pas : la session utilisera quand même
+ * le nouveau client.
+ */
+async function replaceStripeCustomer(
+  user: { id: string; email?: string | null },
+  previousCustomerId: string
+): Promise<string> {
+  const customer = await stripe.customers.create({
+    email: user.email ?? undefined,
+    metadata: { userId: user.id },
+  })
+
+  const { error } = await supabaseAdmin
+    .from('user_profiles')
+    .update({ stripe_customer_id: customer.id })
+    .eq('id', user.id)
+
+  if (error) {
+    console.error(`${LOG_CONTEXT} Nouveau client Stripe non enregistré sur le profil`, {
+      userId: user.id,
+      previousCustomerId,
+      newCustomerId: customer.id,
+      code: error.code,
+      message: error.message,
+    })
+  } else {
+    console.error(`${LOG_CONTEXT} Client Stripe introuvable, remplacé`, {
+      userId: user.id,
+      previousCustomerId,
+      newCustomerId: customer.id,
+    })
+  }
+
+  return customer.id
+}
+
 /** Une réservation sans session plus récente est une requête encore en cours. */
 const IN_FLIGHT_RESERVATION_MS = 60 * 1000
 
@@ -590,9 +641,24 @@ export async function POST(req: NextRequest) {
       ...(couponId ? { discounts: [{ coupon: couponId }] } : { allow_promotion_codes: false }),
     }
 
+    // La réservation éventuelle est faite une seule fois, avant : la
+    // nouvelle tentative après remplacement du client la réutilise telle
+    // quelle (ni doublée, ni perdue). Elle n'est libérée que si la création
+    // échoue définitivement.
     let session: Stripe.Checkout.Session
     try {
-      session = await stripe.checkout.sessions.create(sessionParams)
+      try {
+        session = await stripe.checkout.sessions.create(sessionParams)
+      } catch (err) {
+        if (!isMissingCustomerError(err)) throw err
+
+        // Client supprimé chez Stripe : nouveau client, une seule relance.
+        const newCustomerId = await replaceStripeCustomer(user, customerId as string)
+        session = await stripe.checkout.sessions.create({
+          ...sessionParams,
+          customer: newCustomerId,
+        })
+      }
     } catch (err) {
       if (reservation) {
         await releaseRedemption(reservation.redemptionId, user.id, 'creation_session_echouee')
