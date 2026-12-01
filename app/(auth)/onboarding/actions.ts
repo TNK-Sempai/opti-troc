@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { Resend } from 'resend'
 import { after } from 'next/server'
 import { notifyAdminOnboardingCompleted } from '@/lib/notifications/discord'
+import { getLaunchOfferStatus } from '@/lib/launch-offer'
 
 const resend = new Resend(process.env.RESEND_API_KEY!)
 
@@ -21,25 +22,40 @@ interface OnboardingData {
   openingHours?: Array<{ day: string; hours: string }>
   logoUrl?: string
   shopPhotosUrls?: string[]
+  /** Case "Je certifie... abonnement payant selon les CGV", obligatoire. */
+  acceptedTerms: boolean
 }
+
+/** Mention fiscale sous les prix. À aligner avec VAT_MENTION de app/actions/users.ts. */
+const VAT_MENTION = 'TVA non applicable, régime de franchise'
 
 export async function completeOnboarding(data: OnboardingData) {
   try {
+    // Revérification serveur de la case à cocher : le client peut être
+    // contourné, on refuse avant toute écriture.
+    if (data.acceptedTerms !== true) {
+      return {
+        success: false,
+        error:
+          "Veuillez certifier l'exactitude de vos informations et accepter les conditions pour envoyer votre dossier.",
+      }
+    }
+
     const supabase = await createClient()
-    
+
     // Récupérer l'utilisateur connecté
     const { data: { user }, error: userError } = await supabase.auth.getUser()
-    
+
     if (userError || !user) {
       throw new Error('Non authentifié')
     }
 
     const userId = user.id
 
-    // Vérifier le compteur early adopters.
+    // Lire le compteur early adopters pour is_early_adopter (éligibilité).
+    // Il n'est plus incrémenté ici : le comptage passera au paiement.
     // La ligne id=1 est le singleton ciblé par le RPC increment_early_adopters
-    // (WHERE id = 1) : on lit et on écrit exactement cette ligne, sinon le RPC
-    // s'exécuterait sans erreur en n'affectant aucune ligne.
+    // (WHERE id = 1).
     // maybeSingle() et non single() : ce dernier renvoie une erreur quand la
     // ligne est absente, alors qu'ici c'est un cas légitime.
     let { data: promoData } = await supabaseAdmin
@@ -52,7 +68,7 @@ export async function completeOnboarding(data: OnboardingData) {
     if (!promoData) {
       const { data: created, error: createError } = await supabaseAdmin
         .from('promo_counter')
-        .insert({ id: 1, early_adopters_count: 0, max_early_adopters: 2000 })
+        .insert({ id: 1, early_adopters_count: 0, max_early_adopters: 500 })
         .select('early_adopters_count, max_early_adopters')
         .single()
 
@@ -68,33 +84,13 @@ export async function completeOnboarding(data: OnboardingData) {
       }
     }
 
-    const isEarlyAdopter = (promoData?.early_adopters_count || 0) < (promoData?.max_early_adopters || 2000)
-
-    // Incrémenter le compteur si éligible
-    if (isEarlyAdopter) {
-      const { error: rpcError } = await supabaseAdmin.rpc('increment_early_adopters')
-
-      // Non bloquant, mais un compteur qui n'avance jamais fausse l'éligibilité
-      // de tous les inscrits suivants : il faut le voir passer.
-      if (rpcError) {
-        console.error('[completeOnboarding] Échec rpc increment_early_adopters', {
-          userId,
-          code: rpcError.code,
-          message: rpcError.message,
-          details: rpcError.details,
-          hint: rpcError.hint,
-        })
-      }
-    }
-
-    // Calculer la date de fin de promo (3 mois)
-    const promoEndDate = isEarlyAdopter
-      ? new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
-      : null
+    const isEarlyAdopter = (promoData?.early_adopters_count || 0) < (promoData?.max_early_adopters || 500)
 
     // Mettre à jour le profil avec toutes les infos
     const profileUpdate: Record<string, unknown> = {
-      status: 'awaiting_payment', // Passe de 'incomplete' à 'awaiting_payment' (paiement requis avant validation admin)
+      // Dossier envoyé : en attente de validation admin. Le paiement vient
+      // après la validation (plus de passage par awaiting_payment).
+      status: 'pending',
       company_name: data.companyName,
       country: data.country,
       company_number: data.companyNumber,
@@ -105,7 +101,6 @@ export async function completeOnboarding(data: OnboardingData) {
       postal_code: data.postalCode,
       opening_hours: data.openingHours || [],
       is_early_adopter: isEarlyAdopter,
-      promo_end_date: promoEndDate?.toISOString(),
     }
 
     // Les images sont optionnelles : sans nouvel upload on ne touche pas aux
@@ -164,12 +159,17 @@ export async function completeOnboarding(data: OnboardingData) {
       .eq('id', userId)
       .single()
 
+    // L'email n'annonce l'offre de lancement que si l'utilisateur peut
+    // encore la prendre (places, n° de TVA). is_early_adopter, écrit plus
+    // haut, n'est plus utilisé pour cette décision.
+    const launchOffer = await getLaunchOfferStatus({ userId, vat: data.vatNumber })
+
     // Envoyer email de confirmation
     try {
       await resend.emails.send({
         from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
         to: user.email!,
-        subject: 'Dernière étape : activez votre compte - Opti-troc',
+        subject: 'Dossier reçu, réponse sous 24 à 48 h - Opti-Troc',
         html: `
           <!DOCTYPE html>
           <html>
@@ -179,42 +179,40 @@ export async function completeOnboarding(data: OnboardingData) {
               body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
               .container { max-width: 600px; margin: 0 auto; padding: 20px; }
               .header { text-align: center; padding: 20px 0; }
-              .promo-box { background: #fef3c7; padding: 16px; border-radius: 8px; margin: 20px 0; border: 2px solid #f59e0b; }
-              .cta-box { text-align: center; margin: 28px 0; }
-              .cta { display: inline-block; background: #1a2332; color: #ffffff !important; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; }
+              .notice { background: #f0fdf4; padding: 16px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #22c55e; }
+              .small { font-size: 13px; color: #666; }
               .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e5; font-size: 12px; color: #666; }
             </style>
           </head>
           <body>
             <div class="container">
               <div class="header">
-                <h1 style="color: #1a2332;">Profil complété !</h1>
+                <h1 style="color: #1a2332;">Dossier reçu</h1>
               </div>
 
-              <p>Bonjour ${profile?.first_name || profile?.contact_name},</p>
-              <p>Merci d'avoir complété votre profil sur Opti-troc. <strong>Il reste une dernière étape avant que nous puissions étudier votre dossier : choisir votre formule et finaliser votre paiement.</strong></p>
+              <p>Bonjour ${profile?.first_name || profile?.contact_name || ''},</p>
+              <p>Merci, nous avons bien reçu votre dossier. <strong>Notre équipe vous répond sous 24 à 48 h.</strong></p>
 
-              ${isEarlyAdopter ? `
-                <div class="promo-box">
-                  <strong style="color: #f59e0b; font-size: 18px;">🎉 Félicitations !</strong>
-                  <p style="margin: 10px 0;">Vous faites partie des 2000 places de l'offre de lancement : <strong>3€ pour 3 mois</strong> (1 par établissement) !</p>
-                </div>
-              ` : ''}
-
-              <div class="cta-box">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/inscription/plans" class="cta">Choisir ma formule</a>
+              <div class="notice">
+                <strong>Rien n'est payé avant la validation.</strong>
               </div>
 
               <h2>Prochaines étapes :</h2>
               <ol>
-                <li><strong>Choix de la formule et paiement</strong> : c'est l'étape en cours, votre compte n'est pas encore actif</li>
-                <li><strong>Validation de votre compte</strong> : dès le paiement reçu, notre équipe vérifie vos documents (24-48h)</li>
-                <li><strong>Accès complet</strong> : créez vos annonces et commencez à vendre !</li>
+                <li><strong>Vérification de votre dossier</strong> : notre équipe contrôle vos informations et documents.</li>
+                <li><strong>Validation</strong> : vous recevez un email dès que votre compte est validé.</li>
+                <li>
+                  <strong>Choix de votre formule</strong> :
+                  <ul>
+                    ${launchOffer.available ? `<li>Offre de lancement : 3 euros aujourd'hui, 90 jours d'essai, puis 129 euros par an, résiliable à tout moment</li>` : ''}
+                    <li>Mensuel : 14,99 euros par mois</li>
+                  </ul>
+                  <span class="small">${VAT_MENTION}.</span>
+                </li>
+                <li><strong>Accès</strong> : créez vos annonces et commencez à vendre.</li>
               </ol>
 
-              <p>Tant que le paiement n'est pas finalisé, votre dossier n'est pas transmis à notre équipe de validation. Vous pouvez reprendre où vous en étiez à tout moment en vous connectant.</p>
-
-              <p>À très bientôt,<br><strong>L'équipe Opti-troc</strong></p>
+              <p>À très bientôt,<br><strong>L'équipe Opti-Troc</strong></p>
 
               <div class="footer">
                 <p>Opti-troc - Marketplace B2B pour opticiens professionnels</p>
@@ -232,8 +230,8 @@ export async function completeOnboarding(data: OnboardingData) {
       })
     }
 
-    // Statut 'awaiting_payment' écrit et document enregistré : on prévient les
-    // admins pour repérer ceux qui n'iront jamais jusqu'au paiement.
+    // Statut 'pending' écrit et document enregistré : les admins ont un
+    // dossier à valider.
     // after() sort la latence Discord de la réponse ; la fonction ne lève
     // jamais, un échec Discord ne peut donc pas bloquer l'onboarding.
     after(() =>

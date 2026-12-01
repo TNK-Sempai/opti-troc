@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { canAccessApp } from '@/lib/subscription';
 import { validateListingType } from '@/lib/validations/query-params';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,11 +42,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   if (user) {
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('status, role')
+      .select('status, role, subscription_status')
       .eq('id', user.id)
       .single();
 
-    isValidated = profile?.status === 'validated' || profile?.role === 'admin';
+    isValidated = canAccessApp(profile);
   }
 
   const page = parseInt(params.page || '1');

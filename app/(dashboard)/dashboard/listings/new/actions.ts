@@ -3,7 +3,26 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { canAccessApp, isPastDue } from '@/lib/subscription'
 import { logError, logInfo } from '@/lib/logger'
+
+/**
+ * Refus de création d'annonce, ou null si autorisé. canAccessApp accepte
+ * past_due (accès maintenu pendant les relances), mais la création reste
+ * suspendue tant que le paiement est en retard, comme la page
+ * /dashboard/listings/new.
+ */
+function getListingAccessError(
+  profile: { role?: string | null; status?: string | null; subscription_status?: string | null } | null
+): string | null {
+  if (!canAccessApp(profile)) {
+    return 'Votre compte doit être validé et abonné pour créer des annonces'
+  }
+  if (profile?.role !== 'admin' && isPastDue(profile?.subscription_status)) {
+    return 'Paiement en retard : mettez à jour votre moyen de paiement pour créer des annonces'
+  }
+  return null
+}
 
 export async function createUnitListing(data: {
   brand: string
@@ -31,15 +50,16 @@ export async function createUnitListing(data: {
       return { success: false, error: 'Non authentifié' }
     }
 
-    // Vérifier que l'utilisateur est validé ou admin
+    // Accès : admin, ou validé et abonné (règle unique canAccessApp)
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('status, role')
+      .select('status, role, subscription_status')
       .eq('id', user.id)
       .single()
 
-    if (profile?.status !== 'validated' && profile?.role !== 'admin') {
-      return { success: false, error: 'Votre compte doit être validé pour créer des annonces' }
+    const listingAccessError = getListingAccessError(profile)
+    if (listingAccessError) {
+      return { success: false, error: listingAccessError }
     }
 
     // ========================================
@@ -244,15 +264,16 @@ export async function createLotListing(data: {
       return { success: false, error: 'Non authentifié' }
     }
 
-    // Vérifier que l'utilisateur est validé ou admin
+    // Accès : admin, ou validé et abonné (règle unique canAccessApp)
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('status, role')
+      .select('status, role, subscription_status')
       .eq('id', user.id)
       .single()
 
-    if (profile?.status !== 'validated' && profile?.role !== 'admin') {
-      return { success: false, error: 'Votre compte doit être validé pour créer des annonces' }
+    const listingAccessError = getListingAccessError(profile)
+    if (listingAccessError) {
+      return { success: false, error: listingAccessError }
     }
 
     // 1. Créer le listing parent

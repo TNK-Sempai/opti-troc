@@ -12,7 +12,7 @@ export default async function OnboardingPendingPage() {
 
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('contact_name, first_name, is_early_adopter, created_at')
+    .select('contact_name, first_name, created_at')
     .eq('id', user?.id)
     .single()
 
@@ -25,7 +25,8 @@ export default async function OnboardingPendingPage() {
           </div>
           <CardTitle className="text-2xl">Validation en cours</CardTitle>
           <CardDescription>
-            Votre compte est en cours de vérification
+            Votre dossier est en cours de vérification. Une fois validé, vous
+            recevrez un email pour choisir votre formule.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -60,17 +61,6 @@ export default async function OnboardingPendingPage() {
               </div>
             </div>
           </div>
-
-          {profile?.is_early_adopter && (
-            <div className="p-4 bg-warning/10 border-2 border-warning/30 rounded-lg text-center">
-              <p className="text-sm font-semibold text-warning mb-1">
-                🎉 Early Adopter
-              </p>
-              <p className="text-xs text-charcoal">
-                Vous bénéficiez de l&apos;offre de lancement : 3€ pour 3 mois
-              </p>
-            </div>
-          )}
 
           <div className="pt-4 border-t">
             <p className="text-sm text-dark-grey text-center mb-4">

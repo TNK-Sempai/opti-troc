@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import { PlanSelectionClient } from './PlanSelectionClient'
+import { hasActiveSubscription } from '@/lib/subscription'
+import { getLaunchOfferStatus } from '@/lib/launch-offer'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,23 +17,33 @@ export default async function PlansPage() {
 
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('status, is_early_adopter, first_name, company_name')
+    .select('status, subscription_status, vat_number, first_name, company_name')
     .eq('id', user.id)
     .single()
 
   if (!profile) redirect('/login')
 
-  // Seuls les utilisateurs qui viennent de finir l'onboarding peuvent accéder à cette page
-  if (!['incomplete', 'awaiting_payment'].includes(profile.status)) {
+  // Mêmes statuts que le checkout : incomplete / awaiting_payment (ancien
+  // flow, paiement avant validation) et validated (paiement après validation).
+  // Les autres (pending, rejected, suspended…) sont renvoyés vers /dashboard,
+  // dont le layout les redirige vers leur page dédiée.
+  if (!['incomplete', 'awaiting_payment', 'validated'].includes(profile.status)) {
     redirect('/dashboard')
   }
+
+  // Compte validé déjà abonné : rien à choisir ici.
+  if (profile.status === 'validated' && hasActiveSubscription(profile.subscription_status)) {
+    redirect('/dashboard')
+  }
+
+  const offer = await getLaunchOfferStatus({ userId: user.id, vat: profile.vat_number })
 
   const displayName =
     profile.company_name || profile.first_name || 'votre boutique'
 
   return (
     <PlanSelectionClient
-      isEarlyAdopter={profile.is_early_adopter ?? false}
+      offer={{ available: offer.available, placesLeft: offer.placesLeft }}
       displayName={displayName}
     />
   )

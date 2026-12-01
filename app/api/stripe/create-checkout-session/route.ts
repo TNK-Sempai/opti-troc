@@ -16,6 +16,9 @@ const PLAN_PRICES: Record<string, (string | undefined)[]> = {
   annuel: [process.env.STRIPE_PRICE_ANNUEL],
 }
 
+/** Statuts de compte autorisés à ouvrir une session de paiement. */
+const CHECKOUT_ALLOWED_STATUSES: readonly string[] = ['incomplete', 'awaiting_payment', 'validated']
+
 /** Essai Early Bird avant le premier prélèvement annuel. */
 const EARLY_BIRD_TRIAL_DAYS = 90
 
@@ -97,7 +100,9 @@ export async function POST(req: NextRequest) {
       .eq('id', user.id)
       .single()
 
-    if (!profile || !['incomplete', 'awaiting_payment'].includes(profile.status)) {
+    // incomplete / awaiting_payment : ancien flow (paiement avant validation).
+    // validated : nouveau flow (paiement après validation admin).
+    if (!profile || !CHECKOUT_ALLOWED_STATUSES.includes(profile.status)) {
       logRejection(403, profile ? `statut_invalide:${profile.status}` : 'profil_introuvable', {
         userId,
         plan,

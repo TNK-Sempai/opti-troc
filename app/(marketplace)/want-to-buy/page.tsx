@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { canAccessApp } from '@/lib/subscription'
 import { logError } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -21,11 +22,11 @@ export default async function WantToBuyPage() {
     currentUserId = user.id
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('status, role')
+      .select('status, role, subscription_status')
       .eq('id', user.id)
       .single()
 
-    isValidated = profile?.status === 'validated' || profile?.role === 'admin'
+    isValidated = canAccessApp(profile)
   }
 
   const { data: wantedItems, error } = await supabaseAdmin

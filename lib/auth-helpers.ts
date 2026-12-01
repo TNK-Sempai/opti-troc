@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { canAccessApp } from '@/lib/subscription'
 
 export type AuthResult = 
   | { success: true; userId: string }
@@ -51,8 +52,8 @@ export async function requireAdmin(): Promise<AdminAuthResult> {
 }
 
 /**
- * Vérifie si l'utilisateur courant est validé (ou admin).
- * Safe pour les pages publiques — pas de redirect, retourne null si non connecté.
+ * Vérifie si l'utilisateur courant a l'accès complet (validé et abonné, ou admin).
+ * Safe pour les pages publiques : pas de redirect, retourne null si non connecté.
  */
 export async function getValidatedUser(): Promise<{ userId: string; isValidated: boolean } | null> {
   const supabase = await createClient()
@@ -61,10 +62,12 @@ export async function getValidatedUser(): Promise<{ userId: string; isValidated:
 
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('status, role')
+    .select('status, role, subscription_status')
     .eq('id', user.id)
     .single()
 
-  const isValidated = profile?.status === 'validated' || profile?.role === 'admin'
+  // isValidated = accès complet (validé ET abonné, ou admin) : règle unique
+  // partagée avec proxy.ts et le layout du dashboard.
+  const isValidated = canAccessApp(profile)
   return { userId: user.id, isValidated }
 }

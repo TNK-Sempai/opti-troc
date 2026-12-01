@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { canAccessApp } from '@/lib/subscription'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -44,11 +45,11 @@ export default async function ListingDetailPage({ params }: PageProps) {
   if (user) {
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('status, role')
+      .select('status, role, subscription_status')
       .eq('id', user.id)
       .single()
 
-    isValidated = profile?.status === 'validated' || profile?.role === 'admin'
+    isValidated = canAccessApp(profile)
     userStatus = profile?.status
   }
 
@@ -369,7 +370,10 @@ export default async function ListingDetailPage({ params }: PageProps) {
                       <Lock className="w-7 h-7" />
                       <div>
                         <p className="text-base font-bold">Prix masqué</p>
-                        <p className="text-sm opacity-90">Compte validé requis</p>
+                        <p className="text-sm opacity-90">
+                          {/* isValidated faux ici : validated = sans abonnement en règle */}
+                          {user && userStatus === 'validated' ? 'Abonnement requis' : 'Compte validé requis'}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -387,6 +391,19 @@ export default async function ListingDetailPage({ params }: PageProps) {
                       <MessageCircle className="w-5 h-5 mr-2" />
                       Votre annonce
                     </Button>
+                  ) : user && !isValidated && userStatus === 'validated' ? (
+                    // Compte validé sans abonnement en règle (canAccessApp faux)
+                    <div className="space-y-3">
+                      <div className="bg-warning/10 border-2 border-light-grey rounded-xl p-4 shadow-card">
+                        <p className="text-sm text-charcoal font-bold mb-2">Abonnement requis</p>
+                        <p className="text-xs text-dark-grey leading-relaxed">
+                          Votre compte est validé. Choisissez une formule pour voir les prix et contacter le vendeur.
+                        </p>
+                      </div>
+                      <Button asChild className="w-full h-12 text-base font-bold shadow-card bg-gold hover:bg-gold-hover text-charcoal border-0 transition-all duration-300">
+                        <Link href="/inscription/plans">Choisir ma formule</Link>
+                      </Button>
+                    </div>
                   ) : user && !isValidated ? (
                     <div className="space-y-3">
                       <Button disabled className="w-full h-12 text-base font-bold shadow-card">

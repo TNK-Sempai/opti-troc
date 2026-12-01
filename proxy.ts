@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
+import { canAccessApp } from '@/lib/subscription'
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
@@ -82,12 +83,42 @@ export async function proxy(request: NextRequest) {
 
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('status, role')
+      .select('status, role, subscription_status')
       .eq('id', user.id)
       .single()
 
     // ADMINS → peuvent aller partout, pas de redirection
     if (profile?.role !== 'admin') {
+      // Pages toujours accessibles hors parcours (statut rejeté/suspendu).
+      // /legal/* et /api/* sont déjà sortis plus haut (routes publiques).
+      const isAuthPage = pathname.startsWith('/auth/')
+
+      // Dossier envoyé, en attente de validation : uniquement la page
+      // d'attente. Pas de re-soumission (/onboarding), pas de paiement
+      // avant validation (/inscription/plans). /inscription/succes reste
+      // ouvert : un compte de l'ancien flow y revient de Stripe alors que
+      // le webhook l'a déjà passé en 'pending'.
+      if (
+        profile?.status === 'pending' &&
+        !pathname.startsWith('/onboarding/pending') &&
+        !pathname.startsWith('/inscription/succes') &&
+        !isAuthPage
+      ) {
+        return redirectTo('/onboarding/pending')
+      }
+
+      // Validé sans abonnement en règle : seule la souscription est
+      // accessible. /inscription/* reste ouvert car le retour de Stripe
+      // arrive avant le webhook.
+      if (
+        profile?.status === 'validated' &&
+        !canAccessApp(profile) &&
+        !pathname.startsWith('/inscription') &&
+        !isAuthPage
+      ) {
+        return redirectTo('/inscription/plans')
+      }
+
       // Si profil incomplet → /onboarding
       if (profile?.status === 'incomplete' && !pathname.startsWith('/onboarding')) {
         return redirectTo('/onboarding')
@@ -101,13 +132,8 @@ export async function proxy(request: NextRequest) {
         return redirectTo('/inscription/plans')
       }
 
-      // Si en attente → /onboarding/pending (hors du groupe dashboard)
-      if (profile?.status === 'pending' && pathname.startsWith('/dashboard')) {
-        return redirectTo('/onboarding/pending')
-      }
-
-      // Si validé et sur /dashboard/pending → /dashboard
-      if (profile?.status === 'validated' && pathname.startsWith('/dashboard/pending')) {
+      // Si validé, abonné et sur /dashboard/pending → /dashboard
+      if (canAccessApp(profile) && pathname.startsWith('/dashboard/pending')) {
         return redirectTo('/dashboard')
       }
 

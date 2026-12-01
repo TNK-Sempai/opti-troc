@@ -26,7 +26,7 @@ const PLANS: Plan[] = [
     name: 'Early Bird',
     price: '3 €',
     period: 'pour 3 mois',
-    description: 'Offre de lancement — 1 par établissement, 2000 places',
+    description: 'Offre de lancement : 1 par établissement, places limitées',
     features: [
       'Accès complet à la marketplace',
       'Annonces illimitées',
@@ -75,11 +75,12 @@ const PLANS: Plan[] = [
 ]
 
 interface PlanSelectionClientProps {
-  isEarlyAdopter: boolean
+  /** État calculé côté serveur (lib/launch-offer.ts). */
+  offer: { available: boolean; placesLeft: number }
   displayName: string
 }
 
-export function PlanSelectionClient({ isEarlyAdopter, displayName }: PlanSelectionClientProps) {
+export function PlanSelectionClient({ offer, displayName }: PlanSelectionClientProps) {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -121,7 +122,7 @@ export function PlanSelectionClient({ isEarlyAdopter, displayName }: PlanSelecti
     }
   }
 
-  const visiblePlans = PLANS.filter((p) => !p.earlyBirdOnly || isEarlyAdopter)
+  const visiblePlans = PLANS.filter((p) => !p.earlyBirdOnly || offer.available)
 
   return (
     <div className="min-h-dvh bg-dust-grey py-12 px-4">
@@ -140,11 +141,11 @@ export function PlanSelectionClient({ isEarlyAdopter, displayName }: PlanSelecti
             Bienvenue{displayName ? `, ${displayName}` : ''} ! Une dernière étape avant d&apos;accéder à la plateforme.
           </p>
 
-          {isEarlyAdopter && (
+          {offer.available && (
             <div className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 bg-gold/10 border border-gold/30 rounded-full">
               <Star className="w-4 h-4 text-gold fill-gold" />
               <span className="text-sm font-semibold text-gold">
-                Félicitations ! Vous faites partie des 2000 Early Adopters
+                Offre de lancement : {offer.placesLeft} places restantes
               </span>
             </div>
           )}

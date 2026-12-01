@@ -10,6 +10,20 @@ import { ArrowLeft } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
+const PLAN_LABELS: Record<string, string> = {
+  early_bird: 'Offre de lancement',
+  mensuel: 'Mensuel',
+  annuel: 'Annuel',
+}
+
+function formatAdminDate(value: string) {
+  return new Date(value).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
 interface PageProps {
   params: Promise<{ id: string }>
 }
@@ -220,11 +234,31 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
                     })}
                   </p>
                 </div>
-                {userProfile.is_early_adopter && (
+                {userProfile.subscription_plan && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-medium-grey font-bold uppercase tracking-wide">Formule souscrite</p>
+                    <p className="text-sm font-semibold">
+                      {PLAN_LABELS[userProfile.subscription_plan] ?? userProfile.subscription_plan}
+                    </p>
+                  </div>
+                )}
+                {userProfile.early_bird_used_at && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-medium-grey font-bold uppercase tracking-wide">Offre de lancement utilisée le</p>
+                    <p className="text-sm font-semibold">{formatAdminDate(userProfile.early_bird_used_at)}</p>
+                  </div>
+                )}
+                {userProfile.early_bird_fee_waived && (
                   <div>
                     <Badge className="bg-gold text-white border-0 shadow-lg font-bold text-sm px-3 py-1.5">
-                      🎉 Early Adopter
+                      3 euros offerts
                     </Badge>
+                  </div>
+                )}
+                {userProfile.trial_ends_at && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-medium-grey font-bold uppercase tracking-wide">Fin d&apos;essai</p>
+                    <p className="text-sm font-semibold">{formatAdminDate(userProfile.trial_ends_at)}</p>
                   </div>
                 )}
                 {userProfile.role === 'admin' && (

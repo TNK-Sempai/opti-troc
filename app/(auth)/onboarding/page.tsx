@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useRouter } from 'next/navigation'
 import { Stepper } from '@/components/ui/stepper'
 import { Button } from '@/components/ui/button'
@@ -23,6 +25,18 @@ import {
 import { uploadFileToCloudinary, uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
 import { completeOnboarding } from './actions'
 import { event as gtagEvent } from '@/lib/gtag' // <-- import GA4 helper
+
+/**
+ * Étape 2 + case obligatoire avant l'envoi du dossier. Étendu ici plutôt
+ * que dans lib/validations/auth.ts ; completeOnboarding revérifie la valeur.
+ */
+const onboardingShopWithTermsSchema = onboardingShopSchema.extend({
+  acceptedTerms: z.literal(true, {
+    errorMap: () => ({ message: 'Vous devez cocher cette case pour envoyer votre dossier' }),
+  }),
+})
+
+type OnboardingShopWithTermsForm = z.infer<typeof onboardingShopWithTermsSchema>
 
 const steps = [
   { title: 'Entreprise', description: 'Informations légales' },
@@ -45,8 +59,8 @@ export default function OnboardingPage() {
     defaultValues: formData.step1,
   })
 
-  const step2Form = useForm<OnboardingShopForm>({
-    resolver: zodResolver(onboardingShopSchema),
+  const step2Form = useForm<OnboardingShopWithTermsForm>({
+    resolver: zodResolver(onboardingShopWithTermsSchema),
     defaultValues: formData.step2,
   })
 
@@ -62,7 +76,7 @@ export default function OnboardingPage() {
     setCurrentStep((prev) => prev - 1)
   }
 
-  const handleFinalSubmit = async (data: OnboardingShopForm) => {
+  const handleFinalSubmit = async (data: OnboardingShopWithTermsForm) => {
     setIsSubmitting(true)
     setError(null)
 
@@ -107,6 +121,7 @@ export default function OnboardingPage() {
         openingHours: data.openingHours,
         logoUrl: logoUrl.url,
         shopPhotosUrls: shopPhotosUrls,
+        acceptedTerms: data.acceptedTerms,
       }
 
       // 5. Appeler la Server Action
@@ -123,8 +138,9 @@ export default function OnboardingPage() {
         label: 'Onboarding terminé',
       })
 
-      // 7. Redirection vers sélection du plan d'abonnement
-      router.push('/inscription/plans')
+      // 7. Dossier envoyé : attente de la validation admin (le paiement
+      // vient après la validation).
+      router.push('/onboarding/pending')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Une erreur est survenue')
     } finally {
@@ -354,6 +370,42 @@ export default function OnboardingPage() {
                     value={step2Form.watch('shopPhotos') || []}
                     error={step2Form.formState.errors.shopPhotos?.message}
                   />
+                </div>
+
+                <div>
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      id="acceptedTerms"
+                      className="mt-0.5"
+                      checked={step2Form.watch('acceptedTerms') === true}
+                      // Le type du champ est `true` (z.literal) : la valeur
+                      // false est volontairement stockée pour que zod la refuse.
+                      onCheckedChange={(checked) =>
+                        step2Form.setValue('acceptedTerms', (checked === true) as true, {
+                          shouldValidate: true,
+                        })
+                      }
+                    />
+                    <Label htmlFor="acceptedTerms" className="text-sm font-normal leading-snug cursor-pointer">
+                      Je certifie l&apos;exactitude des informations et documents fournis.
+                      J&apos;ai compris que l&apos;accès à Opti-Troc nécessite la validation de mon
+                      dossier, puis la souscription d&apos;un abonnement payant selon les{' '}
+                      <a
+                        href="/legal/cgv"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-fern underline"
+                      >
+                        CGV
+                      </a>
+                      .
+                    </Label>
+                  </div>
+                  {step2Form.formState.errors.acceptedTerms && (
+                    <p className="text-sm text-error mt-1">
+                      {step2Form.formState.errors.acceptedTerms.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex gap-4">

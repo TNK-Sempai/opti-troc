@@ -33,3 +33,24 @@ export function hasActiveSubscription(
 export function isPastDue(status: string | null | undefined): boolean {
   return status === 'past_due'
 }
+
+export interface AppAccessProfile {
+  role?: string | null
+  status?: string | null
+  subscription_status?: string | null
+}
+
+/**
+ * Règle unique d'accès au dashboard et aux annonces : admin, OU compte
+ * validé avec un abonnement en règle (past_due accepté pendant les
+ * relances). Proxy, layout du dashboard et actions passent tous par ici,
+ * sinon deux règles divergentes provoquent des boucles de redirection.
+ */
+export function canAccessApp(profile: AppAccessProfile | null | undefined): boolean {
+  if (!profile) return false
+  if (profile.role === 'admin') return true
+  return (
+    profile.status === 'validated' &&
+    hasActiveSubscription(profile.subscription_status, { allowPastDue: true })
+  )
+}

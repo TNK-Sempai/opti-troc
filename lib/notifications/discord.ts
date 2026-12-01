@@ -10,19 +10,24 @@ const ACCOUNT_TYPE_LABELS: Record<string, string> = {
 }
 
 const PLAN_LABELS: Record<string, string> = {
-  early_bird: 'Early Bird — 3 € pour 3 mois',
-  mensuel: 'Mensuel — 14,99 €/mois',
-  annuel: 'Annuel — 129 €/an',
+  early_bird: 'Offre de lancement - 3 euros + 90 j d\'essai, puis 129 euros par an',
+  mensuel: 'Mensuel - 14,99 euros par mois',
+  annuel: 'Annuel - 129 euros par an',
 }
 
 interface NotifyAdminNewUserArgs {
   userId: string
   /** Plan Stripe souscrit (early_bird | mensuel | annuel). */
   plan?: string | null
+  /** Titre de l'embed. Par défaut : compte en attente de validation. */
+  title?: string
 }
 
+const DEFAULT_NEW_USER_TITLE = '🔔 Nouveau compte en attente de validation'
+
 /**
- * Prévient les admins sur Discord qu'un compte attend leur validation.
+ * Prévient les admins sur Discord d'un paiement : compte à valider (ancien
+ * flow) ou nouvel abonné déjà validé (titre passé par l'appelant).
  *
  * Ne lève jamais : une notification ratée ne doit pas faire échouer le
  * traitement du webhook Stripe qui l'a déclenchée.
@@ -30,13 +35,14 @@ interface NotifyAdminNewUserArgs {
 export async function notifyAdminNewUser({
   userId,
   plan,
+  title = DEFAULT_NEW_USER_TITLE,
 }: NotifyAdminNewUserArgs): Promise<void> {
   try {
     const webhookUrl = process.env.DISCORD_WEBHOOK_URL
 
     if (!webhookUrl) {
       console.error(
-        '[notifyAdminNewUser] DISCORD_WEBHOOK_URL non définie — notification ignorée',
+        '[notifyAdminNewUser] DISCORD_WEBHOOK_URL non définie - notification ignorée',
         { userId }
       )
       return
@@ -73,33 +79,33 @@ export async function notifyAdminNewUser({
       body: JSON.stringify({
         embeds: [
           {
-            title: '🔔 Nouveau compte en attente de validation',
+            title,
             url: adminLink,
             color: EMBED_COLOR,
             fields: [
               {
                 name: 'Entreprise',
-                value: profile?.company_name || '—',
+                value: profile?.company_name || '-',
                 inline: true,
               },
               {
                 name: 'Contact',
-                value: profile?.contact_name || '—',
+                value: profile?.contact_name || '-',
                 inline: true,
               },
               {
                 name: 'Email',
-                value: authUser?.user?.email || '—',
+                value: authUser?.user?.email || '-',
                 inline: false,
               },
               {
                 name: 'Type de compte',
-                value: ACCOUNT_TYPE_LABELS[accountType] || accountType || '—',
+                value: ACCOUNT_TYPE_LABELS[accountType] || accountType || '-',
                 inline: true,
               },
               {
                 name: 'Plan souscrit',
-                value: plan ? PLAN_LABELS[plan] || plan : '—',
+                value: plan ? PLAN_LABELS[plan] || plan : '-',
                 inline: true,
               },
               {
@@ -160,8 +166,8 @@ interface NotifyAdminOnboardingCompletedArgs {
 }
 
 /**
- * Prévient les admins qu'un compte a fini l'onboarding et doit encore payer.
- * Permet de repérer les inscrits qui n'arrivent jamais jusqu'à Stripe.
+ * Prévient les admins qu'un compte a fini l'onboarding : dossier envoyé,
+ * statut 'pending', à valider avant tout paiement.
  *
  * Ne lève jamais : une notification ratée ne doit pas faire échouer
  * l'onboarding qui l'a déclenchée.
@@ -176,7 +182,7 @@ export async function notifyAdminOnboardingCompleted({
 
     if (!webhookUrl) {
       console.error(
-        '[notifyAdminOnboardingCompleted] DISCORD_WEBHOOK_URL non définie — notification ignorée',
+        '[notifyAdminOnboardingCompleted] DISCORD_WEBHOOK_URL non définie - notification ignorée',
         { userId }
       )
       return
@@ -191,18 +197,18 @@ export async function notifyAdminOnboardingCompleted({
       body: JSON.stringify({
         embeds: [
           {
-            title: '🕒 Onboarding terminé, paiement en attente',
+            title: '📁 Dossier à valider',
             url: adminLink,
             color: EMBED_COLOR,
             fields: [
               {
                 name: 'Entreprise',
-                value: companyName || '—',
+                value: companyName || '-',
                 inline: true,
               },
               {
                 name: 'Pays',
-                value: country ? COUNTRY_LABELS[country] || country : '—',
+                value: country ? COUNTRY_LABELS[country] || country : '-',
                 inline: true,
               },
             ],

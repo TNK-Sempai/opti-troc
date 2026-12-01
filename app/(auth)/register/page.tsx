@@ -74,11 +74,21 @@ export default function RegisterPage() {
           <p className="text-hunter-green mt-2">Rejoignez la marketplace B2B pour opticiens</p>
         </div>
 
-        {/* Offre de lancement */}
-        <div className="mb-6 p-4 bg-gold-light border border-gold/30 rounded-xl text-center">
-          <p className="text-sm font-semibold text-gold-hover mb-1">Offre de lancement</p>
-          <p className="text-xs text-dark-grey">
-            <span className="font-bold">3€ pour 3 mois</span> — 1 par établissement, 2000 places
+        {/* Comment ça marche */}
+        <div className="mb-6 p-4 bg-gold-light border border-gold/30 rounded-xl">
+          <p className="text-sm font-semibold text-gold-hover mb-2">Comment ça marche</p>
+          <ol className="list-decimal pl-5 space-y-1 text-xs text-dark-grey break-words">
+            <li>Créez votre compte.</li>
+            <li>Envoyez votre dossier (document officiel et numéro de TVA).</li>
+            <li>Notre équipe le vérifie sous 24 à 48 h.</li>
+            <li>
+              Après validation, choisissez votre formule : offre de lancement à{' '}
+              <span className="font-bold">3 euros aujourd&apos;hui, 90 jours d&apos;essai, puis 129 euros par an</span>,
+              résiliable à tout moment, ou mensuel à 14,99 euros par mois.
+            </li>
+          </ol>
+          <p className="text-xs font-semibold text-charcoal mt-3">
+            Rien n&apos;est payé avant la validation.
           </p>
         </div>
 
