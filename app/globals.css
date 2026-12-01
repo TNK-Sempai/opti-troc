@@ -6,9 +6,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-dm-sans);
-  --font-serif: var(--font-dm-serif);
-  --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter-tight);
+  /* Transition : les pages pas encore migrées gardent font-serif, qui pointe vers Inter Tight. */
+  --font-serif: var(--font-inter-tight);
+  --font-mono: var(--font-plex-mono);
 
   /* ==============================
      Forest Premium Palette
@@ -18,6 +20,8 @@
   --color-fern: #588157;
   --color-dry-sage: #a3b18a;
   --color-dust-grey: #dad7cd;
+  /* Vert foncé de l'en-tête et du pied de page */
+  --color-pine-dark: #1e2c25;
 
   /* Gold accent */
   --color-gold: #c8a96e;
@@ -110,12 +114,12 @@
   --popover: #f5f2ed;
   --popover-foreground: #1a1a1a;
 
-  /* Primary — Pine Teal */
+  /* Primary : Pine Teal */
   --primary: #344e41;
   --primary-dark: #2a3f35;
   --primary-foreground: #FFFFFF;
 
-  /* Secondary — Hunter Green */
+  /* Secondary : Hunter Green */
   --secondary: #3a5a40;
   --secondary-foreground: #FFFFFF;
 
@@ -259,3 +263,459 @@
 .animation-delay-200 { animation-delay: 200ms; }
 .animation-delay-400 { animation-delay: 400ms; }
 .animation-delay-600 { animation-delay: 600ms; }
+
+/* ============================================
+   En-tête (ot-nb) et pied de page (ot-fx)
+   Reprend les règles .nb et .fx de la maquette (bloc 1).
+   ============================================ */
+@layer components {
+  .ot-nb {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--color-pine-dark);
+    color: #e8e8ed;
+    font-family: var(--font-sans);
+    letter-spacing: -0.012em;
+  }
+  .ot-nb-in {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 32px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .ot-nb-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    color: #fff;
+    letter-spacing: -0.02em;
+    flex: none;
+  }
+  .ot-logo-img {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 1.5px var(--color-gold);
+    flex: none;
+  }
+  .ot-logo-img img {
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .ot-nb-logo:hover .ot-logo-img img {
+    transform: scale(1.15);
+  }
+  .ot-nb-links {
+    display: flex;
+    gap: 30px;
+    margin: 0 auto;
+    font-size: 13px;
+  }
+  .ot-nb-links a {
+    position: relative;
+    color: rgba(232, 232, 237, 0.82);
+    transition: color 0.2s;
+  }
+  .ot-nb-links a:hover,
+  .ot-nb-links a[aria-current="page"] {
+    color: #fff;
+  }
+  .ot-nb-links a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -17px;
+    height: 2px;
+    background: var(--color-gold);
+  }
+  .ot-nb-act {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 13px;
+    flex: none;
+  }
+  .ot-nb-act a,
+  .ot-nb-act button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: rgba(232, 232, 237, 0.82);
+    transition: color 0.2s;
+  }
+  .ot-nb-act a:hover,
+  .ot-nb-act button:hover {
+    color: #fff;
+  }
+  /* Icônes : cible de 44 px sans changer l'espacement visible. */
+  .ot-nb-act .ot-nb-icon {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -13px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ot-nb-icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ot-nb-icon-inner {
+    position: relative;
+    display: inline-flex;
+  }
+  .ot-nb-dot {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--color-gold);
+    color: #1d1d1f;
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ot-nb-act .ot-nb-text {
+    min-height: 44px;
+  }
+  /* Bouton or : texte #1d1d1f, jamais blanc. */
+  .ot-nb-act .ot-nb-pill {
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: #1d1d1f;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.25s, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .ot-nb-act .ot-nb-pill:hover {
+    background: var(--color-gold-hover);
+    color: #1d1d1f;
+    transform: translateY(-1px);
+  }
+  .ot-nb-pill svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  /* Zone cliquable de 44 px autour des éléments plus petits. */
+  .ot-nb-pill::after,
+  .ot-nb-avatar::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+  .ot-nb-act .ot-nb-avatar {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .ot-nb-avatar > span {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-hunter-green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ot-nb-act .ot-nb-menu {
+    display: none;
+  }
+  .ot-nb a:focus-visible,
+  .ot-nb button:focus-visible,
+  .ot-fx a:focus-visible,
+  .ot-fx button:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Panneau latéral : éléments réservés aux petits écrans */
+  .ot-panel-small {
+    display: none;
+  }
+
+  @media (max-width: 1059.98px) {
+    .ot-nb-links {
+      display: none;
+    }
+    .ot-nb-in {
+      justify-content: space-between;
+    }
+    .ot-nb-act .ot-nb-menu {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 699.98px) {
+    .ot-nb-in {
+      padding: 0 16px;
+      gap: 14px;
+    }
+    .ot-nb-act {
+      gap: 14px;
+    }
+    .ot-nb-act .ot-nb-wide {
+      display: none;
+    }
+    .ot-panel-small {
+      display: block;
+    }
+  }
+
+  /* Pied de page */
+  .ot-fx {
+    background: var(--color-pine-dark);
+    color: #c9cec9;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+  }
+  .ot-fx a {
+    color: inherit;
+    transition: color 0.2s;
+  }
+  .ot-fx a:hover {
+    color: #fff;
+  }
+  .ot-fx-in {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 64px 32px 0;
+  }
+  .ot-fx-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    padding-bottom: 48px;
+  }
+  .ot-fx-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 340px;
+  }
+  .ot-fx-brand p {
+    margin: 0;
+  }
+  .ot-fx-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 18px;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .ot-fx-logo .ot-logo-img {
+    width: 36px;
+    height: 36px;
+  }
+  .ot-fx-soc {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ot-fx .ot-fx-soc a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #e8e8ed;
+    font-size: 13px;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .ot-fx .ot-fx-soc a:hover {
+    background: var(--color-gold);
+    color: #1d1d1f;
+    transform: translateY(-1px);
+  }
+  .ot-fx-col h2 {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.01em;
+  }
+  .ot-fx-col h2 button {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 16px 0;
+    box-sizing: border-box;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .ot-fx-col h2 svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    transition: transform 0.25s;
+  }
+  .ot-fx-col.is-open h2 svg {
+    transform: rotate(180deg);
+  }
+  .ot-fx-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ot-fx-bar {
+    border-top: 1px solid rgba(218, 215, 205, 0.14);
+    padding: 20px 0 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 28px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .ot-fx-bar p {
+    margin: 0;
+  }
+  .ot-fx-bar-r {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ot-fx-bar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ot-fx-bar button {
+    all: unset;
+    cursor: pointer;
+    color: #c9cec9;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+  .ot-fx-bar button:hover {
+    color: #fff;
+  }
+
+  @media (max-width: 1059.98px) {
+    .ot-fx-in {
+      padding: 56px 24px 0;
+    }
+    .ot-fx-top {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 36px 24px;
+    }
+    .ot-fx-brand {
+      grid-column: 1 / -1;
+      max-width: none;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(218, 215, 205, 0.14);
+    }
+    .ot-fx-brand p {
+      flex: 1 1 100%;
+      order: 3;
+      /* Toujours sous le logo, même sans pilules sociales ; texte limité à 560 px. */
+      max-width: none;
+      padding-right: max(0px, calc(100% - 560px));
+    }
+    .ot-fx-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+  @media (max-width: 639.98px) {
+    .ot-fx-in {
+      padding: 44px 20px 0;
+    }
+    .ot-fx-top {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-bottom: 12px;
+    }
+    .ot-fx-brand {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      padding-bottom: 24px;
+      margin-bottom: 4px;
+    }
+    .ot-fx-brand p {
+      order: 0;
+      flex: none;
+    }
+    .ot-fx-col {
+      border-bottom: 1px solid rgba(218, 215, 205, 0.14);
+    }
+    .ot-fx-col h2 {
+      margin: 0;
+    }
+    .ot-fx-col ul {
+      display: none;
+      padding: 0 0 18px;
+      gap: 12px;
+      font-size: 15px;
+    }
+    .ot-fx-col.is-open ul {
+      display: flex;
+    }
+    .ot-fx-bar-r {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ot-nb *,
+    .ot-fx * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
