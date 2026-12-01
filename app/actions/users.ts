@@ -4,6 +4,9 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/auth-helpers'
 import { revalidatePath } from 'next/cache'
 import { Resend } from 'resend'
+import { stripe } from '@/lib/stripe'
+import { hasActiveSubscription } from '@/lib/subscription'
+import { getLaunchOfferStatus } from '@/lib/launch-offer'
 
 const resend = new Resend(process.env.RESEND_API_KEY!)
 
@@ -15,6 +18,105 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
+}
+
+/**
+ * Mention fiscale affichée sous les prix des abonnements. Source unique :
+ * à modifier ici si le régime de TVA change.
+ */
+const VAT_MENTION = 'TVA non applicable, régime de franchise'
+
+/**
+ * cancel : résiliation immédiate, sans remboursement automatique.
+ * pause : prélèvements suspendus, factures annulées (void) pendant la pause.
+ * resume : retire la pause si l'abonnement est en pause, sinon ne fait rien.
+ */
+type SubscriptionAction = 'cancel' | 'pause' | 'resume'
+
+type StripeSyncResult = { ok: true } | { ok: false; error: string }
+
+const ACTION_LABELS: Record<SubscriptionAction, string> = {
+  cancel: "résilier l'abonnement Stripe",
+  pause: "mettre en pause l'abonnement Stripe",
+  resume: "retirer la pause de l'abonnement Stripe",
+}
+
+/**
+ * Applique l'action Stripe AVANT tout changement de statut du profil : si
+ * Stripe échoue, l'appelant s'arrête et le profil reste inchangé. Ne touche
+ * à Stripe que si le profil a un subscription_id et un statut active,
+ * trialing ou past_due. La base est ensuite resynchronisée par le webhook
+ * (customer.subscription.deleted / updated).
+ */
+async function syncStripeSubscription(
+  userId: string,
+  action: SubscriptionAction,
+  context: string
+): Promise<StripeSyncResult> {
+  const { data: profile, error: profileError } = await supabaseAdmin
+    .from('user_profiles')
+    .select('subscription_id, subscription_status')
+    .eq('id', userId)
+    .maybeSingle()
+
+  if (profileError) {
+    console.error(`[${context}] Lecture de l'abonnement impossible`, {
+      userId,
+      code: profileError.code,
+      message: profileError.message,
+    })
+    return {
+      ok: false,
+      error: `Impossible de lire l'abonnement de l'utilisateur : ${profileError.message}. Le statut du compte n'a pas été modifié.`,
+    }
+  }
+
+  const subscriptionId = profile?.subscription_id ?? null
+  if (
+    !subscriptionId ||
+    !hasActiveSubscription(profile?.subscription_status, { allowPastDue: true })
+  ) {
+    return { ok: true }
+  }
+
+  try {
+    if (action === 'cancel') {
+      await stripe.subscriptions.cancel(subscriptionId)
+    } else if (action === 'pause') {
+      await stripe.subscriptions.update(subscriptionId, {
+        pause_collection: { behavior: 'void' },
+      })
+    } else {
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+      if (subscription.pause_collection) {
+        await stripe.subscriptions.update(subscriptionId, { pause_collection: '' })
+      }
+    }
+    return { ok: true }
+  } catch (err) {
+    const stripeError = err as { code?: string; message?: string }
+    const message = stripeError?.message ?? String(err)
+
+    // Abonnement déjà supprimé chez Stripe : rien à faire, on continue.
+    if (stripeError?.code === 'resource_missing') {
+      console.warn(`[${context}] Abonnement introuvable chez Stripe, action ignorée`, {
+        userId,
+        subscription_id: subscriptionId,
+        message,
+      })
+      return { ok: true }
+    }
+
+    console.error(`[${context}] Échec Stripe (${action})`, {
+      userId,
+      subscription_id: subscriptionId,
+      message,
+    })
+    return {
+      ok: false,
+      error: `Impossible de ${ACTION_LABELS[action]} (${subscriptionId}) : ${message}. Le statut du compte n'a pas été modifié.`,
+    }
+  }
 }
 
 /**
@@ -39,12 +141,12 @@ export async function validateUser(userId: string) {
     return { success: false, error: error.message }
   }
 
-  // Email de bienvenue — non bloquant : la validation est déjà enregistrée,
+  // Email de validation, non bloquant : la validation est déjà enregistrée,
   // un échec d'envoi ne doit pas la faire remonter comme une erreur à l'admin.
   try {
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
-      .select('first_name, contact_name, is_early_adopter')
+      .select('first_name, contact_name, vat_number')
       .eq('id', userId)
       .single()
 
@@ -53,11 +155,16 @@ export async function validateUser(userId: string) {
 
     if (recipientEmail) {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+      // Offre annoncée seulement si l'utilisateur peut encore la prendre :
+      // places restantes, n° de TVA présent et non utilisé, offre jamais prise.
+      const showLaunchOffer = (
+        await getLaunchOfferStatus({ userId, vat: profile?.vat_number })
+      ).available
 
       await resend.emails.send({
         from: `Opti-Troc <${process.env.EMAIL_FROM}>`,
         to: recipientEmail,
-        subject: '✅ Votre compte Opti-Troc est validé !',
+        subject: 'Votre compte est validé : choisissez votre formule',
         html: `
           <!DOCTYPE html>
           <html>
@@ -68,39 +175,58 @@ export async function validateUser(userId: string) {
               .container { max-width: 600px; margin: 0 auto; padding: 20px; }
               .header { text-align: center; padding: 20px 0; background: #22c55e; color: white; border-radius: 8px; margin-bottom: 20px; }
               .button { display: inline-block; background: #1a2332; color: #ffffff !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
+              .plans { background: #f4f4f4; padding: 16px; border-radius: 8px; margin: 20px 0; }
+              .plans ul { margin: 8px 0; padding-left: 20px; }
               .promo-box { background: #fef3c7; padding: 16px; border-radius: 8px; margin: 20px 0; border: 2px solid #f59e0b; }
+              .small { font-size: 13px; color: #666; }
               .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e5; font-size: 12px; color: #666; }
             </style>
           </head>
           <body>
             <div class="container">
               <div class="header">
-                <h1 style="margin: 0;">✅ Compte validé !</h1>
+                <h1 style="margin: 0;">✅ Compte validé</h1>
               </div>
 
               <p>Bonjour ${profile?.first_name || profile?.contact_name || ''},</p>
-              <p>Excellente nouvelle ! Votre compte Opti-Troc a été <strong>validé avec succès</strong>.</p>
+              <p>Bonne nouvelle : votre compte Opti-Troc a été <strong>validé</strong> par notre équipe.</p>
+              <p><strong>Il reste une dernière étape pour activer votre accès : choisir votre formule d'abonnement.</strong></p>
 
-              ${profile?.is_early_adopter ? `
+              <div style="text-align: center;">
+                <a href="${appUrl}/inscription/plans" class="button">
+                  Choisir ma formule
+                </a>
+              </div>
+
+              ${showLaunchOffer ? `
                 <div class="promo-box">
-                  <strong style="color: #f59e0b;">🎉 Rappel Early Adopter</strong>
-                  <p style="margin: 10px 0;">Vous bénéficiez de l'offre de lancement : <strong>3 € pour 3 mois</strong> !</p>
+                  <strong style="color: #b45309;">🎉 Offre de lancement</strong>
+                  <p style="margin: 10px 0;">
+                    <strong>3 euros aujourd'hui, 90 jours d'essai, puis 129 euros par an.</strong>
+                  </p>
+                  <p class="small" style="margin: 0;">Dans la limite des places disponibles au moment du paiement.</p>
                 </div>
               ` : ''}
 
-              <h2>Vous pouvez maintenant :</h2>
+              <div class="plans">
+                <strong>Nos formules</strong>
+                <ul>
+                  <li><strong>Mensuel</strong> : 14,99 euros par mois, sans engagement</li>
+                  <li><strong>Annuel</strong> : 129 euros par an</li>
+                </ul>
+                <p class="small" style="margin: 0;">
+                  Renouvellement automatique, résiliable à tout moment depuis votre profil.<br>
+                  ${VAT_MENTION}.
+                </p>
+              </div>
+
+              <h2>Une fois abonné, vous pourrez :</h2>
               <ul>
-                <li>✓ Créer vos premières annonces</li>
+                <li>✓ Créer vos annonces</li>
                 <li>✓ Parcourir les offres disponibles</li>
                 <li>✓ Contacter d'autres professionnels</li>
                 <li>✓ Créer des alertes "Want to Buy"</li>
               </ul>
-
-              <div style="text-align: center;">
-                <a href="${appUrl}/dashboard" class="button">
-                  Accéder à mon tableau de bord
-                </a>
-              </div>
 
               <p>Bienvenue sur Opti-Troc !<br><strong>L'équipe Opti-Troc</strong></p>
 
@@ -138,6 +264,11 @@ export async function rejectUser(userId: string, reason: string = '') {
   const auth = await requireAdmin()
   if (!auth.success) {
     return { success: false, error: auth.error }
+  }
+
+  const stripeSync = await syncStripeSubscription(userId, 'cancel', 'rejectUser')
+  if (!stripeSync.ok) {
+    return { success: false, error: stripeSync.error }
   }
 
   const { error } = await supabaseAdmin
@@ -270,6 +401,11 @@ export async function suspendUser(userId: string, reason: string = '') {
     return { success: false, error: auth.error }
   }
 
+  const stripeSync = await syncStripeSubscription(userId, 'pause', 'suspendUser')
+  if (!stripeSync.ok) {
+    return { success: false, error: stripeSync.error }
+  }
+
   const { error } = await supabaseAdmin
     .from('user_profiles')
     .update({
@@ -391,6 +527,11 @@ export async function reactivateUser(userId: string) {
     return { success: false, error: auth.error }
   }
 
+  const stripeSync = await syncStripeSubscription(userId, 'resume', 'reactivateUser')
+  if (!stripeSync.ok) {
+    return { success: false, error: stripeSync.error }
+  }
+
   const { error } = await supabaseAdmin
     .from('user_profiles')
     .update({
@@ -501,6 +642,11 @@ export async function archiveUser(userId: string, reason?: string) {
     return { success: false, error: auth.error }
   }
 
+  const stripeSync = await syncStripeSubscription(userId, 'cancel', 'archiveUser')
+  if (!stripeSync.ok) {
+    return { success: false, error: stripeSync.error }
+  }
+
   // Calculer la date d'expiration (5 ans)
   const expirationDate = new Date()
   expirationDate.setFullYear(expirationDate.getFullYear() + 5)
@@ -535,6 +681,12 @@ export async function forceDeleteUser(userId: string) {
   const auth = await requireAdmin()
   if (!auth.success) {
     return { success: false, error: auth.error }
+  }
+
+  // Résilier avant de supprimer le profil : après, subscription_id est perdu.
+  const stripeSync = await syncStripeSubscription(userId, 'cancel', 'forceDeleteUser')
+  if (!stripeSync.ok) {
+    return { success: false, error: stripeSync.error }
   }
 
   // Supprimer le profil d'abord (s'il existe)
@@ -587,6 +739,12 @@ export async function deleteArchivedUser(userId: string) {
       success: false,
       error: `La période d'archivage n'est pas encore expirée (expire le ${new Date(profile.archive_expiry).toLocaleDateString('fr-FR')})`
     }
+  }
+
+  // Résilier avant la suppression (cascade) qui effacerait subscription_id.
+  const stripeSync = await syncStripeSubscription(userId, 'cancel', 'deleteArchivedUser')
+  if (!stripeSync.ok) {
+    return { success: false, error: stripeSync.error }
   }
 
   // Supprimer l'utilisateur de auth.users (cascade vers user_profiles)
