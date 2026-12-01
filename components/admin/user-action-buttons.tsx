@@ -152,7 +152,9 @@ export function UserActionButtons({ userId, status }: UserActionButtonsProps) {
     )
   }
 
-  if (status === 'incomplete') {
+  // awaiting_payment (ancien parcours, dossier déposé mais pas payé) : même
+  // seule action que pour un compte incomplet, sinon le panneau restait vide.
+  if (status === 'incomplete' || status === 'awaiting_payment') {
     return (
       <div className="flex gap-2">
         <Button

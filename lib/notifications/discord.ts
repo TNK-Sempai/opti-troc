@@ -89,7 +89,7 @@ export async function notifyAdminNewUser({
     const planKey = plan || profile?.subscription_plan || null
 
     // Le reste du code écrit et lit 'official' (onboarding/actions.ts,
-    // register/actions.ts, admin/users/[id]/page.tsx). 'company_proof' est
+    // admin/users/[id]/page.tsx). 'company_proof' est
     // accepté en plus pour ne pas casser si le libellé change côté base.
     const { data: documents } = await supabaseAdmin
       .from('user_documents')

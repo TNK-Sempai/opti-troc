@@ -1,4 +1,6 @@
 import { sendEmail } from '@/lib/email'
+import { escapeHtml } from '@/lib/html'
+import { SHIPPING_SAFETY_NOTICE } from '@/lib/shipping'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 
@@ -9,16 +11,6 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 const RECENT_READ_WINDOW_MS = 2 * 60 * 1000
 
 const MAX_EXCERPT_LENGTH = 50
-
-/** Le contenu vient de l'utilisateur : on l'échappe avant de l'injecter dans le HTML. */
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
 
 interface NotifyNewMessageArgs {
   conversationId: string
@@ -97,6 +89,7 @@ export async function notifyNewMessage({
               .excerpt { background: #f4f4f4; padding: 16px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #1a2332; font-style: italic; }
               .cta-box { text-align: center; margin: 28px 0; }
               .cta { display: inline-block; background: #1a2332; color: #ffffff !important; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; }
+              .notice { background: #fef3c7; padding: 12px 16px; border-radius: 8px; margin: 20px 0; font-size: 13px; }
               .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e5; font-size: 12px; color: #666; }
             </style>
           </head>
@@ -113,6 +106,8 @@ export async function notifyNewMessage({
               <div class="cta-box">
                 <a href="${appUrl}/dashboard/messages" class="cta">Lire le message</a>
               </div>
+
+              <p class="notice">${escapeHtml(SHIPPING_SAFETY_NOTICE)}</p>
 
               <div class="footer">
                 <p>Opti-troc - Marketplace B2B pour opticiens professionnels</p>

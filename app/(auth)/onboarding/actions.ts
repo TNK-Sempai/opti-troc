@@ -7,6 +7,7 @@ import { after } from 'next/server'
 import { notifyAdminOnboardingCompleted } from '@/lib/notifications/discord'
 import { getLaunchOfferStatus } from '@/lib/launch-offer'
 import { VAT_MENTION, getLaunchOfferEmailText } from '@/lib/pricing'
+import { CURRENT_TERMS_VERSION } from '@/lib/terms'
 
 
 interface OnboardingData {
@@ -50,40 +51,6 @@ export async function completeOnboarding(data: OnboardingData) {
 
     const userId = user.id
 
-    // Lire le compteur early adopters pour is_early_adopter (éligibilité).
-    // Il n'est plus incrémenté ici : le comptage passera au paiement.
-    // La ligne id=1 est le singleton ciblé par le RPC increment_early_adopters
-    // (WHERE id = 1).
-    // maybeSingle() et non single() : ce dernier renvoie une erreur quand la
-    // ligne est absente, alors qu'ici c'est un cas légitime.
-    let { data: promoData } = await supabaseAdmin
-      .from('promo_counter')
-      .select('early_adopters_count, max_early_adopters')
-      .eq('id', 1)
-      .maybeSingle()
-
-    // Première utilisation : on amorce le compteur.
-    if (!promoData) {
-      const { data: created, error: createError } = await supabaseAdmin
-        .from('promo_counter')
-        .insert({ id: 1, early_adopters_count: 0, max_early_adopters: 500 })
-        .select('early_adopters_count, max_early_adopters')
-        .single()
-
-      if (createError) {
-        console.error('[completeOnboarding] Échec init promo_counter', {
-          code: createError.code,
-          message: createError.message,
-          details: createError.details,
-          hint: createError.hint,
-        })
-      } else {
-        promoData = created
-      }
-    }
-
-    const isEarlyAdopter = (promoData?.early_adopters_count || 0) < (promoData?.max_early_adopters || 500)
-
     // Mettre à jour le profil avec toutes les infos
     const profileUpdate: Record<string, unknown> = {
       // Dossier envoyé : en attente de validation admin. Le paiement vient
@@ -98,7 +65,11 @@ export async function completeOnboarding(data: OnboardingData) {
       city: data.city,
       postal_code: data.postalCode,
       opening_hours: data.openingHours || [],
-      is_early_adopter: isEarlyAdopter,
+      // Acceptation des CGV, vérifiée en tête de fonction (acceptedTerms).
+      // Écrite avec la clé de service : anon et authenticated n'ont plus le
+      // droit d'écrire sur user_profiles.
+      terms_accepted_at: new Date().toISOString(),
+      terms_version: CURRENT_TERMS_VERSION,
     }
 
     // Les images sont optionnelles : sans nouvel upload on ne touche pas aux
@@ -158,8 +129,7 @@ export async function completeOnboarding(data: OnboardingData) {
       .single()
 
     // L'email n'annonce l'offre de lancement que si l'utilisateur peut
-    // encore la prendre (places, n° de TVA). is_early_adopter, écrit plus
-    // haut, n'est plus utilisé pour cette décision.
+    // encore la prendre (places, n° de TVA), d'après lib/launch-offer.ts.
     const launchOffer = await getLaunchOfferStatus({ userId, vat: data.vatNumber })
 
     // Envoyer email de confirmation
@@ -242,7 +212,6 @@ export async function completeOnboarding(data: OnboardingData) {
 
     return {
       success: true,
-      isEarlyAdopter,
     }
   } catch (error) {
     // L'erreur peut venir de GoTrue (AuthError : code/status) ou de PostgREST

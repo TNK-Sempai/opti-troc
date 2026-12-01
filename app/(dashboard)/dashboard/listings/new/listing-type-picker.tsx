@@ -4,7 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, Package, Layers } from 'lucide-react'
+import { ArrowLeft, Package, Layers, ShieldAlert } from 'lucide-react'
+import { SHIPPING_SAFETY_NOTICE } from '@/lib/shipping'
 import UnitListingForm from './unit-form'
 import LotListingForm from './lot-form'
 
@@ -14,15 +15,35 @@ import LotListingForm from './lot-form'
  * Le contrôle d'accès (compte validé, abonnement actif) est fait côté serveur
  * dans page.tsx : ce composant n'est monté que si l'accès est accordé.
  */
+/** Rappel d'emballage, informatif : ne bloque pas la création. */
+function ShippingSafetyNotice() {
+  return (
+    <div
+      role="note"
+      className="flex items-start gap-3 p-3 bg-gold/10 border border-gold/30 rounded-lg text-sm text-charcoal"
+    >
+      <ShieldAlert className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" aria-hidden="true" />
+      <p>{SHIPPING_SAFETY_NOTICE}</p>
+    </div>
+  )
+}
+
 export function ListingTypePicker() {
   const [selectedType, setSelectedType] = useState<'unit' | 'lot' | null>(null)
 
-  if (selectedType === 'unit') {
-    return <UnitListingForm onBack={() => setSelectedType(null)} />
-  }
-
-  if (selectedType === 'lot') {
-    return <LotListingForm onBack={() => setSelectedType(null)} />
+  if (selectedType === 'unit' || selectedType === 'lot') {
+    return (
+      <>
+        <div className="container mx-auto px-4 pt-8 max-w-4xl">
+          <ShippingSafetyNotice />
+        </div>
+        {selectedType === 'unit' ? (
+          <UnitListingForm onBack={() => setSelectedType(null)} />
+        ) : (
+          <LotListingForm onBack={() => setSelectedType(null)} />
+        )}
+      </>
+    )
   }
 
   return (
@@ -43,6 +64,10 @@ export function ListingTypePicker() {
         <p className="text-dark-grey">
           Choisissez le type d&apos;annonce que vous souhaitez créer
         </p>
+      </div>
+
+      <div className="mb-8">
+        <ShippingSafetyNotice />
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">

@@ -22,6 +22,9 @@ interface SendEmailArgs {
   replyTo?: string
 }
 
+/** Boîte de réception de l'équipe (formulaire de contact). */
+export const CONTACT_INBOX = 'contact@opti-troc.com'
+
 let resendClient: Resend | null = null
 
 /** Instance unique, créée au premier envoi (une clé absente ne casse pas l'import). */

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { UserActionButtons } from '@/components/admin/user-action-buttons'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { hasActiveSubscription } from '@/lib/subscription'
 
 export const dynamic = 'force-dynamic'
 
@@ -74,8 +75,19 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
     incomplete: { label: 'Incomplet', color: 'bg-medium-grey' },
     rejected: { label: 'Rejeté', color: 'bg-red-600' },
     suspended: { label: 'Suspendu', color: 'bg-orange-600' },
+    awaiting_payment: { label: 'En attente de paiement', color: 'bg-yellow-600' },
+    archived: { label: 'Archivé', color: 'bg-dark-grey' },
   }
-  const currentStatus = statusConfig[userProfile.status as keyof typeof statusConfig] || statusConfig.incomplete
+  // Nouveau parcours : un compte validé n'a accès qu'une fois abonné. Sans
+  // abonnement en règle (past_due compris comme en règle), il est affiché
+  // comme en attente de paiement plutôt que simplement "Validé".
+  const isValidatedUnpaid =
+    userProfile.status === 'validated' &&
+    userProfile.role !== 'admin' &&
+    !hasActiveSubscription(userProfile.subscription_status, { allowPastDue: true })
+  const currentStatus = isValidatedUnpaid
+    ? { label: 'Validé, en attente de paiement', color: 'bg-yellow-600' }
+    : statusConfig[userProfile.status as keyof typeof statusConfig] || statusConfig.incomplete
 
   return (
     <div className="min-h-screen bg-dust-grey relative overflow-hidden">
@@ -271,17 +283,27 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
               </CardContent>
             </Card>
 
-            <Card className="shadow-xl border-dry-sage/40 backdrop-blur-sm bg-off-white overflow-hidden hover:shadow-2xl transition-all duration-300">
-              <div className="bg-gradient-to-r from-pine-teal to-hunter-green p-5 relative overflow-hidden">
-                <div className="absolute inset-0 opacity-20">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_2px_2px,white_1px,transparent_0)]" style={{ backgroundSize: '24px 24px' }} />
+            {/* Les comptes en attente ont déjà leurs boutons dans "Actions de
+                validation" : on n'affiche pas une seconde fois les mêmes. */}
+            {userProfile.status !== 'pending' && (
+              <Card className="shadow-xl border-dry-sage/40 backdrop-blur-sm bg-off-white overflow-hidden hover:shadow-2xl transition-all duration-300">
+                <div className="bg-gradient-to-r from-pine-teal to-hunter-green p-5 relative overflow-hidden">
+                  <div className="absolute inset-0 opacity-20">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_2px_2px,white_1px,transparent_0)]" style={{ backgroundSize: '24px 24px' }} />
+                  </div>
+                  <CardTitle className="text-white text-lg font-bold relative">Actions</CardTitle>
                 </div>
-                <CardTitle className="text-white text-lg font-bold relative">Actions</CardTitle>
-              </div>
-              <CardContent className="p-5 space-y-2">
-                <UserActionButtons userId={userProfile.id} status={userProfile.status} />
-              </CardContent>
-            </Card>
+                <CardContent className="p-5 space-y-2">
+                  {isValidatedUnpaid && (
+                    <p className="text-xs text-dark-grey">
+                      Compte validé, aucun abonnement en règle : l&apos;utilisateur n&apos;a pas
+                      encore accès à la plateforme.
+                    </p>
+                  )}
+                  <UserActionButtons userId={userProfile.id} status={userProfile.status} />
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
       </div>

@@ -4,10 +4,65 @@ import { after } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
 import { notifyAdminContactMessage } from '@/lib/notifications/discord'
+import { CONTACT_INBOX, sendEmail } from '@/lib/email'
+import { escapeHtml, escapeHtmlMultiline } from '@/lib/html'
+
+/** Format d'adresse minimal : sert à décider si on la met en reply-to. */
+const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
+
+type ContactData = {
+  name: string
+  email: string
+  company: string | null
+  subject: string
+  message: string
+}
+
+/**
+ * Copie du message vers la boîte de l'équipe. Tout le contenu saisi est
+ * échappé. sendEmail ne lève jamais : un échec est seulement journalisé.
+ */
+async function emailContactMessage(data: ContactData): Promise<void> {
+  const senderEmail = data.email.trim()
+  // Une adresse invalide en reply-to ferait refuser tout l'envoi par Resend :
+  // dans ce cas on garde le reply-to par défaut, l'adresse reste dans le corps.
+  const replyTo = EMAIL_PATTERN.test(senderEmail) ? senderEmail : undefined
+
+  // Objet d'email : sans retour à la ligne, longueur bornée.
+  const subjectLine = data.subject.replace(/[\r\n]+/g, ' ').trim().slice(0, 150)
+
+  await sendEmail({
+    context: 'contact-message',
+    to: CONTACT_INBOX,
+    replyTo,
+    subject: `Nouveau message de contact : ${subjectLine}`,
+    html: `
+      <!DOCTYPE html>
+      <html>
+      <head><meta charset="utf-8"></head>
+      <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h1 style="color: #1a2332; font-size: 20px;">Nouveau message de contact</h1>
+          <p><strong>Nom :</strong> ${escapeHtml(data.name)}</p>
+          <p><strong>Email :</strong> ${escapeHtml(senderEmail)}</p>
+          ${data.company ? `<p><strong>Entreprise :</strong> ${escapeHtml(data.company)}</p>` : ''}
+          <p><strong>Sujet :</strong> ${escapeHtml(data.subject)}</p>
+          <div style="background: #f4f4f4; padding: 16px; border-radius: 8px; margin: 20px 0;">
+            ${escapeHtmlMultiline(data.message)}
+          </div>
+          <p style="font-size: 12px; color: #666;">
+            ${replyTo ? "Répondez directement à cet email pour écrire à l'expéditeur." : "Adresse de l'expéditeur invalide : la réponse directe n'est pas configurée."}
+          </p>
+        </div>
+      </body>
+      </html>
+    `,
+  })
+}
 
 export async function submitContactMessage(formData: FormData) {
 
-  const data = {
+  const data: ContactData = {
     name: formData.get('name') as string,
     email: formData.get('email') as string,
     company: formData.get('company') as string || null,
@@ -29,10 +84,11 @@ export async function submitContactMessage(formData: FormData) {
     return { success: false, error: 'Erreur lors de l\'envoi du message' }
   }
 
-  // Message enregistré : on prévient les admins. after() sort la latence
-  // Discord de la réponse, et la fonction ne lève jamais : un échec de
-  // notification ne fait pas échouer le formulaire.
+  // Message enregistré : on prévient l'équipe (Discord et email). after()
+  // sort ces envois de la réponse, et aucune des deux fonctions ne lève :
+  // un échec de notification ne fait pas échouer le formulaire.
   after(() => notifyAdminContactMessage(data))
+  after(() => emailContactMessage(data))
 
   return { success: true }
 }

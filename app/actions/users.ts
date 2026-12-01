@@ -21,13 +21,32 @@ function escapeHtml(value: string): string {
 }
 
 /**
+ * Trace un échec d'écriture d'une action admin. Ces erreurs n'étaient
+ * renvoyées qu'au navigateur (alerte), sans aucune trace dans les logs.
+ */
+function logAdminWriteError(
+  context: string,
+  userId: string,
+  error: { code?: string; message: string; details?: string | null; hint?: string | null }
+) {
+  console.error(`[${context}] Échec écriture user_profiles`, {
+    userId,
+    code: error.code,
+    message: error.message,
+    details: error.details ?? null,
+    hint: error.hint ?? null,
+  })
+}
+
+/**
  * cancel : résiliation immédiate, sans remboursement automatique.
  * pause : prélèvements suspendus, factures annulées (void) pendant la pause.
  * resume : retire la pause si l'abonnement est en pause, sinon ne fait rien.
  */
 type SubscriptionAction = 'cancel' | 'pause' | 'resume'
 
-type StripeSyncResult = { ok: true } | { ok: false; error: string }
+/** acted : une action Stripe a réellement été faite (résiliation, pause...). */
+type StripeSyncResult = { ok: true; acted: boolean } | { ok: false; error: string }
 
 const ACTION_LABELS: Record<SubscriptionAction, string> = {
   cancel: "résilier l'abonnement Stripe",
@@ -70,7 +89,7 @@ async function syncStripeSubscription(
     !subscriptionId ||
     !hasActiveSubscription(profile?.subscription_status, { allowPastDue: true })
   ) {
-    return { ok: true }
+    return { ok: true, acted: false }
   }
 
   try {
@@ -86,7 +105,7 @@ async function syncStripeSubscription(
         await stripe.subscriptions.update(subscriptionId, { pause_collection: '' })
       }
     }
-    return { ok: true }
+    return { ok: true, acted: true }
   } catch (err) {
     const stripeError = err as { code?: string; message?: string }
     const message = stripeError?.message ?? String(err)
@@ -98,7 +117,7 @@ async function syncStripeSubscription(
         subscription_id: subscriptionId,
         message,
       })
-      return { ok: true }
+      return { ok: true, acted: false }
     }
 
     console.error(`[${context}] Échec Stripe (${action})`, {
@@ -132,6 +151,7 @@ export async function validateUser(userId: string) {
     .eq('id', userId)
 
   if (error) {
+    logAdminWriteError('validateUser', userId, error)
     return { success: false, error: error.message }
   }
 
@@ -275,6 +295,7 @@ export async function rejectUser(userId: string, reason: string = '') {
     .eq('id', userId)
 
   if (error) {
+    logAdminWriteError('rejectUser', userId, error)
     return { success: false, error: error.message }
   }
 
@@ -410,6 +431,7 @@ export async function suspendUser(userId: string, reason: string = '') {
     .eq('id', userId)
 
   if (error) {
+    logAdminWriteError('suspendUser', userId, error)
     return { success: false, error: error.message }
   }
 
@@ -536,6 +558,7 @@ export async function reactivateUser(userId: string) {
     .eq('id', userId)
 
   if (error) {
+    logAdminWriteError('reactivateUser', userId, error)
     return { success: false, error: error.message }
   }
 
@@ -646,7 +669,9 @@ export async function archiveUser(userId: string, reason?: string) {
   const expirationDate = new Date()
   expirationDate.setFullYear(expirationDate.getFullYear() + 5)
 
-  const { error } = await supabaseAdmin
+  // Une seule écriture : statut et champs d'archivage ensemble. .select()
+  // permet de détecter une écriture qui ne touche aucune ligne.
+  const { data: archived, error } = await supabaseAdmin
     .from('user_profiles')
     .update({
       status: 'archived',
@@ -657,9 +682,23 @@ export async function archiveUser(userId: string, reason?: string) {
       updated_at: new Date().toISOString(),
     })
     .eq('id', userId)
+    .select('id')
 
-  if (error) {
-    return { success: false, error: error.message }
+  if (error || !archived || archived.length === 0) {
+    // La résiliation Stripe (étape précédente) n'est pas annulable : on le
+    // dit explicitement à l'admin pour qu'il ne croie pas l'abonnement actif.
+    const stripeNote = stripeSync.acted
+      ? " L'abonnement Stripe a déjà été résilié."
+      : ''
+    if (error) {
+      logAdminWriteError('archiveUser', userId, error)
+    } else {
+      console.error('[archiveUser] Aucune ligne archivée', { userId })
+    }
+    return {
+      success: false,
+      error: `Archivage non enregistré : ${error?.message ?? 'utilisateur introuvable'}.${stripeNote}`,
+    }
   }
 
   revalidatePath('/admin/users')
