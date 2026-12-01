@@ -92,8 +92,7 @@ export default async function ProfilPage() {
               <div className="mt-6">
                 <SubscriptionSection
                   subscriptionStatus={profile.subscription_status ?? null}
-                  promoEndDate={profile.promo_end_date ?? null}
-                  isEarlyAdopter={profile.is_early_adopter ?? false}
+                  trialEndsAt={profile.trial_ends_at ?? null}
                 />
               </div>
             )}

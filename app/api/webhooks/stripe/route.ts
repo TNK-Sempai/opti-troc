@@ -49,6 +49,57 @@ async function updateProfile(
   }
 }
 
+const SUBSCRIPTION_PLANS = ['early_bird', 'mensuel', 'annuel'] as const
+
+/** Fin d'essai Stripe (secondes Unix) en date ISO, ou null sans essai. */
+function trialEndToIso(subscription: Stripe.Subscription): string | null {
+  return subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null
+}
+
+/**
+ * Écritures complémentaires (formule, fin d'essai, usage Early Bird).
+ * Contrairement à updateProfile, ne lève jamais : un échec est tracé et le
+ * traitement principal de l'événement continue normalement. Chaque écriture
+ * est idempotente (même valeur, ou condition "champ vide").
+ */
+async function updateProfileExtras(
+  match: { column: 'id' | 'subscription_id'; value: string },
+  update: Record<string, unknown>,
+  context: string,
+  logContext: { userId?: string | null; subscriptionId?: string | null },
+  onlyIfNull?: string
+): Promise<void> {
+  try {
+    let query = supabaseAdmin
+      .from('user_profiles')
+      .update(update)
+      .eq(match.column, match.value)
+
+    if (onlyIfNull) {
+      query = query.is(onlyIfNull, null)
+    }
+
+    const { error } = await query
+
+    if (error) {
+      console.error(`[stripe-webhook.${context}] Échec écriture complémentaire user_profiles`, {
+        userId: logContext.userId ?? null,
+        subscriptionId: logContext.subscriptionId ?? null,
+        columns: Object.keys(update),
+        code: error.code,
+        message: error.message,
+      })
+    }
+  } catch (err) {
+    console.error(`[stripe-webhook.${context}] Exception écriture complémentaire user_profiles`, {
+      userId: logContext.userId ?? null,
+      subscriptionId: logContext.subscriptionId ?? null,
+      columns: Object.keys(update),
+      message: err instanceof Error ? err.message : String(err),
+    })
+  }
+}
+
 /**
  * Depuis l'API basil (SDK 22), Invoice n'a plus de champ `subscription` :
  * l'identifiant est sous parent.subscription_details.subscription.
@@ -95,6 +146,40 @@ export async function POST(req: NextRequest) {
             ? session.subscription
             : session.subscription?.id ?? null
 
+        // Statut du compte AVANT paiement. Ancien flow (incomplete /
+        // awaiting_payment) : le paiement envoie le dossier en validation.
+        // Nouveau flow (validated) : le compte est déjà validé, on n'y touche
+        // pas. Un échec de lecture lève → 500 → rejeu.
+        const { data: currentProfile, error: profileError } = await supabaseAdmin
+          .from('user_profiles')
+          .select('status')
+          .eq('id', userId)
+          .maybeSingle()
+
+        if (profileError) {
+          throw new Error(
+            `[checkout.session.completed] lecture user_profiles failed: ${profileError.message}`
+          )
+        }
+
+        const previousStatus = currentProfile?.status ?? null
+        const movesToPending =
+          previousStatus === 'awaiting_payment' || previousStatus === 'incomplete'
+        const wasValidated = previousStatus === 'validated'
+
+        if (!movesToPending && !wasValidated) {
+          // pending (rejeu de l'événement), rejected, suspended, profil absent… :
+          // on synchronise l'abonnement sans changer le statut du compte.
+          console.error(
+            '[stripe-webhook.checkout.session.completed] Statut inattendu, status conservé',
+            { userId, previousStatus, sessionId: session.id }
+          )
+        }
+
+        const statusUpdate: ProfileUpdate = movesToPending
+          ? { status: 'pending' } // Passe en attente de validation admin
+          : {}
+
         if (subscriptionId) {
           // Vrai statut Stripe (active, trialing, incomplete…) plutôt que
           // 'active' en dur. Un échec de lecture lève → 500 → rejeu.
@@ -105,10 +190,42 @@ export async function POST(req: NextRequest) {
             {
               subscription_status: subscription.status,
               subscription_id: subscriptionId,
-              status: 'pending', // Passe en attente de validation admin
+              ...statusUpdate,
             },
             'checkout.session.completed'
           )
+
+          // Formule souscrite et fin d'essai (non bloquant).
+          const knownPlan = SUBSCRIPTION_PLANS.find((p) => p === plan) ?? null
+          if (!knownPlan) {
+            console.error('[stripe-webhook.checkout.session.completed] Plan inconnu dans la metadata', {
+              userId,
+              plan,
+              sessionId: session.id,
+            })
+          }
+
+          await updateProfileExtras(
+            { column: 'id', value: userId },
+            {
+              ...(knownPlan ? { subscription_plan: knownPlan } : {}),
+              trial_ends_at: trialEndToIso(subscription),
+            },
+            'checkout.session.completed',
+            { userId, subscriptionId }
+          )
+
+          // Usage Early Bird : écrit une seule fois (condition champ vide),
+          // un rejeu de l'événement ne change pas la date d'origine.
+          if (knownPlan === 'early_bird') {
+            await updateProfileExtras(
+              { column: 'id', value: userId },
+              { early_bird_used_at: new Date().toISOString() },
+              'checkout.session.completed',
+              { userId, subscriptionId },
+              'early_bird_used_at'
+            )
+          }
         } else {
           // Ne devrait pas arriver en mode 'subscription'. Le paiement est
           // confirmé : on fait avancer le compte sans inventer de statut.
@@ -117,17 +234,29 @@ export async function POST(req: NextRequest) {
             { userId, sessionId: session.id, mode: session.mode }
           )
 
-          await updateProfile(
-            { column: 'id', value: userId },
-            { status: 'pending' },
-            'checkout.session.completed'
-          )
+          if (movesToPending) {
+            await updateProfile(
+              { column: 'id', value: userId },
+              statusUpdate,
+              'checkout.session.completed'
+            )
+          }
         }
 
-        // Le compte vient de passer en 'pending' : les admins ont quelque chose
-        // à valider. after() garde la latence Discord hors de la réponse à
-        // Stripe, qui coupe au bout de ~10 s et rejouerait l'événement.
-        after(() => notifyAdminNewUser({ userId, plan }))
+        logInfo(
+          'stripe-webhook',
+          `checkout.session.completed userId=${userId} previousStatus=${previousStatus} wasValidated=${wasValidated}`
+        )
+
+        // after() garde la latence Discord hors de la réponse à Stripe, qui
+        // coupe au bout de ~10 s et rejouerait l'événement.
+        after(() =>
+          notifyAdminNewUser({
+            userId,
+            plan,
+            title: wasValidated ? '💳 Nouvel abonné' : undefined,
+          })
+        )
 
         break
       }
@@ -146,6 +275,14 @@ export async function POST(req: NextRequest) {
             subscription_id: subscription.id,
           },
           'customer.subscription.updated'
+        )
+
+        // L'essai peut être prolongé ou écourté depuis le Dashboard Stripe.
+        await updateProfileExtras(
+          { column: 'id', value: userId },
+          { trial_ends_at: trialEndToIso(subscription) },
+          'customer.subscription.updated',
+          { userId, subscriptionId: subscription.id }
         )
 
         logInfo('stripe-webhook', `subscription.updated userId=${userId} status=${subscription.status}`)
@@ -206,6 +343,13 @@ export async function POST(req: NextRequest) {
             { column: 'subscription_id', value: subId },
             { subscription_status: subscription.status },
             'invoice.paid'
+          )
+
+          await updateProfileExtras(
+            { column: 'subscription_id', value: subId },
+            { trial_ends_at: trialEndToIso(subscription) },
+            'invoice.paid',
+            { userId: subscription.metadata?.userId ?? null, subscriptionId: subId }
           )
 
           logInfo('stripe-webhook', `invoice.paid subscriptionId=${subId} status=${subscription.status}`)

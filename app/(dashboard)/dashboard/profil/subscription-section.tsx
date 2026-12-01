@@ -16,8 +16,8 @@ import { hasActiveSubscription } from '@/lib/subscription'
 
 interface SubscriptionSectionProps {
   subscriptionStatus: string | null
-  promoEndDate: string | null
-  isEarlyAdopter: boolean
+  /** Fin d'essai Stripe (ISO), écrite par le webhook. */
+  trialEndsAt: string | null
 }
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
@@ -46,8 +46,7 @@ function formatDate(value: string) {
 
 export function SubscriptionSection({
   subscriptionStatus,
-  promoEndDate,
-  isEarlyAdopter,
+  trialEndsAt,
 }: SubscriptionSectionProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -69,8 +68,8 @@ export function SubscriptionSection({
         className: 'bg-light-grey text-dark-grey border-medium-grey/30',
       }
 
-  const promoActive =
-    isEarlyAdopter && promoEndDate && new Date(promoEndDate).getTime() > Date.now()
+  // Bloc d'essai : abonnement en essai ET date de fin connue.
+  const trialActive = subscriptionStatus === 'trialing' && !!trialEndsAt
 
   async function openPortal() {
     setIsLoading(true)
@@ -126,17 +125,14 @@ export function SubscriptionSection({
           </div>
         </div>
 
-        {promoActive && promoEndDate && (
+        {trialActive && trialEndsAt && (
           <div className="flex gap-3 p-4 bg-gold/10 border border-gold/30 rounded-lg">
             <Sparkles className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-sm text-charcoal">
-                Offre de lancement Early Bird
-              </p>
-              <p className="text-sm text-dark-grey mt-0.5">
-                Votre tarif préférentiel court jusqu&apos;au {formatDate(promoEndDate)}.
-              </p>
-            </div>
+            <p className="text-sm text-dark-grey">
+              Période d&apos;essai jusqu&apos;au {formatDate(trialEndsAt)}. Ensuite, 129 euros
+              par an seront prélevés automatiquement. Pour l&apos;éviter, résiliez avant cette
+              date via Gérer mon abonnement.
+            </p>
           </div>
         )}
 
