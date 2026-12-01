@@ -290,6 +290,18 @@ export async function POST(req: NextRequest) {
               { column: 'early_bird_fee_waived', equals: false }
             )
           }
+
+          // Code promo utilisé (formule annuelle) : écrit une seule fois.
+          const promoCodeId = session.metadata?.promoCodeId
+          if (promoCodeId) {
+            await updateProfileExtras(
+              { column: 'id', value: userId },
+              { promo_code_id: promoCodeId },
+              'checkout.session.completed',
+              { userId, subscriptionId },
+              { column: 'promo_code_id', isNull: true }
+            )
+          }
         }
 
         logInfo(

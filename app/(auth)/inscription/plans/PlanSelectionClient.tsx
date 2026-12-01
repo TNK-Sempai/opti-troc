@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Check, Loader2, Zap, Star, Crown } from 'lucide-react'
+import { formatEuros, formatPercent, normalizePromoCode } from '@/lib/pricing'
 
 interface Plan {
   id: 'early_bird' | 'mensuel' | 'annuel'
@@ -82,6 +83,19 @@ const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
   VAT_ALREADY_USED: "Ce numéro de TVA a déjà bénéficié d'une offre",
   VAT_REQUIRED: "Un numéro de TVA est nécessaire pour l'offre de lancement",
   FREE_GONE: "Les 50 gratuités viennent d'être attribuées. L'offre reste à 3 euros.",
+  PROMO_INVALID: 'Code invalide ou indisponible',
+  PROMO_NOT_COMBINABLE: "Un code promo ne se cumule pas avec l'offre de lancement",
+  PROMO_ANNUAL_ONLY: "Ce code s'applique uniquement à la formule annuelle",
+}
+
+const PROMO_INVALID_MESSAGE = 'Code invalide ou indisponible'
+
+/** Code validé par /api/stripe/validate-promo (aperçu, rien n'est réservé). */
+interface AppliedPromo {
+  code: string
+  percentOff: number
+  /** Prix de la première année en euros, deux décimales (ex. "116.10"). */
+  firstYearPrice: string
 }
 
 /** Codes après lesquels l'état de l'offre affiché n'est plus juste. */
@@ -105,6 +119,57 @@ export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: Pla
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
 
+  // Code promo (formule annuelle uniquement)
+  const [promoOpen, setPromoOpen] = useState(false)
+  const [promoInput, setPromoInput] = useState('')
+  const [promoApplied, setPromoApplied] = useState<AppliedPromo | null>(null)
+  const [promoError, setPromoError] = useState<string | null>(null)
+  const [promoLoading, setPromoLoading] = useState(false)
+
+  async function handleApplyPromo() {
+    const code = normalizePromoCode(promoInput)
+    if (!code || promoLoading) return
+
+    setPromoLoading(true)
+    setPromoError(null)
+
+    try {
+      const res = await fetch('/api/stripe/validate-promo', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      const data = await res.json().catch(() => null)
+
+      if (res.ok && data?.valid === true) {
+        setPromoApplied({
+          code,
+          percentOff: Number(data.percentOff),
+          firstYearPrice: String(data.firstYearPrice),
+        })
+      } else {
+        setPromoApplied(null)
+        setPromoError(
+          res.status === 429 && typeof data?.message === 'string'
+            ? data.message
+            : PROMO_INVALID_MESSAGE
+        )
+      }
+    } catch {
+      setPromoApplied(null)
+      setPromoError(PROMO_INVALID_MESSAGE)
+    } finally {
+      setPromoLoading(false)
+    }
+  }
+
+  function handleRemovePromo() {
+    setPromoApplied(null)
+    setPromoInput('')
+    setPromoError(null)
+  }
+
   async function handleSelectPlan(planId: string) {
     // Garde en plus du `disabled` des boutons : ferme la fenêtre entre le clic
     // et le re-rendu qui les désactive. Une session Stripe créée en double est
@@ -124,6 +189,8 @@ export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: Pla
           // Le serveur refuse (FREE_GONE) si la gratuité affichée n'est plus
           // disponible, plutôt que de facturer 3 euros sans prévenir.
           expectFeeWaived: planId === 'early_bird' && offer.feeWaived,
+          // Code envoyé uniquement avec l'annuel, et seulement s'il a été validé.
+          ...(planId === 'annuel' && promoApplied ? { promoCode: promoApplied.code } : {}),
         }),
       })
 
@@ -135,6 +202,10 @@ export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: Pla
         // on relit l'état côté serveur pour mettre à jour la carte.
         if (code && OFFER_REFRESH_CODES.has(code)) {
           router.refresh()
+        }
+        // Code refusé au moment de la réservation : on retire l'aperçu.
+        if (code === 'PROMO_INVALID') {
+          setPromoApplied(null)
         }
         throw new Error(
           data.error ||
@@ -211,7 +282,15 @@ export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: Pla
             const isLaunchOffer = plan.id === 'early_bird'
             const isFree = isLaunchOffer && offer.feeWaived
             const badge = isFree ? '3 euros offerts aux 50 premiers' : plan.badge
-            const price = isLaunchOffer ? (isFree ? '0 euro' : '3 euros') : plan.price
+            const isAnnual = plan.id === 'annuel'
+            const annualPromo = isAnnual ? promoApplied : null
+            const price = isLaunchOffer
+              ? isFree
+                ? '0 euro'
+                : '3 euros'
+              : annualPromo
+              ? `${formatEuros(Number(annualPromo.firstYearPrice))} €`
+              : plan.price
 
             return (
               <Card
@@ -281,6 +360,73 @@ export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: Pla
                   </div>
 
                   <p className="text-sm text-dark-grey mb-5">{plan.description}</p>
+
+                  {isAnnual && (
+                    <div className="mb-5 text-sm">
+                      {annualPromo ? (
+                        <div className="p-3 bg-pine-teal/5 border border-pine-teal/20 rounded-lg">
+                          <p className="text-charcoal">
+                            {formatPercent(annualPromo.percentOff)} % de réduction sur la première
+                            année : {formatEuros(Number(annualPromo.firstYearPrice))} euros, puis 129
+                            euros par an
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleRemovePromo}
+                            disabled={isDisabled}
+                            className="mt-1 text-xs text-medium-grey underline hover:text-charcoal"
+                          >
+                            Retirer le code
+                          </button>
+                        </div>
+                      ) : !promoOpen ? (
+                        <button
+                          type="button"
+                          onClick={() => setPromoOpen(true)}
+                          className="text-xs text-medium-grey underline hover:text-charcoal"
+                        >
+                          Vous avez un code promo ?
+                        </button>
+                      ) : (
+                        <div className="space-y-2">
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={promoInput}
+                              onChange={(e) => {
+                                setPromoInput(normalizePromoCode(e.target.value))
+                                setPromoError(null)
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                  handleApplyPromo()
+                                }
+                              }}
+                              placeholder="CODE"
+                              aria-label="Code promo"
+                              autoComplete="off"
+                              className="flex-1 min-w-0 h-9 px-3 rounded-md border border-light-grey bg-white text-sm uppercase"
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={handleApplyPromo}
+                              disabled={promoLoading || isDisabled || !promoInput}
+                              className="h-9"
+                            >
+                              {promoLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Appliquer'}
+                            </Button>
+                          </div>
+                          {promoError && <p className="text-xs text-red-700">{promoError}</p>}
+                        </div>
+                      )}
+                      <p className="mt-2 text-xs text-medium-grey">
+                        Un code promo ne se cumule pas avec l&apos;offre de lancement.
+                      </p>
+                    </div>
+                  )}
 
                   {isFree && (
                     <div className="mb-5 p-3 bg-gold/10 border border-gold/30 rounded-lg text-sm text-charcoal">
