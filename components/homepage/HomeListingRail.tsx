@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { countryLabels, euros, homeListings } from '@/lib/copy/home'
 import { listingStateLabels } from '@/lib/copy/listing'
+import { RESERVED_STATUS, listingStatusLabel } from '@/lib/copy/listing-statuses'
 import type { HomeListingCard } from './home-data'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
@@ -30,6 +31,7 @@ function cardSpec(card: HomeListingCard) {
 
 function cardBadge(card: HomeListingCard, sold: boolean) {
   if (sold) return homeListings.soldBadge
+  if (card.status === RESERVED_STATUS) return listingStatusLabel(RESERVED_STATUS)
   if (card.type === 'lot') {
     return card.lotPieces > 0 ? `${homeListings.lotBadge} · ${card.lotPieces}` : homeListings.lotBadge
   }
@@ -50,7 +52,11 @@ function CardBody({ card, showPrices, sold }: { card: HomeListingCard; showPrice
         ) : (
           <span className={s.pcEmpty}>{homeListings.photoMissing}</span>
         )}
-        {badge && <span className={`${s.tag} ${sold ? s.tagSold : ''}`}>{badge}</span>}
+        {badge && (
+          <span className={`${s.tag} ${sold ? s.tagSold : ''} ${!sold && card.status === RESERVED_STATUS ? s.tagReserved : ''}`}>
+            {badge}
+          </span>
+        )}
       </span>
       <span>
         <span className={s.pcT}>{title}</span>

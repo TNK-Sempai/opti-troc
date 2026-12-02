@@ -666,6 +666,11 @@
   color: var(--ok);
   border-color: transparent;
 }
+.badgeGold {
+  background: #f3ead8;
+  color: #5b4720;
+  border-color: transparent;
+}
 .badgeSold {
   background: var(--ink);
   color: #fff;
@@ -932,6 +937,28 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.ownerPanel {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ownerHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ownerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ownerError {
+  margin: 0;
+  font-size: 14px;
+  color: #9b3b2c;
 }
 .seller {
   padding: 20px;

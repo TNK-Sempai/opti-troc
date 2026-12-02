@@ -88,6 +88,23 @@ export const listingCopy = {
     searchCta: { href: '/dashboard/wanted-items', label: 'Publier une recherche pour ce modèle' },
   },
 
+  reserved: {
+    contactUnavailable: 'Réservée, contact indisponible',
+    note: 'Le vendeur a réservé cette annonce pour un confrère.',
+  },
+
+  /** Refus de la route de création de conversation (affiché par ContactSellerButton). */
+  contactRefused: {
+    reserved: "Cette annonce est réservée : le vendeur ne prend plus de nouveau contact.",
+    unavailable: "Cette annonce n'est plus disponible : impossible de contacter le vendeur.",
+  },
+
+  owner: {
+    title: 'Votre annonce',
+    status: (label: string) => `Statut : ${label}`,
+    manage: { href: '/dashboard/listings', label: 'Gérer mes annonces' },
+  },
+
   gallery: {
     label: 'Photos de l’annonce',
     thumb: (index: number, total: number) => `Afficher la photo ${index} sur ${total}`,

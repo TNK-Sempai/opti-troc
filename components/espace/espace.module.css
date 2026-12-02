@@ -233,6 +233,12 @@
   background: var(--pine);
   color: #fff;
 }
+.segCompact a {
+  height: 38px;
+  font-size: 14px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
 .list {
   list-style: none;
   margin: 0;
@@ -401,9 +407,18 @@ a.rowTitle.rowTitle:hover {
 }
 .rowActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   justify-content: flex-end;
   flex: none;
+  max-width: 220px;
+}
+.actionError {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #9b3b2c;
 }
 
 /* Messages récents */

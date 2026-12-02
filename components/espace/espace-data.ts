@@ -11,7 +11,7 @@ import { logError } from '@/lib/logger'
 import { toCard, type HomeListingCard } from '@/components/homepage/home-data'
 import { cardTitle } from '@/components/shop/ShopCard'
 import { loadMyWanted } from '@/components/wanted-items/wanted-data'
-import { ONLINE_STATUS } from '@/lib/copy/listing-statuses'
+import { ONLINE_STATUS, SOLD_STATUS } from '@/lib/copy/listing-statuses'
 import { daysSince } from '@/lib/copy/espace'
 
 /** Annonce en ligne depuis plus longtemps : ligne « À traiter ». */
@@ -235,6 +235,9 @@ export interface OverviewWanted {
 export interface OverviewData {
   onlineCount: number
   recentOnline: MyListing[]
+  soldCount: number
+  /** Ventes les plus récentes d'abord. */
+  recentSold: MyListing[]
   stale: { listing: MyListing; days: number }[]
   messages: MessagesSummary
   wanted: OverviewWanted[]
@@ -270,6 +273,9 @@ export async function loadOverview(userId: string): Promise<OverviewData> {
   ])
 
   const online = (listings ?? []).filter((l) => l.status === ONLINE_STATUS)
+  const sold = (listings ?? [])
+    .filter((l) => l.status === SOLD_STATUS)
+    .sort((a, b) => (b.card.soldAt ?? '').localeCompare(a.card.soldAt ?? ''))
   const now = new Date()
   const stale = online
     .filter((l) => l.createdAt && daysSince(l.createdAt, now) > STALE_LISTING_DAYS)
@@ -291,6 +297,8 @@ export async function loadOverview(userId: string): Promise<OverviewData> {
   return {
     onlineCount: online.length,
     recentOnline: online.slice(0, OVERVIEW_LISTINGS),
+    soldCount: sold.length,
+    recentSold: sold.slice(0, OVERVIEW_LISTINGS),
     stale,
     messages,
     wanted: activeWanted.slice(0, OVERVIEW_WANTED).map((w) => ({ id: w.id, name: nameOf(w), matches: w.matches.length })),

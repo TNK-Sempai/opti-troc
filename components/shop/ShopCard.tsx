@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { countryLabels, euros, homeListings } from '@/lib/copy/home'
 import { listingCopy, listingStateLabels, NEW_STATES } from '@/lib/copy/listing'
 import { shopCopy } from '@/lib/copy/shop'
+import { RESERVED_STATUS, listingStatusLabel } from '@/lib/copy/listing-statuses'
 import type { HomeListingCard } from '@/components/homepage/home-data'
 import { Icon } from './ShopIcons'
 import { listingHref } from './return-link'
@@ -48,6 +49,9 @@ function soldWhen(card: HomeListingCard) {
 
 function Badge({ card, sold }: { card: HomeListingCard; sold: boolean }) {
   if (sold) return <span className={`${s.badge} ${s.badgeSold}`}>{listingCopy.sold.priceNote}</span>
+  if (card.status === RESERVED_STATUS) {
+    return <span className={`${s.badge} ${s.badgeGold}`}>{listingStatusLabel(RESERVED_STATUS)}</span>
+  }
   if (card.type === 'lot') {
     return <span className={s.badge}>{card.lotPieces > 0 ? `${homeListings.lotBadge} · ${card.lotPieces}` : homeListings.lotBadge}</span>
   }
@@ -80,7 +84,13 @@ export function ShopCard({ card, showPrices, sold = false, variant = 'grid', fro
           <span className={s.cardT}>{title}</span>
           <span className={s.cardSpec}>{[spec, card.reference].filter(Boolean).join(' · ')}</span>
           <span className={s.where}>
-            {[card.state ? listingStateLabels[card.state] : null, where].filter(Boolean).join(' · ')}
+            {[
+              card.status === RESERVED_STATUS ? listingStatusLabel(RESERVED_STATUS) : null,
+              card.state ? listingStateLabels[card.state] : null,
+              where,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </span>
         </span>
         <Price card={card} showPrices={showPrices} />

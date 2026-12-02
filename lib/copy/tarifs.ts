@@ -166,7 +166,7 @@ export const tarifsCopy = {
       { t: 'Uniquement des produits conformes', d: 'Pas de contrefaçon, pas de produit sans marquage CE, pas de dispositif hors du champ de l’optique.' },
       { t: 'Répondre dans les 48 h ouvrées', d: 'Même pour dire non. Un confrère sans réponse est un confrère qui ne revient pas.' },
       { t: 'Un colis bien protégé', d: SHIPPING_SAFETY_NOTICE },
-      { t: 'Une vente conclue, une annonce retirée', d: 'Supprimez l’annonce dès l’accord, pour ne pas faire perdre de temps aux autres.' },
+      { t: 'Une vente conclue, une annonce fermée', d: 'Marquez l’annonce comme vendue dès l’accord, pour ne pas faire perdre de temps aux autres.' },
       { t: 'Pas de démarchage dans la messagerie', d: 'La messagerie sert aux annonces et aux recherches, pas à la prospection commerciale ni à la publicité.' },
       { t: 'Courtoisie entre confrères', d: 'Aucun propos insultant, discriminant ou dénigrant envers un membre ou une enseigne.' },
       { t: 'Signaler plutôt que régler seul', d: 'Un abus, une annonce douteuse ou un litige : prévenez-nous, nous examinons les échanges et appliquons ce règlement.' },

@@ -8,6 +8,7 @@ import { espaceCommon, myListingsCopy as c } from '@/lib/copy/espace'
 import {
   ALL_FILTER_LABEL,
   listingStatusFilters,
+  listingStatusOf,
   parseListingStatusFilter,
 } from '@/lib/copy/listing-statuses'
 import type { MyListing } from './espace-data'
@@ -197,7 +198,7 @@ export function MyListingsView({ all, params, type, subscriptionActive, paymentP
                 <span className={e.cMain}>{c.columns.listing}</span>
                 <span className={e.cStatus}>{c.columns.status}</span>
                 <span className={e.cNum}>{c.columns.views}</span>
-                <span className={e.cNum}>{c.columns.contacts}</span>
+                {/* Colonne Contacts masquée tant que contacts_count n'est pas branché. */}
                 <span className={e.cPrice}>{c.columns.price}</span>
                 <span className={e.cActions} />
               </div>
@@ -207,7 +208,7 @@ export function MyListingsView({ all, params, type, subscriptionActive, paymentP
                   const spec = listingSpec(l.card)
                   return (
                     <li key={l.card.id} className={e.tr}>
-                      <ListingThumb photoUrl={l.card.photoUrl} />
+                      <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} />
                       <span className={e.cMain}>
                         <Link href={`/dashboard/listings/${l.card.id}`} className={e.rowTitle}>
                           {l.title}
@@ -229,12 +230,11 @@ export function MyListingsView({ all, params, type, subscriptionActive, paymentP
                       <span className={`${e.cNum} ${e.mHide}`} aria-label={espaceCommon.views(l.views)}>
                         {l.views}
                       </span>
-                      <span className={`${e.cNum} ${e.mHide}`} aria-label={espaceCommon.contacts(l.contacts)}>
-                        {l.contacts}
-                      </span>
+                      {/* Contacts : à réafficher (colonne et en-tête) quand
+                          listings.contacts_count sera mis à jour par la messagerie. */}
                       <span className={`${e.cPrice} ${e.rowPrice} ${e.mHide}`}>{price}</span>
                       <span className={e.cActions}>
-                        <ListingActions id={l.card.id} title={l.title} showEdit />
+                        <ListingActions id={l.card.id} title={l.title} status={l.status} soldAt={l.card.soldAt} showEdit />
                       </span>
                     </li>
                   )

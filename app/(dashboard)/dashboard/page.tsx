@@ -14,7 +14,12 @@ export const metadata: Metadata = {
   title: `${c.metaTitle} | Opti-Troc`,
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ annonces?: string }>
+}) {
+  const { annonces } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -46,6 +51,7 @@ export default async function DashboardPage() {
       companyName={profile?.company_name ?? null}
       isAdmin={isAdmin}
       canCreate={canCreate}
+      mineTab={annonces === 'vendues' ? 'sold' : 'online'}
       sub={sub}
       data={data}
     />

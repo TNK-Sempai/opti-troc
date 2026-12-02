@@ -17,6 +17,7 @@ import {
 } from './EspaceParts'
 import { ListingActions } from './ListingActions'
 import { BillingButton } from './BillingButton'
+import { listingStatusOf } from '@/lib/copy/listing-statuses'
 import shop from '@/components/shop/shop.module.css'
 import e from './espace.module.css'
 
@@ -60,12 +61,15 @@ export interface OverviewViewProps {
   isAdmin: boolean
   /** Création d'annonce permise (abonnement actif ou admin). */
   canCreate: boolean
+  /** Onglet de la section Mes annonces. */
+  mineTab: 'online' | 'sold'
   sub: SubscriptionView
   data: OverviewData
 }
 
 /** Aperçu de l'espace : affichage seul, les données viennent de la page. */
-export function OverviewView({ firstName, companyName, isAdmin, canCreate, sub, data }: OverviewViewProps) {
+export function OverviewView({ firstName, companyName, isAdmin, canCreate, mineTab, sub, data }: OverviewViewProps) {
+  const mineList = mineTab === 'sold' && data.soldCount > 0 ? data.recentSold : data.recentOnline
   const todo: TodoItem[] = []
   const { messages } = data
   if (messages.unreadTotal > 0) {
@@ -148,14 +152,25 @@ export function OverviewView({ firstName, companyName, isAdmin, canCreate, sub, 
                 <h2 id="mine-title" className={e.h2}>
                   {c.mine.title}
                 </h2>
-                {data.onlineCount > 0 && (
-                  <div className={`${shop.seg} ${e.mHide}`}>
-                    <span className={`${e.segStatic}`}>{c.mine.onlineTab(data.onlineCount)}</span>
-                  </div>
+                {data.soldCount > 0 ? (
+                  <nav className={`${shop.seg} ${e.segCompact}`} aria-label={c.mine.title}>
+                    <Link href="/dashboard" scroll={false} aria-current={mineTab === 'online' ? 'true' : undefined}>
+                      {c.mine.onlineTab(data.onlineCount)}
+                    </Link>
+                    <Link href="/dashboard?annonces=vendues" scroll={false} aria-current={mineTab === 'sold' ? 'true' : undefined}>
+                      {c.mine.soldTab(data.soldCount)}
+                    </Link>
+                  </nav>
+                ) : (
+                  data.onlineCount > 0 && (
+                    <div className={`${shop.seg} ${e.mHide}`}>
+                      <span className={`${e.segStatic}`}>{c.mine.onlineTab(data.onlineCount)}</span>
+                    </div>
+                  )
                 )}
               </div>
               <div className={`${shop.panel} ${e.box}`}>
-                {data.recentOnline.length === 0 ? (
+                {mineList.length === 0 ? (
                   <div className={e.empty}>
                     <p className={e.emptyTitle}>{c.mine.emptyTitle}</p>
                     <p className={e.emptyText}>{c.mine.emptyText}</p>
@@ -168,9 +183,9 @@ export function OverviewView({ firstName, companyName, isAdmin, canCreate, sub, 
                   </div>
                 ) : (
                   <ul className={e.list}>
-                    {data.recentOnline.map((l) => (
+                    {mineList.map((l) => (
                       <li key={l.card.id} className={e.row}>
-                        <ListingThumb photoUrl={l.card.photoUrl} />
+                        <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} />
                         <span className={e.rowMain}>
                           <Link href={`/dashboard/listings/${l.card.id}`} className={e.rowTitle}>
                             {l.title}
@@ -188,15 +203,14 @@ export function OverviewView({ firstName, companyName, isAdmin, canCreate, sub, 
                             <EspaceIcon name="eye" small />
                             {espaceCommon.views(l.views)}
                           </span>
-                          <span className={e.stat} aria-label={espaceCommon.contacts(l.contacts)}>
-                            <EspaceIcon name="message" small />
-                            <span aria-hidden="true">{l.contacts}</span>
-                          </span>
+                          {/* Contacts masqués : listings.contacts_count n'est encore mis à
+                              jour nulle part. À réafficher quand le compteur sera branché
+                              (espaceCommon.contacts, icône message). */}
                         </span>
                         {l.card.price != null && (
                           <span className={`${e.rowPrice} ${e.mHide}`}>{euros(Number(l.card.price))}</span>
                         )}
-                        <ListingActions id={l.card.id} title={l.title} />
+                        <ListingActions id={l.card.id} title={l.title} status={l.status} soldAt={l.card.soldAt} />
                       </li>
                     ))}
                   </ul>

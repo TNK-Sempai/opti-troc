@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
+import { logError } from '@/lib/logger';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -32,6 +34,13 @@ import {
   NEW_STATES,
 } from '@/lib/copy/listing';
 import { shopCopy } from '@/lib/copy/shop'
+import {
+  PUBLIC_PAGE_STATUSES,
+  RESERVED_STATUS,
+  SOLD_STATUS,
+  listingStatusLabel,
+} from '@/lib/copy/listing-statuses';
+import { OwnerStatusActions } from '@/components/marketplace/OwnerStatusActions';
 import { notFoundMeta } from '@/lib/copy/notfound';
 import s from '@/components/shop/shop.module.css';
 
@@ -82,7 +91,8 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const backHref = safeShopReturn(from) ?? listingCopy.back.href;
   const listing = await getPublicListing(id);
   // Suspendue, bannie, en attente ou inexistante : introuvable, comme avant.
-  if (!listing || (listing.status !== 'active' && listing.status !== 'sold')) notFound();
+  // En pause, suspendue, bannie, archivée ou inexistante : introuvable.
+  if (!listing || !(PUBLIC_PAGE_STATUSES as readonly string[]).includes(listing.status)) notFound();
 
   const supabase = await createClient();
   const {
@@ -101,7 +111,8 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
     userStatus = profile?.status ?? null;
   }
 
-  const isSold = listing.status === 'sold';
+  const isSold = listing.status === SOLD_STATUS;
+  const isReserved = listing.status === RESERVED_STATUS;
   const isUnit = listing.listing_type === 'unit';
   const { unit, lot } = listing;
 
@@ -112,7 +123,15 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   ]);
 
   // Compteur de vues (logique existante), annonces actives seulement.
-  if (!isSold) supabase.rpc('increment_listing_views', { listing_id: id }).then();
+  // Compteur de vues : client admin (service role), seul autorisé à exécuter
+  // increment_listing_views. Après la réponse, sans bloquer la page. Ni les
+  // annonces vendues ni le vendeur qui regarde sa propre annonce ne comptent.
+  if (!isSold && user?.id !== listing.user_id) {
+    after(async () => {
+      const { error } = await supabaseAdmin.rpc('increment_listing_views', { listing_id: id });
+      if (error) logError('listing.views', error);
+    });
+  }
 
   const lotBrands = new Set(lotItems.map((i) => i.brand));
   const title = listingTitle(listing, lotBrands.size === 1 ? [...lotBrands][0] : null);
@@ -223,6 +242,16 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
       >
         {listingCopy.sold.searchCta.label}
       </Link>
+    );
+  } else if (isReserved && !isOwnListing) {
+    // Réservée : plus de nouvelle conversation (refusée aussi côté serveur).
+    action = (
+      <>
+        <button type="button" disabled className={`${s.btn} ${s.btnLine} ${s.btnLg} ${s.btnBlock}`}>
+          {listingCopy.reserved.contactUnavailable}
+        </button>
+        <p className={s.hint}>{listingCopy.reserved.note}</p>
+      </>
     );
   } else if (canContact) {
     action = (
@@ -337,6 +366,9 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
           <aside id="achat" className={s.aBuy}>
             <div>
               <div className={s.badges}>
+                {isReserved && (
+                  <span className={`${s.badge} ${s.badgeGold}`}>{listingStatusLabel(RESERVED_STATUS)}</span>
+                )}
                 {unit && listingStateLabels[unit.state] && (
                   <span
                     className={`${s.badge} ${NEW_STATES.includes(unit.state) ? s.badgeOk : ''}`}
@@ -369,6 +401,9 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
 
             <div className={s.actions}>
               {action}
+              {isOwnListing && (
+                <OwnerStatusActions listingId={listing.id} status={listing.status} soldAt={listing.sold_at} />
+              )}
               {unit?.allow_hand_delivery && seller?.city && (
                 <span className={`${s.hint} ${s.inlineHint}`}>
                   <Icon name="pin" small />

@@ -9,6 +9,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { getLaunchOfferCounts } from '@/lib/launch-offer'
 import { logError } from '@/lib/logger'
 import { formatCalibre } from '@/lib/copy/listing'
+import { PUBLIC_LIST_STATUSES } from '@/lib/copy/listing-statuses'
 
 /** En dessous, l'accueil reste en état de lancement (pas de rangée d'annonces). */
 export const HOME_LISTINGS_THRESHOLD = 6
@@ -38,6 +39,8 @@ export interface HomeListingCard {
   country: string | null
   /** Date de vente (annonces vendues), sinon null. */
   soldAt: string | null
+  /** Statut de l'annonce (badge Réservée). */
+  status: string | null
 }
 
 export interface HomeWantedItem {
@@ -68,7 +71,7 @@ export interface HomeData {
  */
 export function listingCardColumns(inner: { unit?: boolean; lot?: boolean } = {}) {
   return `
-  id, listing_type, sold_at,
+  id, listing_type, status, sold_at,
   unit_listings${inner.unit ? '!inner' : ''}(brand, model, reference, price, state, size_lens, size_bridge, size_temple),
   lot_listings${inner.lot ? '!inner' : ''}(total_price, lot_items(brand, quantity)),
   listing_photos(photo_url, is_primary, display_order),
@@ -113,14 +116,17 @@ export function toCard(row: any): HomeListingCard {
     city: seller?.city ?? null,
     country: seller?.country ?? null,
     soldAt: row.sold_at ?? null,
+    status: row.status ?? null,
   }
 }
 
 async function countRows(table: 'listings' | 'wanted_items'): Promise<number> {
+  // Annonces : en ligne et réservées (seuils de l'accueil). Recherches : actives.
+  const statuses: string[] = table === 'listings' ? [...PUBLIC_LIST_STATUSES] : ['active']
   const { count, error } = await supabaseAdmin
     .from(table)
     .select('id', { count: 'exact', head: true })
-    .eq('status', 'active')
+    .in('status', statuses)
   if (error) {
     logError(`home.count.${table}`, error)
     return 0
@@ -132,7 +138,7 @@ async function loadLatest(): Promise<HomeListingCard[]> {
   const { data, error } = await supabaseAdmin
     .from('listings')
     .select(LISTING_COLUMNS)
-    .eq('status', 'active')
+    .in('status', [...PUBLIC_LIST_STATUSES])
     .order('created_at', { ascending: false })
     .limit(LATEST_LIMIT)
   if (error) {

@@ -1,14 +1,14 @@
 /**
  * Données de la fiche annonce. Serveur uniquement (clé de service, colonnes
- * choisies). Seules les annonces actives ou vendues sont publiques : les
- * annonces suspendues, bannies ou en attente restent introuvables.
+ * choisies). Seules les annonces en ligne, réservées ou vendues sont publiques :
+ * les annonces en pause, suspendues, bannies ou archivées restent introuvables.
  */
 import { cache } from 'react'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
+import { PUBLIC_LIST_STATUSES, PUBLIC_PAGE_STATUSES } from '@/lib/copy/listing-statuses'
 import { listingCardColumns, toCard, type HomeListingCard } from '@/components/homepage/home-data'
 
-export const PUBLIC_LISTING_STATUSES = ['active', 'sold'] as const
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const SIMILAR_LIMIT = 4
@@ -72,7 +72,7 @@ export const getPublicListing = cache(async (id: string): Promise<ListingRow | n
       listing_photos(id, photo_url, is_primary, display_order)`
     )
     .eq('id', id)
-    .in('status', [...PUBLIC_LISTING_STATUSES])
+    .in('status', [...PUBLIC_PAGE_STATUSES])
     .maybeSingle()
   if (error) {
     logError('listing.get', error)
@@ -143,7 +143,7 @@ export async function getSimilarListings(listing: ListingRow): Promise<HomeListi
     const { data, error } = await supabaseAdmin
       .from('listings')
       .select(listingCardColumns({ unit: true }))
-      .eq('status', 'active')
+      .in('status', [...PUBLIC_LIST_STATUSES])
       .neq('id', listing.id)
       .eq('unit_listings.brand', listing.unit.brand)
       .order('created_at', { ascending: false })
@@ -154,7 +154,7 @@ export async function getSimilarListings(listing: ListingRow): Promise<HomeListi
   const { data, error } = await supabaseAdmin
     .from('listings')
     .select(listingCardColumns())
-    .eq('status', 'active')
+    .in('status', [...PUBLIC_LIST_STATUSES])
     .neq('id', listing.id)
     .eq('listing_type', listing.listing_type)
     .order('created_at', { ascending: false })

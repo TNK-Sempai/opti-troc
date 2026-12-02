@@ -3,6 +3,8 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { logError } from '@/lib/logger'
 import { notifyNewMessage } from '@/lib/messaging/notify'
+import { ONLINE_STATUS, RESERVED_STATUS } from '@/lib/copy/listing-statuses'
+import { listingCopy } from '@/lib/copy/listing'
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
@@ -27,12 +29,22 @@ export async function POST(request: NextRequest) {
     // Récupérer le listing pour obtenir le vendeur
     const { data: listing, error: listingError } = await admin
       .from('listings')
-      .select('user_id, listing_type, unit_listings(brand, model), lot_listings(description)')
+      .select('user_id, status, listing_type, unit_listings(brand, model), lot_listings(description)')
       .eq('id', listingId)
       .single()
 
     if (listingError || !listing) {
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 })
+    }
+
+    // Seule une annonce en ligne peut être contactée : réservée, vendue, en
+    // pause ou modérée, le vendeur ne reçoit plus de nouveau message.
+    if (listing.status !== ONLINE_STATUS) {
+      const message =
+        listing.status === RESERVED_STATUS
+          ? listingCopy.contactRefused.reserved
+          : listingCopy.contactRefused.unavailable
+      return NextResponse.json({ error: message }, { status: 409 })
     }
 
     if (listing.user_id === user.id) {

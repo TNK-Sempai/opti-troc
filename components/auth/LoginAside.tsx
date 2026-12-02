@@ -18,6 +18,7 @@ import {
 import { countActiveListings } from '@/components/shop/shop-data'
 import { cardTitle } from '@/components/shop/ShopCard'
 import { FrameDrawing } from '@/components/brand/FrameDrawing'
+import { PUBLIC_LIST_STATUSES } from '@/lib/copy/listing-statuses'
 import a from './auth.module.css'
 
 const LOGIN_LISTINGS = 3
@@ -27,7 +28,7 @@ async function loadLoginListings(): Promise<HomeListingCard[]> {
   const { data, error } = await supabaseAdmin
     .from('listings')
     .select(listingCardColumns())
-    .eq('status', 'active')
+    .in('status', [...PUBLIC_LIST_STATUSES])
     .order('created_at', { ascending: false })
     .limit(LOGIN_LISTINGS)
   if (error) {

@@ -706,6 +706,10 @@ a.pc:hover .pcMedia img {
   padding: 4px 10px;
   border-radius: 999px;
 }
+.tagReserved {
+  background: #f3ead8;
+  color: #5b4720;
+}
 .tagSold {
   background: var(--ink);
   color: var(--white);

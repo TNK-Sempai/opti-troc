@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { listingStatusLabel } from '@/lib/copy/listing-statuses'
 import { notFound, redirect } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -301,14 +302,13 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               {/* Statut */}
               <div>
                 <p className="text-sm text-medium-grey mb-2">Statut</p>
+                {/* Libellés : lib/copy/listing-statuses.ts (même source que Mes annonces). */}
                 <Badge className={
                   listing.status === 'active' ? 'bg-success text-white' :
-                  listing.status === 'sold' ? 'bg-gold text-charcoal' :
+                  listing.status === 'reserved' ? 'bg-gold text-charcoal' :
                   listing.status === 'paused' ? 'bg-warning text-charcoal' : 'bg-medium-grey text-white'
                 }>
-                  {listing.status === 'active' ? 'Actif' :
-                   listing.status === 'sold' ? 'Vendu' :
-                   listing.status === 'paused' ? 'Pausé' : 'Inactif'}
+                  {listingStatusLabel(listing.status)}
                 </Badge>
               </div>
 

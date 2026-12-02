@@ -1,0 +1,34 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { changeListingStatus } from '@/app/(dashboard)/dashboard/listings/status-actions'
+import {
+  LISTING_STATUS_ACTIONS,
+  statusActionMessages,
+  type ListingStatusAction,
+} from '@/lib/copy/listing-statuses'
+
+/** Changement de statut par le vendeur : confirmation si besoin, appel serveur, rafraîchissement. */
+export function useStatusAction(listingId: string) {
+  const router = useRouter()
+  const [pending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+
+  function run(action: ListingStatusAction) {
+    const { confirm: question } = LISTING_STATUS_ACTIONS[action]
+    if (question && !window.confirm(question)) return
+    setError(null)
+    startTransition(async () => {
+      try {
+        const result = await changeListingStatus(listingId, action)
+        if (!result.success) setError(result.error)
+        else router.refresh()
+      } catch {
+        setError(statusActionMessages.error)
+      }
+    })
+  }
+
+  return { run, pending, error }
+}

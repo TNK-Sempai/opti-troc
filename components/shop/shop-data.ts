@@ -8,6 +8,7 @@
  */
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
+import { PUBLIC_LIST_STATUSES } from '@/lib/copy/listing-statuses'
 import { validateListingType, type ListingType } from '@/lib/validations/query-params'
 import {
   HOME_LISTINGS_THRESHOLD,
@@ -109,11 +110,12 @@ export function countActiveFilters(f: ShopFilters): number {
   ).length
 }
 
+/** Annonces visibles dans les listes : en ligne et réservées (seuils de lancement). */
 export async function countActiveListings(): Promise<number> {
   const { count, error } = await supabaseAdmin
     .from('listings')
     .select('id', { count: 'exact', head: true })
-    .eq('status', 'active')
+    .in('status', [...PUBLIC_LIST_STATUSES])
   if (error) {
     logError('shop.countActive', error)
     return 0
@@ -137,7 +139,7 @@ export async function loadShopListings(
   let query = supabaseAdmin
     .from('listings')
     .select(listingCardColumns({ unit: unitOnly, lot: lotOnly }), { count: 'exact' })
-    .eq('status', 'active')
+    .in('status', [...PUBLIC_LIST_STATUSES])
 
   if (f.type) query = query.eq('listing_type', f.type)
   if (f.brand) query = query.eq('unit_listings.brand', f.brand)
@@ -201,7 +203,7 @@ export async function loadLaunchListings(): Promise<HomeListingCard[]> {
   const { data, error } = await supabaseAdmin
     .from('listings')
     .select(listingCardColumns())
-    .eq('status', 'active')
+    .in('status', [...PUBLIC_LIST_STATUSES])
     .order('created_at', { ascending: false })
     .limit(HOME_LISTINGS_THRESHOLD)
   if (error) {
@@ -216,7 +218,7 @@ export async function loadBrands(): Promise<string[]> {
   const { data, error } = await supabaseAdmin
     .from('unit_listings')
     .select('brand, listings!inner(status)')
-    .eq('listings.status', 'active')
+    .in('listings.status', [...PUBLIC_LIST_STATUSES])
     .limit(BRAND_SCAN_LIMIT)
   if (error) {
     logError('shop.brands', error)
