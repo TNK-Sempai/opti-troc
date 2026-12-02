@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { logError } from '@/lib/logger'
 import { euros } from '@/lib/copy/home'
 import { wantedCalibre, wantedDashboardCopy as c } from '@/lib/copy/wanted'
 import { loadMyWanted } from '@/components/wanted-items/wanted-data'
@@ -30,7 +32,25 @@ export default async function DashboardWantedItemsPage() {
     redirect('/login?redirect=/dashboard/wanted-items')
   }
 
+  // L'état lu / non lu est lu d'abord : la marque Nouveau reste visible sur
+  // cette page, même si les notifications sont marquées lues juste après.
   const items = await loadMyWanted(user.id)
+
+  // Toutes les notifications du membre passent à lues, avec le client de
+  // session (règle RLS « Users can update their own notifications »).
+  // Lancé maintenant, attendu par after() : la page n'attend pas.
+  if (items.some((item) => item.newListingIds.length > 0)) {
+    const markRead = Promise.resolve(
+      supabase
+        .from('wanted_item_notifications')
+        .update({ is_read: true })
+        .eq('user_id', user.id)
+        .eq('is_read', false)
+    ).then(({ error }) => {
+      if (error) logError('wanted.notifications.read', error)
+    })
+    after(markRead)
+  }
   // Le layout du tableau de bord n'admet que les membres en règle : prix visibles.
   const showPrices = true
 
@@ -70,7 +90,10 @@ export default async function DashboardWantedItemsPage() {
                       >
                         <ul className={w.matches}>
                           {item.matches.map((card) => (
-                            <li key={card.id}>
+                            <li key={card.id} className={w.matchItem}>
+                              {item.newListingIds.includes(card.id) && (
+                                <span className={w.newMatch}>{c.newMatch}</span>
+                              )}
                               <ShopCard card={card} showPrices={showPrices} />
                             </li>
                           ))}

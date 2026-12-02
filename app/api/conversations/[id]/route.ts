@@ -41,7 +41,7 @@ export async function GET(
     .eq('id', id)
     .single()
 
-  // Charger les participants (manual join — FK inference unreliable)
+  // Charger les participants (manual join, FK inference unreliable)
   const { data: rawParticipants } = await supabaseAdmin
     .from('conversation_participants')
     .select('user_id')

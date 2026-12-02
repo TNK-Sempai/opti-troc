@@ -1,4 +1,4 @@
-// Logger centralisé — silencieux en production, verbose en développement
+// Logger centralisé : silencieux en production, verbose en développement
 // Prêt à être branché sur Sentry ou un service de monitoring
 
 const isDev = process.env.NODE_ENV === 'development';

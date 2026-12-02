@@ -2,8 +2,10 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import { canAccessApp } from '@/lib/subscription'
-import { DashboardNav } from '@/components/dashboard/nav'
+import Header from '@/components/layout/HeaderWrapper'
 import Footer from '@/components/layout/Footer'
+import { EspaceTabs } from '@/components/espace/EspaceTabs'
+import { loadTabCounts } from '@/components/espace/espace-data'
 
 export default async function DashboardLayout({
   children,
@@ -20,7 +22,7 @@ export default async function DashboardLayout({
 
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('status, role, subscription_status, company_name, first_name, last_name')
+    .select('status, role, subscription_status')
     .eq('id', user.id)
     .single()
 
@@ -48,18 +50,12 @@ export default async function DashboardLayout({
   }
 
   const isAdmin = profile?.role === 'admin'
+  const counts = await loadTabCounts(user.id)
 
   return (
     <div className="min-h-screen bg-dust-grey flex flex-col">
-      <DashboardNav
-        isAdmin={isAdmin}
-        userProfile={{
-          company_name: profile?.company_name,
-          first_name: profile?.first_name,
-          last_name: profile?.last_name,
-        }}
-        userEmail={user.email}
-      />
+      <Header />
+      <EspaceTabs listings={counts.listings} wanted={counts.wanted} isAdmin={isAdmin} />
       <main className="flex-1">{children}</main>
       <Footer />
     </div>

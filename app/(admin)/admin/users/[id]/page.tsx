@@ -127,15 +127,15 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
                 <div className="grid md:grid-cols-2 gap-5">
                   <div className="space-y-1">
                     <p className="text-xs text-pine-teal font-bold uppercase tracking-wide">Prénom</p>
-                    <p className="font-bold text-lg">{displayFirstName || <span className="text-medium-grey italic">—</span>}</p>
+                    <p className="font-bold text-lg">{displayFirstName || <span className="text-medium-grey italic">Non renseigné</span>}</p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-xs text-pine-teal font-bold uppercase tracking-wide">Nom</p>
-                    <p className="font-bold text-lg">{displayLastName || <span className="text-medium-grey italic">—</span>}</p>
+                    <p className="font-bold text-lg">{displayLastName || <span className="text-medium-grey italic">Non renseigné</span>}</p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-xs text-pine-teal font-bold uppercase tracking-wide">Email</p>
-                    <p className="text-sm font-medium break-all">{displayEmail || <span className="text-medium-grey italic">—</span>}</p>
+                    <p className="text-sm font-medium break-all">{displayEmail || <span className="text-medium-grey italic">Non renseigné</span>}</p>
                   </div>
                   {userProfile.phone && (
                     <div className="space-y-1">

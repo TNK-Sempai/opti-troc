@@ -67,6 +67,8 @@ export const wantedDashboardCopy = {
   status: { active: 'Active', fulfilled: 'Trouvée', cancelled: 'Suspendue' } as Record<string, string>,
   matches: (count: number) => (count === 0 ? 'Aucune' : `${count} ${count > 1 ? 'annonces' : 'annonce'}`),
   matchBadge: 'Correspond',
+  /** Correspondance pas encore vue à l'ouverture de Mes recherches. */
+  newMatch: 'Nouveau',
   noMatch:
     'Aucune annonce pour l’instant. Vous recevrez un e-mail dès qu’un confrère publie ce modèle ou vous écrit.',
   empty: 'Vous n’avez pas encore de recherche. Créez la première avec le formulaire.',

@@ -32,7 +32,7 @@ export function UserActionButtons({ userId, status }: UserActionButtonsProps) {
     // motif saisi part dans l'email envoyé à l'utilisateur.
     const reason = prompt(
       'Rejeter cet utilisateur ? Cette action est définitive.\n\n' +
-        "Motif (optionnel) — il sera inclus dans l'email envoyé à l'utilisateur :"
+        "Motif (optionnel) : il sera inclus dans l'email envoyé à l'utilisateur :"
     )
     if (reason === null) return
 
@@ -51,7 +51,7 @@ export function UserActionButtons({ userId, status }: UserActionButtonsProps) {
     // motif saisi part dans l'email envoyé à l'utilisateur.
     const reason = prompt(
       'Suspendre cet utilisateur ? Il ne pourra plus se connecter.\n\n' +
-        "Motif (optionnel) — il sera inclus dans l'email envoyé à l'utilisateur :"
+        "Motif (optionnel) : il sera inclus dans l'email envoyé à l'utilisateur :"
     )
     if (reason === null) return
 

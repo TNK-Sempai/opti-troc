@@ -64,7 +64,7 @@ export function MessagingLayout({
   }
 
   return (
-    <div className="h-[calc(100dvh-64px)] flex bg-off-white overflow-hidden">
+    <div className="h-[calc(100dvh-109px)] flex bg-off-white overflow-hidden">
       {/* Left: Conversations list */}
       <div
         className={`w-full lg:w-[380px] lg:min-w-[380px] border-r border-light-grey/50 flex-shrink-0 ${

@@ -7,7 +7,7 @@ import { z } from 'zod'
  * sont ici des URLs Cloudinary déjà uploadées et non des File.
  */
 export const profileSchema = z.object({
-  // Section 1 — Informations du compte
+  // Section 1 : informations du compte
   civility: z.enum(['mr', 'mrs'], {
     required_error: 'Veuillez sélectionner votre civilité',
   }),
@@ -18,7 +18,7 @@ export const profileSchema = z.object({
     .min(10, 'Numéro de téléphone invalide')
     .regex(/^[+]?[0-9\s-]+$/, 'Format de téléphone invalide'),
 
-  // Section 2 — Informations de l'établissement
+  // Section 2 : informations de l'établissement
   companyName: z.string().min(2, 'Le nom de société doit contenir au moins 2 caractères'),
   shopAddress: z.string().min(5, 'Adresse complète requise'),
   city: z.string().min(2, 'Ville requise'),
@@ -43,3 +43,13 @@ export const profileSchema = z.object({
 })
 
 export type ProfileFormValues = z.infer<typeof profileSchema>
+
+/**
+ * Champs modifiables par le membre depuis son profil. Le nom de la société,
+ * le numéro d'entreprise et la TVA sont des données vérifiées : ils ne sont
+ * pas dans ce schéma, donc ignorés s'ils sont envoyés (zod retire les clés
+ * inconnues). L'admin les modifie depuis l'admin.
+ */
+export const editableProfileSchema = profileSchema.omit({ companyName: true, vatNumber: true })
+
+export type EditableProfileValues = z.infer<typeof editableProfileSchema>

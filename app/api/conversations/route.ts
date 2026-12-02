@@ -14,7 +14,7 @@ export async function GET() {
 
     const admin = supabaseAdmin
 
-    // Step 1: Get participations (no .or() — filter is_archived in JS)
+    // Step 1: Get participations (no .or(), filter is_archived in JS)
     const { data: rawParticipations, error: partError } = await admin
       .from('conversation_participants')
       .select('conversation_id, last_read_at, is_archived')
@@ -37,7 +37,7 @@ export async function GET() {
       participations.map(p => [p.conversation_id, p.last_read_at])
     )
 
-    // Step 2: Get conversations (NO nested join — separate queries for listings)
+    // Step 2: Get conversations (NO nested join, separate queries for listings)
     const { data: conversations, error: convError } = await admin
       .from('conversations')
       .select('id, subject, listing_id, last_message_at, created_at')
@@ -75,7 +75,7 @@ export async function GET() {
     const enriched = await Promise.all(
       (conversations || []).map(async (conv) => {
         try {
-          // Other participants (manual join — FK inference unreliable)
+          // Other participants (manual join, FK inference unreliable)
           const { data: otherParts } = await admin
             .from('conversation_participants')
             .select('user_id')

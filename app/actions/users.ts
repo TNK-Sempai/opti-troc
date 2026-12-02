@@ -299,7 +299,7 @@ export async function rejectUser(userId: string, reason: string = '') {
     return { success: false, error: error.message }
   }
 
-  // Email de rejet — non bloquant : le rejet est déjà enregistré, un échec
+  // Email de rejet, non bloquant : le rejet est déjà enregistré, un échec
   // d'envoi ne doit pas laisser croire à l'admin que l'action a échoué.
   try {
     const { data: profile } = await supabaseAdmin
@@ -362,8 +362,8 @@ export async function rejectUser(userId: string, reason: string = '') {
               <h2>Vous pouvez soumettre un nouveau dossier</h2>
               <p>
                 Cette décision n'est pas définitive. Si vous disposez de documents
-                complémentaires — extrait d'immatriculation à jour, numéro de TVA,
-                justificatif d'activité — écrivez-nous et nous réexaminerons votre
+                complémentaires (extrait d'immatriculation à jour, numéro de TVA,
+                justificatif d'activité), écrivez-nous et nous réexaminerons votre
                 demande.
               </p>
 
@@ -435,7 +435,7 @@ export async function suspendUser(userId: string, reason: string = '') {
     return { success: false, error: error.message }
   }
 
-  // Email de suspension — non bloquant : la suspension est déjà enregistrée.
+  // Email de suspension, non bloquant : la suspension est déjà enregistrée.
   try {
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')
@@ -562,7 +562,7 @@ export async function reactivateUser(userId: string) {
     return { success: false, error: error.message }
   }
 
-  // Email de réactivation — non bloquant : la réactivation est déjà enregistrée.
+  // Email de réactivation, non bloquant : la réactivation est déjà enregistrée.
   try {
     const { data: profile } = await supabaseAdmin
       .from('user_profiles')

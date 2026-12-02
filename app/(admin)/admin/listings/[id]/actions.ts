@@ -102,7 +102,7 @@ export async function suspendListing(listingId: string) {
                 <p>
                   Pour comprendre le motif de cette suspension ou demander une remise en
                   ligne, écrivez-nous à
-                  <a href="mailto:${supportEmail}">${supportEmail}</a> — nous vous
+                  <a href="mailto:${supportEmail}">${supportEmail}</a>, nous vous
                   répondrons dans les meilleurs délais.
                 </p>
 
@@ -202,7 +202,7 @@ export async function banListing(listingId: string, reason?: string) {
     return { success: false, error: error.message }
   }
 
-  // Notification du propriétaire — non bloquante : le bannissement est déjà
+  // Notification du propriétaire, non bloquante : le bannissement est déjà
   // appliqué, un échec d'email ne doit pas le faire remonter comme une erreur.
   if (listing?.user_id) {
     try {

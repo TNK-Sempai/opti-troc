@@ -105,6 +105,8 @@ export interface MyWantedItem {
   status: string | null
   created_at: string | null
   matches: HomeListingCard[]
+  /** Annonces correspondantes pas encore lues au chargement (marque Nouveau). */
+  newListingIds: string[]
 }
 
 /**
@@ -125,7 +127,7 @@ export async function loadMyWanted(userId: string): Promise<MyWantedItem[]> {
 
   const { data: notifications, error: notifError } = await supabaseAdmin
     .from('wanted_item_notifications')
-    .select('wanted_item_id, listing_id')
+    .select('wanted_item_id, listing_id, is_read')
     .eq('user_id', userId)
     .in('wanted_item_id', items.map((i) => i.id))
   if (notifError) logError('wanted.notifications', notifError)
@@ -151,5 +153,8 @@ export async function loadMyWanted(userId: string): Promise<MyWantedItem[]> {
       .filter((n) => n.wanted_item_id === item.id)
       .map((n) => cards.get(n.listing_id as string))
       .filter((c): c is HomeListingCard => Boolean(c)),
+    newListingIds: (notifications ?? [])
+      .filter((n) => n.wanted_item_id === item.id && n.is_read === false)
+      .map((n) => n.listing_id as string),
   }))
 }

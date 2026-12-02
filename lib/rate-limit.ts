@@ -1,7 +1,7 @@
 /**
  * Rate limiting en mémoire, sans dépendance externe.
  *
- * LIMITES CONNUES — acceptables pour le lancement, à remplacer par un store
+ * LIMITES CONNUES : acceptables pour le lancement, à remplacer par un store
  * partagé (Redis/Upstash) si le trafic le justifie :
  *  - la Map vit dans le process : sur Vercel chaque instance a la sienne, donc
  *    la limite réelle est « max × nombre d'instances actives » ;

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 function MessagingFallback() {
   return (
-    <div className="h-[calc(100dvh-64px)] flex items-center justify-center bg-off-white">
+    <div className="h-[calc(100dvh-109px)] flex items-center justify-center bg-off-white">
       <Loader2 className="w-8 h-8 animate-spin text-pine-teal/40" />
     </div>
   )

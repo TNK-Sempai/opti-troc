@@ -36,7 +36,7 @@ export async function GET(
     .eq('conversation_id', id)
     .order('created_at', { ascending: true })
 
-  // Load sender profiles (manual join — no FK dependency)
+  // Load sender profiles (manual join, no FK dependency)
   const senderIds = [...new Set((messages || []).map((m) => m.sender_id))]
   let profileMap: Record<string, any> = {}
 
