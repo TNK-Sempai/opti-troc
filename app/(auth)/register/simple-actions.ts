@@ -67,7 +67,7 @@ export async function registerSimple(data: SimpleRegistrationForm) {
 
       if (rollbackError) {
         console.error(
-          '[registerSimple] Rollback impossible — compte Auth orphelin à supprimer manuellement',
+          '[registerSimple] Rollback impossible : compte Auth orphelin à supprimer manuellement',
           { userId, message: rollbackError.message }
         )
       }
@@ -105,7 +105,7 @@ export async function registerSimple(data: SimpleRegistrationForm) {
     }
   } catch (error) {
     // L'erreur peut venir de GoTrue (AuthError : code/status) ou de PostgREST
-    // (PostgrestError : code/details/hint) — on extrait ce qui est présent.
+    // (PostgrestError : code/details/hint), on extrait ce qui est présent.
     const err = error as {
       code?: string
       message?: string

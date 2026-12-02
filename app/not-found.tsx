@@ -55,7 +55,7 @@ export default async function NotFound() {
             <div className={p.nfText}>
               <div className={`${p.nfBrand} ${p.rise}`}>
                 <span className={p.nfLogo}>
-                  <Image src="/opti-troc-logo-rond.webp" alt={c.logoAlt} fill sizes="84px" />
+                  <Image src="/opti-troc-symbole-rond.png" alt={c.logoAlt} fill sizes="84px" />
                 </span>
                 <span className={p.eyebrow}>{c.eyebrow}</span>
               </div>

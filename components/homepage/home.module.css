@@ -806,13 +806,12 @@ a.pc:hover .pcMedia img {
   position: relative;
   display: inline-block;
   width: 88px;
-  height: 108px;
+  height: 88px;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 0 0 3px var(--gold);
 }
 .finalLogo img {
-  object-fit: cover;
+  object-fit: contain;
 }
 .finalTitle {
   margin-top: 28px;

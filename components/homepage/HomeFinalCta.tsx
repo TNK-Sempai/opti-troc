@@ -9,7 +9,7 @@ export function HomeFinalCta() {
     <section className={`${s.bgB} ${s.sec} ${s.c}`}>
       <div className={s.w}>
         <span className={`${s.finalLogo} ${s.rv}`}>
-          <Image src="/opti-troc-logo-rond.webp" alt={homeFinal.logoAlt} fill sizes="88px" />
+          <Image src="/opti-troc-logo-rond.png" alt={homeFinal.logoAlt} fill sizes="88px" />
         </span>
         <h2 className={`${s.disp} ${s.dL} ${s.finalTitle} ${s.rv}`}>
           {homeFinal.title1}

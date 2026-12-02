@@ -215,7 +215,7 @@ export async function completeOnboarding(data: OnboardingData) {
     }
   } catch (error) {
     // L'erreur peut venir de GoTrue (AuthError : code/status) ou de PostgREST
-    // (PostgrestError : code/details/hint) — on extrait ce qui est présent.
+    // (PostgrestError : code/details/hint), on extrait ce qui est présent.
     const err = error as {
       code?: string
       message?: string

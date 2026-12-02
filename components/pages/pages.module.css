@@ -759,15 +759,13 @@
 .nfLogo {
   position: relative;
   width: 84px;
-  height: 104px;
+  height: 84px;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 0 0 3px var(--gold);
   flex: none;
-  background: var(--pine-2);
 }
 .nfLogo img {
-  object-fit: cover;
+  object-fit: contain;
 }
 .nfTitle {
   font-size: 48px;

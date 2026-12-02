@@ -1,11 +1,17 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import { PlanSelectionClient } from './PlanSelectionClient'
 import { hasActiveSubscription } from '@/lib/subscription'
 import { getLaunchOfferStatus, getEarlyBirdChargeDateLabel } from '@/lib/launch-offer'
+import { plansCopy } from '@/lib/copy/auth'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: plansCopy.metaTitle,
+}
 
 export default async function PlansPage() {
   const supabase = await createClient()
@@ -17,7 +23,7 @@ export default async function PlansPage() {
 
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('status, subscription_status, vat_number, first_name, company_name')
+    .select('status, subscription_status, vat_number')
     .eq('id', user.id)
     .single()
 
@@ -38,9 +44,6 @@ export default async function PlansPage() {
 
   const offer = await getLaunchOfferStatus({ userId: user.id, vat: profile.vat_number })
 
-  const displayName =
-    profile.company_name || profile.first_name || 'votre boutique'
-
   return (
     <PlanSelectionClient
       offer={{
@@ -51,7 +54,9 @@ export default async function PlansPage() {
       }}
       // Calculée côté serveur : même date que le message de la page Stripe.
       chargeDateLabel={getEarlyBirdChargeDateLabel()}
-      displayName={displayName}
+      // Pastille "Dossier validé" : seulement pour un dossier réellement validé
+      // (les comptes de l'ancien parcours arrivent ici avant la validation).
+      validated={profile.status === 'validated'}
     />
   )
 }

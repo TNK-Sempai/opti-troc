@@ -108,7 +108,7 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
         {/* Logo */}
         <Link href="/" className="ot-nb-logo" aria-label={brandCopy.homeLabel}>
           <span className="ot-logo-img">
-            <Image src="/opti-troc-logo-rond.webp" alt="" fill sizes="28px" priority />
+            <Image src="/opti-troc-symbole-rond.png" alt="" fill sizes="28px" priority />
           </span>
           {brandCopy.name}
         </Link>
@@ -237,7 +237,7 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
               <SheetHeader className="mb-2">
                 <SheetTitle className="flex items-center gap-2.5 font-display text-base font-semibold text-charcoal">
                   <span className="ot-logo-img">
-                    <Image src="/opti-troc-logo-rond.webp" alt="" fill sizes="28px" />
+                    <Image src="/opti-troc-symbole-rond.png" alt="" fill sizes="28px" />
                   </span>
                   {brandCopy.name}
                 </SheetTitle>

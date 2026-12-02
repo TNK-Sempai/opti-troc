@@ -303,15 +303,10 @@
     height: 28px;
     border-radius: 50%;
     overflow: hidden;
-    box-shadow: 0 0 0 1.5px var(--color-gold);
     flex: none;
   }
   .ot-logo-img img {
-    object-fit: cover;
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .ot-nb-logo:hover .ot-logo-img img {
-    transform: scale(1.15);
+    object-fit: contain;
   }
   .ot-nb-links {
     display: flex;

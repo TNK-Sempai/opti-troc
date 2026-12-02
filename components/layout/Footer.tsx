@@ -50,7 +50,7 @@ export default function Footer() {
           <div className="ot-fx-brand">
             <span className="ot-fx-logo">
               <span className="ot-logo-img">
-                <Image src="/opti-troc-logo-rond.webp" alt="" fill sizes="36px" />
+                <Image src="/opti-troc-symbole-rond.png" alt="" fill sizes="36px" />
               </span>
               {brandCopy.name}
             </span>

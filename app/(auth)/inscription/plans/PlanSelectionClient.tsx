@@ -2,79 +2,23 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Check, Loader2, Zap, Star, Crown } from 'lucide-react'
-import { formatEuros, formatPercent, normalizePromoCode } from '@/lib/pricing'
+import Link from 'next/link'
+import {
+  ANNUAL_PRICE_EUROS,
+  EARLY_BIRD_FEE_EUROS,
+  MONTHLY_PRICE_EUROS,
+  VAT_MENTION,
+  formatEuros,
+  formatPercent,
+  normalizePromoCode,
+} from '@/lib/pricing'
+import { euros } from '@/lib/copy/home'
+import { plansCopy as c } from '@/lib/copy/auth'
+import { AlertBox, AuthIcon, AuthLogo, authRootClass } from '@/components/auth/AuthParts'
+import shop from '@/components/shop/shop.module.css'
+import a from '@/components/auth/auth.module.css'
 
-interface Plan {
-  id: 'early_bird' | 'mensuel' | 'annuel'
-  name: string
-  price: string
-  period: string
-  description: string
-  features: string[]
-  badge?: string
-  badgeColor?: string
-  icon: React.ElementType
-  highlight?: boolean
-  earlyBirdOnly?: boolean
-}
-
-const PLANS: Plan[] = [
-  {
-    id: 'early_bird',
-    name: 'Offre de lancement',
-    // Prix affiché selon offer.feeWaived (voir le rendu).
-    price: '3 euros',
-    period: "aujourd'hui",
-    description:
-      'Renouvellement automatique, résiliable à tout moment. Une offre par numéro de TVA, places limitées.',
-    features: [
-      'Accès complet à la marketplace',
-      'Annonces illimitées',
-      'Messagerie professionnelle',
-      'Support prioritaire',
-    ],
-    badge: 'Offre exclusive',
-    badgeColor: 'bg-gold text-pine-teal',
-    icon: Star,
-    earlyBirdOnly: true,
-  },
-  {
-    id: 'mensuel',
-    name: 'Mensuel',
-    price: '14,99 €',
-    period: '/ mois',
-    description: 'Flexibilité totale, sans engagement',
-    features: [
-      'Accès complet à la marketplace',
-      'Annonces illimitées',
-      'Messagerie professionnelle',
-      'Support standard',
-    ],
-    icon: Zap,
-    highlight: false,
-  },
-  {
-    id: 'annuel',
-    name: 'Annuel',
-    price: '129 €',
-    period: '/ an',
-    description: 'Économisez 51 euros par rapport au mensuel',
-    features: [
-      'Accès complet à la marketplace',
-      'Annonces illimitées',
-      'Messagerie professionnelle',
-      'Support prioritaire',
-    ],
-    badge: 'Meilleure valeur',
-    badgeColor: 'bg-fern text-white',
-    icon: Crown,
-    highlight: true,
-  },
-]
+type PlanId = 'early_bird' | 'annuel' | 'mensuel'
 
 /** Messages de repli si la réponse du checkout n'en contient pas. */
 const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
@@ -111,10 +55,11 @@ interface PlanSelectionClientProps {
   offer: { available: boolean; placesLeft: number; feeWaived: boolean; freeLeft: number }
   /** Date du prélèvement de 129 euros (jour 90), jj/mm/aaaa. */
   chargeDateLabel: string
-  displayName: string
+  /** Dossier validé par l'équipe : pastille dans l'en-tête. */
+  validated: boolean
 }
 
-export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: PlanSelectionClientProps) {
+export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanSelectionClientProps) {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
@@ -229,264 +174,218 @@ export function PlanSelectionClient({ offer, chargeDateLabel, displayName }: Pla
     }
   }
 
-  const visiblePlans = PLANS.filter((p) => !p.earlyBirdOnly || offer.available)
+  const visiblePlans: PlanId[] = offer.available ? ['early_bird', 'annuel', 'mensuel'] : ['annuel', 'mensuel']
+  const [selected, setSelected] = useState<PlanId>(offer.available ? 'early_bird' : 'annuel')
+  // L'offre peut disparaître après un rafraîchissement (places épuisées) :
+  // on retombe alors sur l'annuel.
+  const current: PlanId = visiblePlans.includes(selected) ? selected : 'annuel'
+  const isDisabled = loadingPlan !== null
+  const isFree = offer.feeWaived
+
+  const plans: Record<PlanId, { name: string; desc: string; amount: number; per: string; after: string }> = {
+    early_bird: {
+      name: c.launch.name,
+      desc: isFree ? c.launch.descFree : c.launch.descPaid,
+      amount: isFree ? 0 : EARLY_BIRD_FEE_EUROS,
+      per: c.launch.per,
+      after: c.launch.after(chargeDateLabel),
+    },
+    annuel: {
+      name: c.annual.name,
+      desc: c.annual.desc,
+      amount: promoApplied ? Number(promoApplied.firstYearPrice) : ANNUAL_PRICE_EUROS,
+      per: c.annual.per,
+      after: promoApplied
+        ? c.annual.promoAfter(formatPercent(promoApplied.percentOff), formatEuros(Number(promoApplied.firstYearPrice)))
+        : c.annual.after,
+    },
+    mensuel: {
+      name: c.monthly.name,
+      desc: c.monthly.desc,
+      amount: MONTHLY_PRICE_EUROS,
+      per: c.monthly.per,
+      after: c.monthly.after,
+    },
+  }
+  const sel = plans[current]
 
   return (
-    <div className="min-h-dvh bg-dust-grey py-12 px-4">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="flex justify-center mb-6">
-            <div className="relative w-36 h-12">
-              <Image src="/opti-troc-logo.png" alt="Opti-Troc" fill className="object-contain" />
-            </div>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-pine-teal mb-3">
-            Choisissez votre formule
-          </h1>
-          <p className="text-dark-grey text-lg">
-            Bienvenue{displayName ? `, ${displayName}` : ''} ! Une dernière étape avant d&apos;accéder à la plateforme.
-          </p>
-
-          {offer.available && (
-            <div className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 bg-gold/10 border border-gold/30 rounded-full">
-              <Star className="w-4 h-4 text-gold fill-gold" />
-              <span className="text-sm font-semibold text-gold">
-                Offre de lancement : {offer.placesLeft} places restantes
-              </span>
-            </div>
+    <div className={authRootClass()}>
+      <header className={a.plansHeader}>
+        <div className={a.plansHeaderIn}>
+          <AuthLogo />
+          {validated && (
+            <span className={`${shop.badge} ${shop.badgeOk}`}>
+              <AuthIcon name="check" small />
+              {c.validated}
+            </span>
           )}
         </div>
+      </header>
 
-        {/* Error */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 text-center max-w-xl mx-auto">
-            {error}
-          </div>
-        )}
-
-        {/* Plans grid */}
-        <div
-          className={`grid gap-6 ${
-            visiblePlans.length === 3
-              ? 'md:grid-cols-3'
-              : visiblePlans.length === 2
-              ? 'md:grid-cols-2 max-w-2xl mx-auto'
-              : 'max-w-sm mx-auto'
-          }`}
-        >
-          {visiblePlans.map((plan) => {
-            const Icon = plan.icon
-            const isLoading = loadingPlan === plan.id
-            const isDisabled = loadingPlan !== null
-            const isLaunchOffer = plan.id === 'early_bird'
-            const isFree = isLaunchOffer && offer.feeWaived
-            const badge = isFree ? '3 euros offerts aux 50 premiers' : plan.badge
-            const isAnnual = plan.id === 'annuel'
-            const annualPromo = isAnnual ? promoApplied : null
-            const price = isLaunchOffer
-              ? isFree
-                ? '0 euro'
-                : '3 euros'
-              : annualPromo
-              ? `${formatEuros(Number(annualPromo.firstYearPrice))} €`
-              : plan.price
-
-            return (
-              <Card
-                key={plan.id}
-                className={`relative overflow-hidden transition-all duration-300 flex flex-col ${
-                  plan.highlight
-                    ? 'border-2 border-pine-teal shadow-2xl scale-[1.02]'
-                    : plan.id === 'early_bird'
-                    ? 'border-2 border-gold/50 shadow-xl'
-                    : 'border border-light-grey shadow-lg hover:shadow-xl'
-                }`}
-              >
-                {badge && (
-                  <div className="absolute top-0 left-0 right-0 flex justify-center">
-                    <span
-                      className={`${plan.badgeColor} text-xs font-bold px-4 py-1 rounded-b-lg`}
-                    >
-                      {badge}
-                    </span>
-                  </div>
-                )}
-
-                <CardContent className="p-6 flex flex-col flex-1" style={{ paddingTop: badge ? '2rem' : undefined }}>
-                  {/* Plan header */}
-                  <div className="flex items-center gap-3 mb-4">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                        plan.id === 'early_bird'
-                          ? 'bg-gold/15'
-                          : plan.highlight
-                          ? 'bg-pine-teal/15'
-                          : 'bg-fern/10'
-                      }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 ${
-                          plan.id === 'early_bird'
-                            ? 'text-gold'
-                            : plan.highlight
-                            ? 'text-pine-teal'
-                            : 'text-fern'
-                        }`}
-                      />
-                    </div>
-                    <h2 className="text-lg font-bold text-charcoal">{plan.name}</h2>
-                  </div>
-
-                  {/* Price */}
-                  <div className="mb-4">
-                    <span
-                      className={`text-4xl font-extrabold ${
-                        plan.id === 'early_bird'
-                          ? 'text-gold'
-                          : plan.highlight
-                          ? 'text-pine-teal'
-                          : 'text-charcoal'
-                      }`}
-                    >
-                      {price}
-                    </span>
-                    <span className="text-medium-grey text-sm ml-1">{plan.period}</span>
-                    {isLaunchOffer && (
-                      <p className="text-sm text-dark-grey mt-1">
-                        puis 129 euros par an après 90 jours d&apos;essai
-                      </p>
-                    )}
-                  </div>
-
-                  <p className="text-sm text-dark-grey mb-5">{plan.description}</p>
-
-                  {isAnnual && (
-                    <div className="mb-5 text-sm">
-                      {annualPromo ? (
-                        <div className="p-3 bg-pine-teal/5 border border-pine-teal/20 rounded-lg">
-                          <p className="text-charcoal">
-                            {formatPercent(annualPromo.percentOff)} % de réduction sur la première
-                            année : {formatEuros(Number(annualPromo.firstYearPrice))} euros, puis 129
-                            euros par an
-                          </p>
-                          <button
-                            type="button"
-                            onClick={handleRemovePromo}
-                            disabled={isDisabled}
-                            className="mt-1 text-xs text-medium-grey underline hover:text-charcoal"
-                          >
-                            Retirer le code
-                          </button>
-                        </div>
-                      ) : !promoOpen ? (
-                        <button
-                          type="button"
-                          onClick={() => setPromoOpen(true)}
-                          className="text-xs text-medium-grey underline hover:text-charcoal"
-                        >
-                          Vous avez un code promo ?
-                        </button>
-                      ) : (
-                        <div className="space-y-2">
-                          <div className="flex gap-2">
-                            <input
-                              type="text"
-                              value={promoInput}
-                              onChange={(e) => {
-                                setPromoInput(normalizePromoCode(e.target.value))
-                                setPromoError(null)
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault()
-                                  handleApplyPromo()
-                                }
-                              }}
-                              placeholder="CODE"
-                              aria-label="Code promo"
-                              autoComplete="off"
-                              className="flex-1 min-w-0 h-9 px-3 rounded-md border border-light-grey bg-white text-sm uppercase"
-                            />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={handleApplyPromo}
-                              disabled={promoLoading || isDisabled || !promoInput}
-                              className="h-9"
-                            >
-                              {promoLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Appliquer'}
-                            </Button>
-                          </div>
-                          {promoError && <p className="text-xs text-red-700">{promoError}</p>}
-                        </div>
-                      )}
-                      <p className="mt-2 text-xs text-medium-grey">
-                        Un code promo ne se cumule pas avec l&apos;offre de lancement.
-                      </p>
-                    </div>
-                  )}
-
-                  {isFree && (
-                    <div className="mb-5 p-3 bg-gold/10 border border-gold/30 rounded-lg text-sm text-charcoal">
-                      Carte bancaire obligatoire. 129 euros seront prélevés automatiquement le{' '}
-                      {chargeDateLabel}, sauf résiliation avant cette date depuis votre profil.
-                    </div>
-                  )}
-
-                  {/* Features */}
-                  <ul className="space-y-2.5 mb-6 flex-1">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-center gap-2.5 text-sm">
-                        <Check
-                          className={`w-4 h-4 flex-shrink-0 ${
-                            plan.id === 'early_bird'
-                              ? 'text-gold'
-                              : plan.highlight
-                              ? 'text-pine-teal'
-                              : 'text-fern'
-                          }`}
-                        />
-                        <span className="text-dark-grey">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* CTA */}
-                  <Button
-                    onClick={() => handleSelectPlan(plan.id)}
-                    disabled={isDisabled}
-                    className={`w-full font-bold h-11 ${
-                      plan.id === 'early_bird'
-                        ? 'bg-gold hover:bg-gold-hover text-pine-teal border-0'
-                        : plan.highlight
-                        ? 'bg-pine-teal hover:bg-hunter-green text-white border-0'
-                        : 'bg-fern hover:bg-hunter-green text-white border-0'
-                    }`}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Redirection...
-                      </>
-                    ) : (
-                      'Choisir cette formule'
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-            )
-          })}
+      <main className={a.plansWrap}>
+        <div className={a.plansHead}>
+          <p className={a.eyebrow}>{c.eyebrow}</p>
+          <h1 className={a.plansTitle}>{c.title}</h1>
+          <p className={a.plansLead}>{c.lead}</p>
         </div>
 
-        {/* Footer note */}
-        <p className="text-center text-xs text-medium-grey mt-8">
-          Paiement sécurisé par Stripe. Renouvellement automatique, résiliable à tout moment
-          depuis votre profil, avec effet en fin de période. Mensuel sans engagement. TVA non
-          applicable, régime de franchise.
-        </p>
-      </div>
+        <div className={a.plansLayout}>
+          <div>
+            <fieldset className={a.plansList}>
+              <legend className="sr-only">{c.plansLabel}</legend>
+              {visiblePlans.map((id) => {
+                const plan = plans[id]
+                const on = id === current
+                return (
+                  <div key={id} className={`${a.plan} ${on ? a.planOn : ''}`}>
+                    <label className={a.planPick}>
+                      <input
+                        type="radio"
+                        name="plan"
+                        value={id}
+                        checked={on}
+                        onChange={() => setSelected(id)}
+                        disabled={isDisabled}
+                      />
+                      <span className={a.radio} aria-hidden="true" />
+                      <span className={a.planMain}>
+                        <span className={a.planName}>
+                          {plan.name}
+                          {id === 'early_bird' && (
+                            <span className={`${shop.badge} ${a.badgeGold}`}>{c.launch.places(offer.placesLeft)}</span>
+                          )}
+                        </span>
+                        <span className={a.planDesc}>{plan.desc}</span>
+                      </span>
+                      <span className={a.planPrice}>
+                        <span className={a.planAmount}>{euros(plan.amount)}</span>
+                        <span className={a.planPer}>{plan.per}</span>
+                      </span>
+                    </label>
+
+                    {id === 'annuel' && (
+                      // Code promo (formule annuelle uniquement) : s'en servir choisit l'annuel.
+                      <div className={a.promo} onFocusCapture={() => setSelected('annuel')}>
+                        {promoApplied ? (
+                          <div className={a.promoApplied}>
+                            <p className={a.hint}>
+                              {c.promo.applied(
+                                formatPercent(promoApplied.percentOff),
+                                formatEuros(Number(promoApplied.firstYearPrice))
+                              )}
+                            </p>
+                            <button type="button" onClick={handleRemovePromo} disabled={isDisabled} className={a.textBtn}>
+                              {c.promo.remove}
+                            </button>
+                          </div>
+                        ) : !promoOpen ? (
+                          <button type="button" onClick={() => setPromoOpen(true)} className={a.textBtn}>
+                            {c.promo.open}
+                          </button>
+                        ) : (
+                          <>
+                            <div className={a.promoRow}>
+                              <input
+                                type="text"
+                                value={promoInput}
+                                onChange={(e) => {
+                                  setPromoInput(normalizePromoCode(e.target.value))
+                                  setPromoError(null)
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault()
+                                    handleApplyPromo()
+                                  }
+                                }}
+                                placeholder={c.promo.placeholder}
+                                aria-label={c.promo.label}
+                                aria-invalid={promoError ? true : undefined}
+                                aria-describedby={promoError ? 'promo-error' : undefined}
+                                autoComplete="off"
+                                className={`${shop.input} ${a.promoInput}`}
+                              />
+                              <button
+                                type="button"
+                                onClick={handleApplyPromo}
+                                disabled={promoLoading || isDisabled || !promoInput}
+                                className={`${shop.btn} ${shop.btnLine} ${a.promoBtn}`}
+                              >
+                                {promoLoading ? <AuthIcon name="loader" small className={a.spin} /> : c.promo.apply}
+                              </button>
+                            </div>
+                            {promoError && (
+                              <p id="promo-error" className={a.fieldError} role="alert">
+                                {promoError}
+                              </p>
+                            )}
+                          </>
+                        )}
+                        <p className={a.hint}>{c.promo.notCombinable}</p>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </fieldset>
+
+            <div className={`${shop.panel} ${a.included}`}>
+              <span className={a.label}>{c.includedTitle}</span>
+              <ul className={a.includedList}>
+                {c.included.map((item) => (
+                  <li key={item}>
+                    <AuthIcon name="check" small />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <aside className={`${shop.panel} ${a.summary}`} aria-label={c.summary.title}>
+            <p className={a.eyebrow}>{c.summary.title}</p>
+            <div className={a.sumRow}>
+              <span>{sel.name}</span>
+              <b>{euros(sel.amount)}</b>
+            </div>
+            <div className={`${a.sumRow} ${a.hint}`}>
+              <span>{c.summary.vat}</span>
+              <span>{VAT_MENTION}</span>
+            </div>
+            <div className={`${a.sumRow} ${a.sumTotal}`}>
+              <span>{c.summary.today}</span>
+              <span className={a.sumAmount}>{euros(sel.amount)}</span>
+            </div>
+            <p className={a.hint}>{sel.after}</p>
+
+            {error && <AlertBox>{error}</AlertBox>}
+
+            <button
+              type="button"
+              onClick={() => handleSelectPlan(current)}
+              disabled={isDisabled}
+              className={`${shop.btn} ${shop.btnGold} ${shop.btnLg} ${shop.btnBlock}`}
+            >
+              {loadingPlan ? (
+                <>
+                  <AuthIcon name="loader" className={a.spin} />
+                  {c.summary.redirecting}
+                </>
+              ) : (
+                <>
+                  <AuthIcon name="lock" />
+                  {c.summary.pay}
+                </>
+              )}
+            </button>
+            <p className={`${a.hint} ${a.center}`}>{c.summary.secure}</p>
+            <Link href="/tarifs" className={`${shop.link} ${a.smallLink} ${a.center}`}>
+              {c.summary.rules}
+            </Link>
+          </aside>
+        </div>
+      </main>
     </div>
   )
 }
