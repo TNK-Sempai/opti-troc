@@ -9,6 +9,7 @@ import { getLaunchOfferStatus } from '@/lib/launch-offer'
 import { VAT_MENTION, getLaunchOfferEmailText } from '@/lib/pricing'
 import { CURRENT_TERMS_VERSION } from '@/lib/terms'
 import { verifyOfficialDocument } from '@/lib/cloudinary/private-documents'
+import { metaRequestContext, safeEventId, sendMetaEvent } from '@/lib/meta-capi'
 
 
 interface OnboardingData {
@@ -30,7 +31,8 @@ interface OnboardingData {
 }
 
 
-export async function completeOnboarding(data: OnboardingData) {
+/** eventId : event_id de generate_lead (navigateur), repris par la Conversions API de Meta. */
+export async function completeOnboarding(data: OnboardingData, eventId?: string) {
   try {
     // Revérification serveur de la case à cocher : le client peut être
     // contourné, on refuse avant toute écriture.
@@ -223,6 +225,23 @@ export async function completeOnboarding(data: OnboardingData) {
         country: data.country,
       })
     )
+
+    // Meta Conversions API (bloc 15) : Lead. Rien sans configuration ni
+    // accord Publicité ; jamais bloquant, envoyé après la réponse.
+    const metaCtx = await metaRequestContext()
+    if (metaCtx) {
+      const metaEventId = safeEventId(eventId)
+      const email = user.email ?? null
+      after(() =>
+        sendMetaEvent(metaCtx, {
+          name: 'Lead',
+          eventId: metaEventId,
+          email,
+          phone: data.phone,
+          country: data.country,
+        })
+      )
+    }
 
     return {
       success: true,

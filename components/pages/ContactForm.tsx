@@ -2,16 +2,16 @@
 
 import { useState, type FormEvent } from 'react'
 import { submitContactMessage } from '@/app/actions/contact'
-import { track } from '@/lib/analytics'
 import { contactCopy } from '@/lib/copy/contact'
 import s from '@/components/shop/shop.module.css'
 import p from './pages.module.css'
 
 /**
  * Formulaire de contact. Logique inchangée : mêmes champs (name, email,
- * company, subject, message), même action serveur, mêmes messages, même
- * événement de mesure. Seule la mise en page change ; le sujet se choisit
- * parmi des pastilles (boutons radio).
+ * company, subject, message), même action serveur, mêmes messages. Seule la
+ * mise en page change ; le sujet se choisit parmi des pastilles (boutons
+ * radio). L'ancien événement contact_click est retiré (bloc 15) : il ne fait
+ * pas partie des événements lus par GTM.
  */
 export function ContactForm() {
   const { form } = contactCopy
@@ -32,10 +32,6 @@ export function ContactForm() {
     if (result.success) {
       setSubmitStatus({ success: true, message: form.success })
       formElement.reset()
-      track('contact_click', {
-        event_category: 'contact_form',
-        event_label: formData.get('subject')?.toString() || form.noSubject,
-      })
     } else {
       setSubmitStatus({ success: false, message: result.error || form.errorFallback })
     }

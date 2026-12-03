@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react'
 import { SIGNUP_REF_PARAM, SIGNUP_REF_STORAGE_KEY, isSignupRef } from '@/lib/signup-ref'
-import { UTM_KEYS, rememberUtm } from '@/lib/analytics'
 
 /**
  * Arrivée avec ?ref=<source connue> (QR code du salon) : la source est gardée
@@ -13,13 +12,6 @@ import { UTM_KEYS, rememberUtm } from '@/lib/analytics'
 export function SignupRefCapture() {
   useEffect(() => {
     const url = new URL(window.location.href)
-    // Paramètres utm de l'arrivée (bloc 14) : gardés pour l'événement sign_up.
-    const utm: Record<string, string> = {}
-    for (const key of UTM_KEYS) {
-      const value = url.searchParams.get(key)
-      if (value) utm[key] = value.slice(0, 100)
-    }
-    rememberUtm(utm)
     const ref = url.searchParams.get(SIGNUP_REF_PARAM)
     if (!isSignupRef(ref)) return
     try {

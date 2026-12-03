@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { metaContextToMetadata, metaRequestContext, safeEventId } from '@/lib/meta-capi'
 import { stripe } from '@/lib/stripe'
 import { rateLimit, getClientIp, tooManyRequestsMessage } from '@/lib/rate-limit'
 import { hasActiveSubscription } from '@/lib/subscription'
@@ -599,6 +600,14 @@ export async function POST(req: NextRequest) {
     }
     if (reservation?.kind === 'promo') metadata.promoCodeId = reservation.promoCodeId
 
+    // Meta Conversions API (bloc 15) : event_id de purchase et contexte du
+    // navigateur, transmis au webhook par la session seulement (pas par
+    // l'abonnement). Rien sans configuration ni accord Publicité.
+    const metaCtx = await metaRequestContext()
+    const sessionMetadata = metaCtx
+      ? { ...metadata, ...metaContextToMetadata(metaCtx, safeEventId(body.eventId)) }
+      : metadata
+
     // Coupon à appliquer, le cas échéant. Stripe refuse discounts et
     // allow_promotion_codes ensemble, d'où l'un ou l'autre plus bas.
     let couponId: string | null = null
@@ -622,7 +631,7 @@ export async function POST(req: NextRequest) {
       mode: 'subscription',
       success_url: `${appUrl}/inscription/succes?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/inscription/annule`,
-      metadata,
+      metadata: sessionMetadata,
       subscription_data: {
         metadata,
         // Essai uniquement pour l'offre de lancement, jamais avec un code.

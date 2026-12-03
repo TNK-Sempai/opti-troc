@@ -88,7 +88,7 @@ export default async function InscriptionSuccesPage({
             ? 0
             : EARLY_BIRD_FEE_EUROS
           : 0
-  const purchase = <PurchaseTracker transactionId={sessionId} value={paid} plan={plan} />
+  const purchase = <PurchaseTracker transactionId={sessionId} value={paid} />
 
   // Nouveau flow : compte validé, l'accès est ouvert dès maintenant.
   if (canAccessApp(profile)) {

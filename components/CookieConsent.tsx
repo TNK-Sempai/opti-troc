@@ -1,80 +1,135 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import Script from 'next/script'
-import { CONSENT_EVENT, CONSENT_KEY, GA_ID, revokeAnalytics, setAnalyticsEnabled } from '@/lib/analytics'
+import { Suspense, useEffect, useId, useState } from 'react'
+import Link from 'next/link'
+import { usePathname, useSearchParams } from 'next/navigation'
+import {
+  CONSENT_EVENT,
+  FULL_CONSENT,
+  NO_CONSENT,
+  applyConsent,
+  readConsent,
+  trackPageView,
+  type ConsentChoice,
+} from '@/lib/analytics'
+import { cookieBannerCopy as c } from '@/lib/copy/cookies'
+import s from './cookie-consent.module.css'
 
+/** page_view à chaque changement de page côté client (le premier part au chargement de GTM). */
+function PageViewTracker() {
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  useEffect(() => {
+    trackPageView()
+  }, [pathname, searchParams])
+  return null
+}
+
+/**
+ * Bandeau cookies (bloc 15) : nécessaires (toujours actifs), mesure
+ * d'audience et publicité. Tout accepter et Tout refuser ont le même poids
+ * visuel. Aucun outil n'est chargé avant l'accord (lib/analytics.ts).
+ */
 export default function CookieConsent() {
-  const [consent, setConsent] = useState<boolean | null>(null)
+  // open : bandeau affiché ; custom : panneau Personnaliser.
+  const [open, setOpen] = useState(false)
+  const [custom, setCustom] = useState(false)
+  const [draft, setDraft] = useState<ConsentChoice>(NO_CONSENT)
+  const panelId = useId()
 
   useEffect(() => {
-    const stored = localStorage.getItem(CONSENT_KEY)
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (stored) setConsent(stored === 'accepted')
-    // « Modifier mes préférences cookies » : le bandeau réapparaît sans rechargement.
-    const reopen = () => setConsent(null)
+    const stored = readConsent()
+    if (stored) {
+      // Choix connu : appliqué sans être réécrit (GTM chargé s'il y a accord).
+      applyConsent(stored, { save: false })
+    } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setOpen(true)
+    }
+    // « Modifier mes préférences cookies » : le bandeau revient sans rechargement.
+    const reopen = () => {
+      setDraft(readConsent() ?? NO_CONSENT)
+      setCustom(false)
+      setOpen(true)
+    }
     window.addEventListener(CONSENT_EVENT, reopen)
     return () => window.removeEventListener(CONSENT_EVENT, reopen)
   }, [])
 
-  const acceptCookies = () => {
-    localStorage.setItem(CONSENT_KEY, 'accepted')
-    setAnalyticsEnabled(true)
-    setConsent(true)
-  }
-
-  const refuseCookies = () => {
-    localStorage.setItem(CONSENT_KEY, 'refused')
-    // Retrait après acceptation : GA4 coupé, cookies _ga supprimés, utm effacés.
-    revokeAnalytics()
-    setConsent(false)
+  const choose = (choice: ConsentChoice) => {
+    applyConsent(choice)
+    setOpen(false)
+    setCustom(false)
   }
 
   return (
     <>
-      {/* GA4 chargé UNIQUEMENT si accepté */}
-      {consent === true && (
-        <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-            strategy="afterInteractive"
-          />
-          <Script id="ga4" strategy="afterInteractive">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${GA_ID}');
-            `}
-          </Script>
-        </>
-      )}
+      <Suspense fallback={null}>
+        <PageViewTracker />
+      </Suspense>
 
-      {/* Bannière */}
-      {consent === null && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-black text-white p-4 text-sm">
-          <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-4 items-center justify-between">
-            <p>
-              Nous utilisons des cookies à des fins de mesure d’audience.
-              Vous pouvez accepter ou refuser.
-            </p>
+      {open && (
+        <section className={s.banner} aria-label={c.label}>
+          <div className={s.inner}>
+            <div className={s.intro}>
+              <p className={s.title}>{c.title}</p>
+              <p className={s.text}>
+                {c.text}{' '}
+                <Link href={c.policyHref} className={s.link}>
+                  {c.policy}
+                </Link>
+              </p>
+            </div>
 
-            <div className="flex gap-2">
-              <button
-                onClick={refuseCookies}
-                className="border border-white px-4 py-2"
-              >
-                Refuser
+            {custom && (
+              <ul className={s.categories} id={panelId}>
+                <li className={s.category}>
+                  <div>
+                    <p className={s.catTitle}>{c.categories.necessary.title}</p>
+                    <p className={s.catText}>{c.categories.necessary.text}</p>
+                  </div>
+                  <span className={s.always}>{c.alwaysOn}</span>
+                </li>
+                {(['analytics', 'ads'] as const).map((key) => (
+                  <li key={key} className={s.category}>
+                    <div>
+                      <p className={s.catTitle} id={`${panelId}-${key}`}>
+                        {c.categories[key].title}
+                      </p>
+                      <p className={s.catText}>{c.categories[key].text}</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className={s.switch}
+                      aria-labelledby={`${panelId}-${key}`}
+                      checked={draft[key]}
+                      onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.checked }))}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className={s.actions}>
+              {custom ? (
+                <button type="button" className={`${s.btn} ${s.btnLine}`} onClick={() => choose(draft)}>
+                  {c.save}
+                </button>
+              ) : (
+                <button type="button" className={`${s.btn} ${s.btnLine}`} onClick={() => setCustom(true)}>
+                  {c.customize}
+                </button>
+              )}
+              <button type="button" className={s.btn} onClick={() => choose(NO_CONSENT)}>
+                {c.refuseAll}
               </button>
-              <button
-                onClick={acceptCookies}
-                className="bg-white text-black px-4 py-2"
-              >
-                Accepter
+              <button type="button" className={s.btn} onClick={() => choose(FULL_CONSENT)}>
+                {c.acceptAll}
               </button>
             </div>
           </div>
-        </div>
+        </section>
       )}
     </>
   )

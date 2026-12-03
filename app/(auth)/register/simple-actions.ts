@@ -1,17 +1,21 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { rateLimit, getClientIp, tooManyRequestsMessage } from '@/lib/rate-limit'
 import type { SimpleRegistrationForm } from '@/lib/validations/auth'
 import { isSignupRef } from '@/lib/signup-ref'
+import { metaRequestContext, safeEventId, sendMetaEvent } from '@/lib/meta-capi'
 
 /**
  * @param signupRef Source d'arrivée (?ref=). Toute valeur hors de la liste
  *                  fermée de lib/signup-ref.ts est ignorée.
+ * @param eventId   event_id de sign_up (navigateur), repris par la
+ *                  Conversions API de Meta pour le dédoublonnage.
  */
-export async function registerSimple(data: SimpleRegistrationForm, signupRef?: string | null) {
+export async function registerSimple(data: SimpleRegistrationForm, signupRef?: string | null, eventId?: string) {
   try {
     // 5 inscriptions / 10 min par IP. Pas de route /api/auth : l'inscription
     // est une Server Action, les headers viennent donc de next/headers.
@@ -111,6 +115,14 @@ export async function registerSimple(data: SimpleRegistrationForm, signupRef?: s
           status: signInError.status,
         })
       }
+    }
+
+    // Meta Conversions API (bloc 15) : rien sans configuration ni accord
+    // Publicité ; jamais bloquant, envoyé après la réponse.
+    const metaCtx = await metaRequestContext()
+    if (metaCtx) {
+      const metaEventId = safeEventId(eventId)
+      after(() => sendMetaEvent(metaCtx, { name: 'CompleteRegistration', eventId: metaEventId, email: data.email }))
     }
 
     return {

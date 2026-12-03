@@ -11,7 +11,7 @@ import shop from '@/components/shop/shop.module.css';
 import a from '@/components/auth/auth.module.css';
 import { registerSimple } from './simple-actions';
 import { readSignupRef } from '@/components/SignupRefCapture';
-import { readUtm, track } from '@/lib/analytics';
+import { newEventId, track } from '@/lib/analytics';
 
 export function RegisterForm() {
   const router = useRouter();
@@ -29,15 +29,17 @@ export function RegisterForm() {
     setError(null);
 
     try {
+      // Même event_id pour sign_up (navigateur) et CompleteRegistration (serveur).
+      const eventId = newEventId();
       // Source du salon (?ref=), gardée dans l'onglet ; contrôlée côté serveur.
-      const result = await registerSimple(data, readSignupRef());
+      const result = await registerSimple(data, readSignupRef(), eventId);
 
       if (!result.success) {
         throw new Error(result.error);
       }
 
-      // Mesure (si consentement) : compte créé, avec la source et les utm.
-      track('sign_up', { method: 'email', signup_ref: readSignupRef() ?? undefined, ...readUtm() });
+      // Mesure (si consentement) : compte créé.
+      track('sign_up', {}, eventId);
 
       // Redirection vers l'onboarding
       router.push('/onboarding');

@@ -22,7 +22,6 @@ export const contactCopy = {
     sending: 'Envoi en cours...',
     success: 'Message envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.',
     errorFallback: 'Erreur lors de l’envoi',
-    noSubject: 'Sans sujet',
   },
   email: { label: 'E-mail', value: CONTACT_EMAIL },
   phone: { label: 'Téléphone', value: '+32 465 18 68 66', href: 'tel:+32465186866' },

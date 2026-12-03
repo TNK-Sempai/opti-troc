@@ -14,7 +14,7 @@ import {
 } from '@/lib/validations/auth'
 import { uploadFileToCloudinary, uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
 import { uploadOfficialDocument } from '@/lib/cloudinary/private-upload'
-import { track } from '@/lib/analytics'
+import { newEventId, track } from '@/lib/analytics'
 import { authCommon, companyIdByCountry, onboardingCopy, onboardingCountries } from '@/lib/copy/auth'
 import { AlertBox, AuthIcon, FormError, SignupShell } from '@/components/auth/AuthParts'
 import { AuthFileDrop } from '@/components/auth/AuthFileDrop'
@@ -134,15 +134,16 @@ export function OnboardingForm() {
         acceptedTerms: data.acceptedTerms,
       }
 
-      // 5. Appeler la Server Action
-      const result = await completeOnboarding(onboardingData)
+      // 5. Appeler la Server Action (même event_id pour generate_lead et Lead)
+      const eventId = newEventId()
+      const result = await completeOnboarding(onboardingData, eventId)
 
       if (!result.success) {
         throw new Error(result.error)
       }
 
       // 6. Mesure (si consentement) : dossier envoyé.
-      track('generate_lead', { lead_type: 'dossier' })
+      track('generate_lead', {}, eventId)
 
       // 7. Dossier envoyé : attente de la validation admin (le paiement
       // vient après la validation).

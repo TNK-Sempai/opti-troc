@@ -1,0 +1,106 @@
+# Google Tag Manager, GA4 et Meta : configuration d'Opti-Troc
+
+Ce document décrit ce que le site envoie, ce qui est déjà réglé dans le
+conteneur GTM et ce qu'il reste à ajouter.
+
+## 1. Ce que fait le site
+
+- Le site charge GTM lui-même (`lib/analytics.ts`), et seulement après l'accord
+  du visiteur à au moins une catégorie du bandeau cookies. Aucun snippet GTM
+  n'est collé dans le code des pages.
+- Avant de charger GTM, le site pose le Consent Mode v2 en « refusé » pour
+  tout (`analytics_storage`, `ad_storage`, `ad_user_data`,
+  `ad_personalization`), puis le met à jour selon le choix du visiteur :
+  - « Mesure d'audience » : `analytics_storage` ;
+  - « Publicité » : `ad_storage`, `ad_user_data`, `ad_personalization`.
+- Un retrait dans le bandeau coupe tout sans recharger la page : le
+  consentement repasse à « refusé », et les cookies `_ga*`, `_gcl_*`, `_fbp`
+  et `_fbc` sont supprimés.
+- Le site pousse dans `dataLayer` des objets de forme fixe :
+
+  ```js
+  { event: 'purchase', event_id: '7b1e…', value: 129, currency: 'EUR' }
+  { event: 'publish_listing', event_id: '…', category: 'monture' }
+  ```
+
+  Clés possibles : `event`, `event_id`, `value`, `currency`, `category`.
+  Jamais d'e-mail, de nom, de téléphone ni de numéro de TVA.
+
+| Événement | Quand | Paramètres |
+|---|---|---|
+| `page_view` | Premier affichage (juste après le chargement de GTM), puis chaque changement de page | |
+| `sign_up` | Compte créé | |
+| `generate_lead` | Dossier professionnel envoyé | |
+| `purchase` | Retour de Stripe, abonnement enregistré | `value`, `currency` |
+| `publish_listing` | Annonce publiée | `category` |
+| `contact_seller` | Premier message à un vendeur | |
+| `publish_search` | Recherche publiée | `category` |
+
+La vue de page automatique de GA4 est désactivée : c'est le site qui envoie
+`page_view`, une seule fois par page.
+
+## 2. Ce qui existe déjà dans GTM-K7JKPN3Z
+
+- **Balise Google** `G-35NBENEDXF` : `send_page_view` = `false`,
+  déclencheur « Initialization - All Pages ».
+- **Balise « GA4 - Evenements Opti-Troc »** (événement GA4) :
+  - nom de l'événement : `{{Event}}` ;
+  - paramètres : `event_id`, `value`, `currency`, `category`, lus dans les
+    variables ci-dessous.
+- **Déclencheur personnalisé** (événement personnalisé, expression régulière) :
+
+  ```
+  ^(page_view|sign_up|generate_lead|purchase|publish_listing|contact_seller|publish_search)$
+  ```
+
+- **Variables de couche de données** : `DLV - event_id`, `DLV - value`,
+  `DLV - currency`, `DLV - category`.
+
+## 3. À ajouter plus tard
+
+### Pixel Meta (dans GTM)
+
+1. Balise de base du pixel (modèle de la galerie ou HTML personnalisé), sur
+   « Initialization - All Pages ».
+2. Une balise par conversion, avec l'identifiant d'événement
+   `eventID = {{DLV - event_id}}` :
+   - `Lead` sur l'événement `generate_lead` ;
+   - `CompleteRegistration` sur `sign_up` ;
+   - `Subscribe` sur `purchase`, avec `value = {{DLV - value}}` et
+     `currency = {{DLV - currency}}`.
+3. Dans les paramètres avancés de chaque balise Meta : « Exiger un
+   consentement supplémentaire », cocher `ad_storage`.
+4. Renseigner `NEXT_PUBLIC_META_PIXEL_ID` et `META_CAPI_ACCESS_TOKEN` sur
+   Vercel : la Conversions API (côté serveur, `lib/meta-capi.ts`) envoie alors
+   les mêmes trois événements avec le même `event_id`. Meta garde un seul
+   exemplaire de chaque.
+
+La Conversions API n'envoie rien sans le cookie `ot_ads=1`, posé par le
+bandeau quand « Publicité » est accepté.
+
+### Conversions Google Ads
+
+1. Lier Google Ads à la propriété GA4.
+2. Dans Google Ads, importer depuis GA4 les événements clés `generate_lead` et
+   `purchase`.
+3. Plus tard, si besoin : balise de conversion Google Ads native dans GTM,
+   sur les mêmes déclencheurs, soumise à `ad_storage`.
+
+## 4. Tester
+
+1. En local, mettre `NEXT_PUBLIC_GTM_ID=GTM-K7JKPN3Z` dans `.env.local`,
+   lancer le site (`npm run dev`).
+2. Dans GTM, cliquer sur **Prévisualiser** et saisir
+   `http://localhost:3000` (ou le port utilisé).
+3. Dans l'onglet ouvert : rien ne se charge tant que le bandeau n'a pas de
+   réponse. Après « Tout accepter », Tag Assistant se connecte.
+4. Vérifier dans Tag Assistant :
+   - **Consentement** : « Par défaut » tout refusé, puis « Mise à jour »
+     selon le choix ;
+   - un seul `page_view` au premier affichage, puis un par navigation ;
+   - pour chaque événement, les valeurs de `event_id`, `value`, `currency`,
+     `category` dans l'onglet « Couche de données ».
+5. Dans GA4 : **Admin > DebugView** montre les événements reçus.
+6. Pour la Conversions API : renseigner `META_CAPI_TEST_EVENT_CODE` avec le
+   code de l'onglet « Tester les événements » du Gestionnaire d'événements
+   Meta, puis le vider après les tests.

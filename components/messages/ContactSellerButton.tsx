@@ -68,7 +68,7 @@ export function ContactSellerButton({
       }
 
       // Rediriger vers la conversation
-      track('contact_seller', { listing_id: listingId })
+      track('contact_seller')
       router.push(`/dashboard/messages?conversation=${data.conversationId}`)
     } catch (err: any) {
       setError(err.message)

@@ -6,6 +6,7 @@ import { logError, logInfo } from '@/lib/logger'
 import { notifyAdminNewUser } from '@/lib/notifications/discord'
 import { sendEmail } from '@/lib/email'
 import { ANNUAL_PRICE_EUROS, VAT_MENTION } from '@/lib/pricing'
+import { metaContextFromMetadata, sendMetaEvent } from '@/lib/meta-capi'
 
 export const runtime = 'nodejs'
 
@@ -452,6 +453,30 @@ export async function POST(req: NextRequest) {
             title: wasValidated ? '💳 Nouvel abonné' : undefined,
           })
         )
+
+        // Meta Conversions API (bloc 15) : Subscribe, avec l'event_id du
+        // navigateur reçu par les metadata de la session. Absent sans accord
+        // Publicité au checkout. Jamais bloquant ; un rejeu est dédoublonné
+        // par Meta grâce au même event_id.
+        const meta = metaContextFromMetadata(session.metadata)
+        if (meta) {
+          after(async () => {
+            const { data: contact } = await supabaseAdmin
+              .from('user_profiles')
+              .select('phone, country')
+              .eq('id', userId)
+              .maybeSingle()
+            await sendMetaEvent(meta.ctx, {
+              name: 'Subscribe',
+              eventId: meta.eventId,
+              email: session.customer_details?.email ?? session.customer_email ?? null,
+              phone: contact?.phone ?? session.customer_details?.phone ?? null,
+              country: contact?.country ?? null,
+              value: (session.amount_total ?? 0) / 100,
+              currency: session.currency ?? 'eur',
+            })
+          })
+        }
 
         break
       }

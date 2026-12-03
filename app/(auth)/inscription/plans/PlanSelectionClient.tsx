@@ -17,6 +17,7 @@ import { plansCopy as c } from '@/lib/copy/auth'
 import { AlertBox, AuthIcon, AuthLogo, authRootClass } from '@/components/auth/AuthParts'
 import shop from '@/components/shop/shop.module.css'
 import a from '@/components/auth/auth.module.css'
+import { PURCHASE_EVENT_ID_KEY, newEventId } from '@/lib/analytics'
 
 type PlanId = 'early_bird' | 'annuel' | 'mensuel'
 
@@ -125,6 +126,15 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
     setError(null)
 
     try {
+      // Même event_id pour purchase (navigateur, au retour) et Subscribe
+      // (webhook Stripe) : gardé dans l'onglet le temps du paiement.
+      const eventId = newEventId()
+      try {
+        window.sessionStorage.setItem(PURCHASE_EVENT_ID_KEY, eventId)
+      } catch {
+        // Stockage indisponible : purchase aura un autre event_id.
+      }
+
       const res = await fetch('/api/stripe/create-checkout-session', {
         method: 'POST',
         credentials: 'include',
@@ -136,6 +146,7 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
           expectFeeWaived: planId === 'early_bird' && offer.feeWaived,
           // Code envoyé uniquement avec l'annuel, et seulement s'il a été validé.
           ...(planId === 'annuel' && promoApplied ? { promoCode: promoApplied.code } : {}),
+          eventId,
         }),
       })
 
