@@ -1,14 +1,15 @@
 /**
- * Section « Abonnement et paiement » des CGV, sections 1 à 6, recopiée mot
- * pour mot depuis design-ref/cgv-abonnement.md (texte validé par Lass le
- * 1er décembre 2026). Ne pas réécrire : toute modification passe par Lass.
- * La partie « Points en attente » du fichier source n'est pas publiée.
+ * Conditions générales de vente, version du 3 décembre 2026 (textes légaux
+ * v2). Ne pas réécrire : toute modification passe par Lass.
+ *
+ * Sections 1 à 6 : section « Abonnement et paiement » recopiée mot pour mot
+ * depuis design-ref/cgv-abonnement.md (texte validé par Lass le 1er décembre
+ * 2026), avec l'adresse complète en section 1. La partie « Points en attente »
+ * du fichier source n'est pas publiée. Sections 7 à 9 : ajoutées en v2.
  */
-export const CGV_ABONNEMENT_TITLE = 'Abonnement et paiement'
+const CGV_ABONNEMENT_MARKDOWN = `## 1. Éditeur, objet et accès réservé aux professionnels
 
-export const CGV_ABONNEMENT_MARKDOWN = `## 1. Éditeur, objet et accès réservé aux professionnels
-
-Opti-Troc est édité et exploité par Tanuki Corporation (BCE 1037.049.170), Bruxelles, joignable à l'adresse
+Opti-Troc est édité et exploité par Tanuki Corporation (BCE 1037.049.170), Av. de l'Indépendance Belge 131 (bte 4.02), 1081 Koekelberg, Belgique, joignable à l'adresse
 contact@opti-troc.com.
 
 Opti-Troc met en relation des professionnels de l'optique pour la recherche et la vente de stock ou de modèles
@@ -110,4 +111,37 @@ couverture qui convient. Le matériel optique est fragile et de valeur : le vend
 contre les chocs et signale le colis comme fragile. Opti-Troc ne propose ni n'impose de transporteur, n'assure pas les
 envois et n'est pas responsable de la perte, du retard ou de la casse. Tout litige de transport se règle entre les
 professionnels concernés et le transporteur.
+
+## 7. Données personnelles
+
+Les données nécessaires à l'abonnement (identité de la société, numéro de TVA, données de facturation) sont traitées
+comme décrit dans la politique de confidentialité. Les paiements sont traités par Stripe, qui agit comme prestataire
+de paiement.
+
+## 8. Modification des CGV
+
+Opti-Troc peut modifier les CGV. Le client est prévenu par e-mail au moins 30 jours avant l'entrée en vigueur. Une
+modification de prix ne s'applique qu'à l'échéance suivante, et le client peut résilier avant cette échéance sans
+frais. Le client qui poursuit l'abonnement après l'entrée en vigueur accepte la nouvelle version.
+
+## 9. Droit applicable et litiges
+
+Les CGV sont soumises au droit belge. Avant toute action, le client écrit à contact@opti-troc.com pour chercher une
+solution amiable. À défaut d'accord dans les 30 jours, les tribunaux de l'arrondissement judiciaire de Bruxelles sont
+compétents.
 `
+
+export interface CgvSection {
+  /** Titre numéroté (« 1. Éditeur, objet... »). */
+  title: string
+  /** Corps de la section, en Markdown simple (LegalMarkdown). */
+  markdown: string
+}
+
+/** Les 9 sections des CGV, découpées sur les titres « ## ». */
+export const CGV_SECTIONS: CgvSection[] = CGV_ABONNEMENT_MARKDOWN.split(/^## /m)
+  .filter((part) => part.trim())
+  .map((part) => {
+    const [title, ...body] = part.split('\n')
+    return { title: title.trim(), markdown: body.join('\n').trim() }
+  })

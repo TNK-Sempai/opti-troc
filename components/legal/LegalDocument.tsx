@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import {
   LEGAL_DOC_ORDER,
+  LEGAL_TEXTS_VERSION,
   legalCopy,
   legalDocs,
   sectionAnchor,
@@ -28,12 +29,9 @@ export interface LegalSection {
 export function LegalDocument({
   doc,
   sections,
-  updatedAt = null,
 }: {
   doc: LegalDocKey
   sections: LegalSection[]
-  /** Date réelle portée par le texte ; sans date, la ligne n'est pas affichée. */
-  updatedAt?: string | null
 }) {
   const current = legalDocs[doc]
   return (
@@ -57,7 +55,7 @@ export function LegalDocument({
         </nav>
 
         <article className={l.article}>
-          {updatedAt && <span className={shop.hint}>{legalCopy.updated(updatedAt)}</span>}
+          <span className={shop.hint}>{legalCopy.version(LEGAL_TEXTS_VERSION)}</span>
           <h1 className={l.h1}>{current.title}</h1>
           <div className={`${shop.panel} ${l.summary}`}>
             <svg viewBox="0 0 24 24" className={`${shop.icon} ${l.summaryIcon}`} aria-hidden="true">

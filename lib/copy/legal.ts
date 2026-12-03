@@ -2,8 +2,8 @@
  * Textes d'interface des pages légales (bloc 11) : menu des documents,
  * titres et encadrés « En résumé ».
  *
- * Les résumés sont des textes d'aide repris de la maquette, pas des textes
- * juridiques. Les textes juridiques eux-mêmes restent dans chaque page
+ * Les résumés viennent des textes légaux v2 (version du 3 décembre 2026).
+ * Les textes juridiques eux-mêmes restent dans chaque page
  * (app/(marketplace)/legal/*) et dans lib/legal/cgv-abonnement.ts, mot pour mot.
  */
 
@@ -23,33 +23,36 @@ export const legalDocs: Record<LegalDocKey, LegalDocCopy> = {
     href: '/legal/cgv',
     label: 'Conditions générales de vente',
     title: 'Conditions générales de vente',
-    summary: "l'abonnement, sa durée, sa résiliation et le traitement des comptes frauduleux.",
+    summary: "l'abonnement, son prix, sa durée, sa résiliation et le traitement des comptes frauduleux.",
   },
   terms: {
     href: '/legal/terms',
     label: "Conditions d'utilisation",
     title: "Conditions générales d'utilisation",
-    summary: 'ce que vous pouvez publier et comment se passent les échanges entre membres.',
+    summary: "qui peut s'inscrire, ce qu'on peut publier et comment se passent les échanges entre membres.",
   },
   mentions: {
     href: '/legal/mentions',
     label: 'Mentions légales',
     title: 'Mentions légales',
-    summary: 'qui édite Opti-Troc et où le site est hébergé.',
+    summary: 'qui édite Opti-Troc, comment le joindre et où le site est hébergé.',
   },
   privacy: {
     href: '/legal/privacy',
     label: 'Confidentialité',
     title: 'Politique de confidentialité',
-    summary: 'quelles données nous gardons, pourquoi, et comment les supprimer.',
+    summary: 'quelles données Opti-Troc traite, pourquoi, avec quels prestataires, combien de temps, et comment exercer vos droits.',
   },
   cookies: {
     href: '/legal/cookies',
     label: 'Cookies',
     title: 'Politique des cookies',
-    summary: 'les cookies utilisés et comment les refuser.',
+    summary: "les cookies nécessaires sont toujours actifs ; la mesure d'audience et la publicité ne s'activent qu'avec votre accord, que vous pouvez retirer à tout moment.",
   },
 }
+
+/** Version publiée des textes légaux : à changer à chaque nouvelle version. */
+export const LEGAL_TEXTS_VERSION = '3 décembre 2026'
 
 export const LEGAL_DOC_ORDER: LegalDocKey[] = ['cgv', 'terms', 'mentions', 'privacy', 'cookies']
 
@@ -57,8 +60,8 @@ export const legalCopy = {
   navLabel: 'Documents légaux',
   eyebrow: 'Informations légales',
   summaryLead: 'En résumé : ',
-  /** Affichée seulement si le texte porte une date réelle. */
-  updated: (date: string) => `Dernière mise à jour : ${date}`,
+  /** Date fixe de la version publiée des textes, affichée en tête de chaque page. */
+  version: (date: string) => `Version du ${date}`,
   metaTitle: (title: string) => `${title}`,
 } as const
 

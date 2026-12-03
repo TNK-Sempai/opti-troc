@@ -10,8 +10,14 @@
  */
 export const ADS_CONSENT_COOKIE = 'ot_ads'
 
-/** Durée de vie du cookie ot_ads (environ 6 mois), renouvelé à chaque visite tant que l'accord tient. */
-export const ADS_CONSENT_MAX_AGE = 60 * 60 * 24 * 182
+/**
+ * Durée de validité d'un choix du bandeau, en secondes (6 mois). Passé ce
+ * délai, le choix est ignoré et le bandeau revient.
+ */
+export const CONSENT_LIFETIME = 60 * 60 * 24 * 182
+
+/** Durée de vie maximale du cookie ot_ads : jamais plus longue que le choix qui l'a posé. */
+export const ADS_CONSENT_MAX_AGE = CONSENT_LIFETIME
 
 /** Identifiant d'événement (dédoublonnage navigateur et serveur) : un uuid. */
 export const EVENT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

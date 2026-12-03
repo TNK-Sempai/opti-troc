@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: legalDocs.mentions.href,
 })
 
-// Texte juridique : mot pour mot, ne pas réécrire.
+// Texte juridique (textes légaux v2, version du 3 décembre 2026) : mot pour mot, ne pas réécrire.
 export default function MentionsPage() {
   return (
     <LegalDocument
@@ -21,29 +21,60 @@ export default function MentionsPage() {
         {
           title: 'Éditeur du site',
           children: (
-            <>
-              <p><strong>Éditeur :</strong> Tanuki Corporation</p>
-              <p><strong>{"Numéro d'entreprise (BCE) :"}</strong> 1037.049.170</p>
-              <p><strong>Adresse :</strong> {"Av. de l'indépendance belge 131 (bte 4.02), 1081 Koekelberg (Région de Bruxelles-Capitale), Belgique"}</p>
-              <p><strong>E-mail :</strong> contact@opti-troc.com</p>
-              <p>
+            <ul>
+              <li><strong>Nom commercial :</strong> Tanuki Corporation</li>
+              <li>
+                <strong>Forme :</strong> entreprise individuelle (personne physique), exercée sous le nom commercial
+                Tanuki Corporation
+              </li>
+              <li><strong>{"Numéro d'entreprise (BCE) :"}</strong> 1037.049.170</li>
+              <li>
+                <strong>Adresse :</strong>{' '}
+                {"Av. de l'Indépendance Belge 131 (bte 4.02), 1081 Koekelberg (Région de Bruxelles-Capitale), Belgique"}
+              </li>
+              <li><strong>E-mail :</strong> contact@opti-troc.com</li>
+              <li>
                 <strong>Téléphone :</strong> <a href={contactCopy.phone.href}>{contactCopy.phone.value}</a>
-              </p>
-              <p><strong>TVA :</strong> {VAT_MENTION}</p>
-            </>
+              </li>
+              <li><strong>TVA :</strong> {VAT_MENTION}</li>
+            </ul>
           ),
         },
         {
           title: 'Responsable de la publication',
-          children: <p>Tanuki Corporation</p>,
+          children: <p>{"Tanuki Corporation, joignable à l'adresse contact@opti-troc.com."}</p>,
         },
         {
           title: 'Hébergement',
           children: (
             <>
-              <p><strong>Hébergeur :</strong> Vercel Inc.</p>
-              <p><strong>Adresse :</strong> 340 S Lemon Ave #4133, Walnut, CA 91789, USA</p>
+              <p>
+                <strong>Site :</strong> Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis.
+              </p>
+              <p>
+                <strong>Base de données :</strong> {"Supabase Inc., serveurs situés dans l'Union européenne (Stockholm, Suède)."}
+              </p>
             </>
+          ),
+        },
+        {
+          title: 'Propriété intellectuelle',
+          children: (
+            <p>
+              {"Le nom Opti-Troc, le logo, la charte graphique et les textes du site appartiennent à l'éditeur. Toute "}
+              {'reproduction sans autorisation écrite est interdite. Les annonces et leurs photos restent la propriété '}
+              {"des membres qui les publient, qui accordent à Opti-Troc le droit de les afficher sur la plateforme "}
+              pendant la durée de publication.
+            </p>
+          ),
+        },
+        {
+          title: 'Signaler un contenu',
+          children: (
+            <p>
+              Un contenu illicite ou trompeur se signale depuis la messagerie (bouton Signaler) ou par e-mail à
+              {" contact@opti-troc.com, en indiquant l'adresse de la page et le motif."}
+            </p>
           ),
         },
       ]}

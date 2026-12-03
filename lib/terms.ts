@@ -4,4 +4,4 @@
  *
  * À changer à chaque modification des CGV : la date de la version publiée.
  */
-export const CURRENT_TERMS_VERSION = '2026-12-01'
+export const CURRENT_TERMS_VERSION = '2026-12-03'

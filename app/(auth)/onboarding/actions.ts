@@ -14,7 +14,7 @@ import { metaRequestContext, safeEventId, sendMetaEvent } from '@/lib/meta-capi'
 
 interface OnboardingData {
   companyName: string
-  country: 'BE' | 'NL' | 'LU' | 'FR' | 'CH'
+  country: 'BE' | 'NL' | 'LU' | 'FR'
   companyNumber: string
   vatNumber: string
   phone: string

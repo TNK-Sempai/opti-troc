@@ -14,21 +14,21 @@ export const SITE_URL = 'https://www.opti-troc.com'
 
 /** Images de partage (Open Graph et Twitter), par page. */
 const OG_FILES = {
-  defaut: '/og/og-defaut-1200x630.png',
-  accueil: '/og/og-accueil-1200x630.png',
-  annonces: '/og/og-annonces-1200x630.png',
-  recherches: '/og/og-recherches-1200x630.png',
-  tarifs: '/og/og-tarifs-1200x630.png',
-  aPropos: '/og/og-a-propos-1200x630.png',
-  contact: '/og/og-contact-1200x630.png',
-  inscription: '/og/og-inscription-1200x630.png',
+  defaut: '/og/og-defaut-1200x630.jpg',
+  accueil: '/og/og-accueil-1200x630.jpg',
+  annonces: '/og/og-annonces-1200x630.jpg',
+  recherches: '/og/og-recherches-1200x630.jpg',
+  tarifs: '/og/og-tarifs-1200x630.jpg',
+  aPropos: '/og/og-a-propos-1200x630.jpg',
+  contact: '/og/og-contact-1200x630.jpg',
+  inscription: '/og/og-inscription-1200x630.jpg',
 } as const
 
 export type OgImageKey = keyof typeof OG_FILES
 
 /** Image de partage : adresse (relative à metadataBase), taille et texte alternatif. */
 export function ogImage(key: OgImageKey) {
-  return { url: OG_FILES[key], width: 1200, height: 630, alt: seoCopy.ogAlt[key], type: 'image/png' }
+  return { url: OG_FILES[key], width: 1200, height: 630, alt: seoCopy.ogAlt[key], type: 'image/jpeg' }
 }
 
 /** Pages jamais indexées ni suivies (espace, admin, parcours de compte). */

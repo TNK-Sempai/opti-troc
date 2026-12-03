@@ -12,7 +12,7 @@
  * - Sans NEXT_PUBLIC_GTM_ID, rien n'est chargé ni poussé.
  */
 
-import { ADS_CONSENT_COOKIE, ADS_CONSENT_MAX_AGE } from '@/lib/consent'
+import { ADS_CONSENT_COOKIE, ADS_CONSENT_MAX_AGE, CONSENT_LIFETIME } from '@/lib/consent'
 
 /** Conteneur GTM. Vide : aucun outil chargé. */
 export const GTM_ID = (process.env.NEXT_PUBLIC_GTM_ID ?? '').trim()
@@ -46,10 +46,41 @@ export interface ConsentChoice {
 export const NO_CONSENT: ConsentChoice = { analytics: false, ads: false }
 export const FULL_CONSENT: ConsentChoice = { analytics: true, ads: true }
 
+/** Date du choix en vigueur (ms), pour borner la durée du cookie ot_ads. */
+let consentAt: number | null = null
+
+/** Choix et sa date, tels qu'enregistrés (sans contrôle d'expiration). */
+function parseStoredConsent(raw: string): { choice: ConsentChoice; at: number | null } | null {
+  if (raw === 'accepted') return { choice: { analytics: true, ads: false }, at: null }
+  if (raw === 'refused') return { choice: { ...NO_CONSENT }, at: null }
+  try {
+    const parsed = JSON.parse(raw) as Partial<ConsentChoice> & { v?: number; at?: unknown }
+    if (parsed && parsed.v === 2) {
+      const at = typeof parsed.at === 'number' && Number.isFinite(parsed.at) ? parsed.at : null
+      return { choice: { analytics: parsed.analytics === true, ads: parsed.ads === true }, at }
+    }
+  } catch {
+    // Valeur illisible : le bandeau est reposé.
+  }
+  return null
+}
+
+function storeConsent(choice: ConsentChoice, at: number = Date.now()): void {
+  consentAt = at
+  try {
+    window.localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: 2, ...choice, at }))
+  } catch {
+    // Stockage indisponible : le choix vaut pour cette page seulement.
+  }
+}
+
 /**
- * Choix enregistré, ou null si le visiteur n'a pas encore répondu.
+ * Choix enregistré, ou null si le visiteur n'a pas encore répondu ou si son
+ * choix a plus de 6 mois (CONSENT_LIFETIME) : il est alors effacé, avec les
+ * cookies de mesure et ot_ads, et le bandeau revient.
  * Ancien format (une seule catégorie) : 'accepted' vaut mesure d'audience
- * seulement, 'refused' vaut tout refusé.
+ * seulement, 'refused' vaut tout refusé. Un choix sans date (ancien format ou
+ * enregistré avant l'expiration) est daté du jour au premier passage.
  */
 export function readConsent(): ConsentChoice | null {
   if (typeof window === 'undefined') return null
@@ -60,23 +91,26 @@ export function readConsent(): ConsentChoice | null {
     return null
   }
   if (!raw) return null
-  if (raw === 'accepted') return { analytics: true, ads: false }
-  if (raw === 'refused') return { ...NO_CONSENT }
-  try {
-    const parsed = JSON.parse(raw) as Partial<ConsentChoice> & { v?: number }
-    if (parsed && parsed.v === 2) return { analytics: parsed.analytics === true, ads: parsed.ads === true }
-  } catch {
-    // Valeur illisible : le bandeau est reposé.
-  }
-  return null
-}
+  const stored = parseStoredConsent(raw)
+  if (!stored) return null
 
-function storeConsent(choice: ConsentChoice): void {
-  try {
-    window.localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: 2, ...choice }))
-  } catch {
-    // Stockage indisponible : le choix vaut pour cette page seulement.
+  if (stored.at === null) {
+    storeConsent(stored.choice)
+    return stored.choice
   }
+  if (Date.now() - stored.at > CONSENT_LIFETIME * 1000) {
+    try {
+      window.localStorage.removeItem(CONSENT_KEY)
+    } catch {
+      // Stockage indisponible : rien à effacer.
+    }
+    consentAt = null
+    setAdsCookie(false)
+    deleteCookies(isMeasurementCookie)
+    return null
+  }
+  consentAt = stored.at
+  return stored.choice
 }
 
 /** Noms d'événements exacts, lus par le déclencheur GTM. */
@@ -241,10 +275,19 @@ function deleteCookies(match: (name: string) => boolean): void {
   }
 }
 
+const isAnalyticsCookie = (n: string) => n === '_ga' || n.startsWith('_ga_')
+const isAdsCookie = (n: string) => n.startsWith('_gcl_') || n === '_fbp' || n === '_fbc'
+const isMeasurementCookie = (n: string) => isAnalyticsCookie(n) || isAdsCookie(n)
+
+/** ot_ads : jamais plus long que le choix qui l'a posé (6 mois à partir de sa date). */
 function setAdsCookie(on: boolean): void {
   const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-  document.cookie = on
-    ? `${ADS_CONSENT_COOKIE}=1; Max-Age=${ADS_CONSENT_MAX_AGE}; path=/; SameSite=Lax${secure}`
+  const remaining = consentAt === null
+    ? ADS_CONSENT_MAX_AGE
+    : Math.floor((consentAt + CONSENT_LIFETIME * 1000 - Date.now()) / 1000)
+  const maxAge = Math.max(0, Math.min(ADS_CONSENT_MAX_AGE, remaining))
+  document.cookie = on && maxAge > 0
+    ? `${ADS_CONSENT_COOKIE}=1; Max-Age=${maxAge}; path=/; SameSite=Lax${secure}`
     : `${ADS_CONSENT_COOKIE}=; Max-Age=0; path=/; SameSite=Lax${secure}`
 }
 
@@ -261,8 +304,8 @@ export function applyConsent(choice: ConsentChoice, { save = true }: { save?: bo
   current = { ...choice }
   setAdsCookie(choice.ads)
 
-  if (!choice.analytics) deleteCookies((n) => n === '_ga' || n.startsWith('_ga_'))
-  if (!choice.ads) deleteCookies((n) => n.startsWith('_gcl_') || n === '_fbp' || n === '_fbc')
+  if (!choice.analytics) deleteCookies(isAnalyticsCookie)
+  if (!choice.ads) deleteCookies(isAdsCookie)
 
   if (!GTM_ID) return
   const w = tagWindow()
