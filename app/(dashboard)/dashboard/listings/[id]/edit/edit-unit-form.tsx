@@ -4,20 +4,31 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Checkbox } from '@/components/ui/checkbox'
-import { FileUpload } from '@/components/ui/file-upload'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { AlertCircle, Loader2, ArrowLeft, X } from 'lucide-react'
 import { z } from 'zod'
-import Image from 'next/image'
 import { uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
-import { updateUnitListing } from './actions'
+import { formatCalibre, listingStateLabels } from '@/lib/copy/listing'
+import { euros } from '@/lib/copy/home'
+import { CATEGORY_OPTIONS, GENDER_OPTIONS, vendreCopy as c } from '@/lib/copy/vendre'
+import { DRAFT_STATUS } from '@/lib/copy/listing-statuses'
+import shop from '@/components/shop/shop.module.css'
+import v from '@/components/vendre/vendre.module.css'
+import {
+  EditorShell,
+  FieldError,
+  FormAlert,
+  MobileBarContent,
+  PhotoGrid,
+  PreviewCard,
+  ReadyPanel,
+  Section,
+  SegRadio,
+  StateCards,
+  readiness,
+  toSize,
+  useFirstPhoto,
+} from '@/components/vendre/VendreParts'
+import { CalibreSection, PriceSection } from '@/components/vendre/ListingSections'
+import { publishDraftListing, updateUnitListing } from './actions'
 
 const editUnitSchema = z.object({
   brand: z.string().min(1).max(100),
@@ -38,19 +49,50 @@ const editUnitSchema = z.object({
   newPhotos: z.array(z.instanceof(File)).max(5).optional(),
 })
 
+/** Brouillon (bloc 9) : la description peut rester courte ou vide. */
+const editUnitDraftSchema = editUnitSchema.extend({ description: z.string().max(2000) })
+
 type EditUnitForm = z.infer<typeof editUnitSchema>
 
-interface EditUnitListingFormProps {
-  listing: any
-  details: any
-  photos: any[]
+const MAX_PHOTOS = 5
+
+interface ExistingPhoto {
+  id: string
+  photo_url: string
 }
 
-export default function EditUnitListingForm({ listing, details, photos }: EditUnitListingFormProps) {
+interface EditUnitListingFormProps {
+  listing: { id: string; status: string }
+  details: {
+    brand: string | null
+    model: string | null
+    reference: string | null
+    gender: EditUnitForm['gender']
+    category: EditUnitForm['category']
+    state: EditUnitForm['state']
+    color_frame: string | null
+    color_lens: string | null
+    material: string | null
+    size_lens: string | null
+    size_bridge: string | null
+    size_temple: string | null
+    price: number | string
+    allow_hand_delivery: boolean | null
+    description: string | null
+  }
+  photos: ExistingPhoto[]
+  sellerCity: string | null
+}
+
+export default function EditUnitListingForm({ listing, details, photos, sellerCity }: EditUnitListingFormProps) {
   const router = useRouter()
+  const isDraft = listing.status === DRAFT_STATUS
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [savingDraft, setSavingDraft] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [progress, setProgress] = useState<string | null>(null)
   const [existingPhotos, setExistingPhotos] = useState(photos)
+  const [tried, setTried] = useState(false)
 
   const form = useForm<EditUnitForm>({
     resolver: zodResolver(editUnitSchema),
@@ -67,318 +109,274 @@ export default function EditUnitListingForm({ listing, details, photos }: EditUn
       sizeLens: details.size_lens || '',
       sizeBridge: details.size_bridge || '',
       sizeTemple: details.size_temple || '',
-      price: parseFloat(details.price),
+      price: parseFloat(String(details.price)),
       allowHandDelivery: details.allow_hand_delivery || false,
       description: details.description || '',
+      newPhotos: [],
     },
   })
 
+  const values = form.watch()
+
   const removeExistingPhoto = (photoId: string) => {
-    setExistingPhotos(prev => prev.filter(p => p.id !== photoId))
+    setExistingPhotos((prev) => prev.filter((p) => p.id !== photoId))
+  }
+
+  /** Enregistrement : même action qu'avant (updateUnitListing). */
+  async function save(data: EditUnitForm) {
+    let newPhotosUrls: { url: string; publicId: string }[] = []
+    if (data.newPhotos && data.newPhotos.length > 0) {
+      setProgress(c.uploadingPhotos)
+      newPhotosUrls = await uploadMultipleFiles(data.newPhotos, 'opti-troc/listings')
+    }
+    setProgress(c.updating)
+    const result = await updateUnitListing({
+      listingId: listing.id,
+      brand: data.brand,
+      model: data.model,
+      reference: data.reference || '',
+      gender: data.gender,
+      category: data.category,
+      state: data.state,
+      colorFrame: data.colorFrame,
+      colorLens: data.colorLens,
+      material: data.material,
+      sizeLens: data.sizeLens,
+      sizeBridge: data.sizeBridge,
+      sizeTemple: data.sizeTemple,
+      price: data.price,
+      allowHandDelivery: data.allowHandDelivery,
+      description: data.description,
+      existingPhotoIds: existingPhotos.map((p) => p.id),
+      newPhotosUrls,
+    })
+    if (!result.success) throw new Error(result.error)
   }
 
   const onSubmit = async (data: EditUnitForm) => {
     setIsSubmitting(true)
     setError(null)
-
     try {
-      // Upload nouvelles photos si présentes
-      let newPhotosUrls: { url: string; publicId: string }[] = []
-      
-      if (data.newPhotos && data.newPhotos.length > 0) {
-        setError('Upload des nouvelles photos...')
-        newPhotosUrls = await uploadMultipleFiles(data.newPhotos, 'opti-troc/listings')
+      await save(data)
+      if (isDraft) {
+        // Brouillon publié : validation complète passée, puis draft -> active.
+        setProgress(c.publishing)
+        const published = await publishDraftListing(listing.id)
+        if (!published.success) throw new Error(published.error)
+        router.push('/dashboard/listings')
+      } else {
+        router.push(`/dashboard/listings/${listing.id}`)
       }
-
-      // Mettre à jour l'annonce
-      setError('Mise à jour de l\'annonce...')
-      const result = await updateUnitListing({
-        listingId: listing.id,
-        brand: data.brand,
-        model: data.model,
-        reference: data.reference || '',
-        gender: data.gender,
-        category: data.category,
-        state: data.state,
-        colorFrame: data.colorFrame,
-        colorLens: data.colorLens,
-        material: data.material,
-        sizeLens: data.sizeLens,
-        sizeBridge: data.sizeBridge,
-        sizeTemple: data.sizeTemple,
-        price: data.price,
-        allowHandDelivery: data.allowHandDelivery,
-        description: data.description,
-        existingPhotoIds: existingPhotos.map(p => p.id),
-        newPhotosUrls,
-      })
-
-      if (!result.success) {
-        throw new Error(result.error)
-      }
-
-      router.push(`/dashboard/listings/${listing.id}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError(err instanceof Error ? err.message : c.error)
+      setProgress(null)
       setIsSubmitting(false)
     }
   }
 
+  // « Enregistrer et quitter » d'un brouillon : validation allégée.
+  async function saveDraftAndQuit() {
+    setError(null)
+    form.clearErrors()
+    const parsed = editUnitDraftSchema.safeParse(form.getValues())
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const name = String(issue.path[0] ?? '') as keyof EditUnitForm
+        if (name) form.setError(name, { type: 'draft', message: issue.message })
+      }
+      setTried(true)
+      setError(c.fixErrors)
+      return
+    }
+    setSavingDraft(true)
+    try {
+      await save(parsed.data)
+      router.push('/dashboard/listings?status=draft')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : c.error)
+      setProgress(null)
+      setSavingDraft(false)
+    }
+  }
+
+  // ---- Avancement et aperçu -------------------------------------------------
+  const newPhotos = values.newPhotos ?? []
+  const photoCount = existingPhotos.length + newPhotos.length
+  const price = Number.isFinite(values.price) && values.price > 0 ? values.price : null
+  const descLength = (values.description ?? '').length
+  const checks = [
+    { label: c.ready.model, ok: !!values.brand?.trim() && !!values.model?.trim() },
+    { label: c.ready.calibre, ok: !!toSize(values.sizeLens) && !!toSize(values.sizeBridge) && !!toSize(values.sizeTemple) },
+    { label: c.ready.state, ok: !!values.state },
+    { label: c.ready.photo, ok: photoCount > 0 },
+    { label: c.ready.price, ok: price !== null },
+    { label: c.ready.description, ok: descLength >= 20 },
+  ]
+  const pct = readiness(checks)
+  // Publier un brouillon : validation complète et au moins une photo.
+  const canPublishDraft = editUnitSchema.safeParse(values).success && photoCount > 0
+  const busy = isSubmitting || savingDraft
+  const title = [values.brand, values.model].filter(Boolean).join(' ') || c.preview.untitled
+  const firstPhoto = useFirstPhoto(existingPhotos, newPhotos)
+
+  const e = form.formState.errors
+  const show = tried || Object.keys(e).length > 0
+  const f = c.fieldErrors
+  const errs = {
+    model: show && (e.brand || e.model) ? f.model : undefined,
+    gender: show && e.gender ? f.gender : undefined,
+    category: show && e.category ? f.category : undefined,
+    state: show && e.state ? f.state : undefined,
+    price: show && e.price ? f.price : undefined,
+    description: show && e.description ? f.description : undefined,
+    photos: show && e.newPhotos ? f.photos : undefined,
+  }
+  const inputClass = (invalid?: boolean) => `${shop.input} ${v.input} ${invalid ? v.inputInvalid : ''}`
+
+  const mainLabel = isDraft ? c.publish : c.saveChanges
+  const submitButton = (block: boolean) => (
+    <button
+      type="submit"
+      className={`${shop.btn} ${shop.btnGold} ${block ? `${shop.btnLg} ${shop.btnBlock}` : ''}`}
+      disabled={busy || (isDraft && !canPublishDraft)}
+      aria-busy={isSubmitting}
+    >
+      {isSubmitting ? progress ?? c.saving : block ? mainLabel : isDraft ? c.publishShort : c.saveChanges}
+    </button>
+  )
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <div className="mb-6">
-        <Button variant="ghost" size="sm" onClick={() => router.back()} disabled={isSubmitting}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Retour
-        </Button>
+    <EditorShell
+      title={isDraft ? c.editDraftTitle : c.editTitle}
+      closeHref={c.closeHref}
+      pct={pct}
+      headerHint={isDraft ? c.draftHint : null}
+      headerAction={
+        isDraft ? (
+          <button
+            type="button"
+            className={`${shop.btn} ${shop.btnSm} ${shop.btnLine}`}
+            onClick={saveDraftAndQuit}
+            disabled={busy}
+            aria-busy={savingDraft}
+          >
+            {savingDraft ? progress ?? c.savingDraft : c.saveDraftQuit}
+          </button>
+        ) : null
+      }
+      onSubmit={(ev) => {
+        setTried(true)
+        return form.handleSubmit(onSubmit)(ev)
+      }}
+      aside={
+        <>
+          <PreviewCard
+            photoUrl={firstPhoto}
+            title={title}
+            spec={formatCalibre(values.sizeLens, values.sizeBridge, values.sizeTemple)}
+            price={price !== null ? euros(price) : null}
+            badge={values.state ? listingStateLabels[values.state] ?? null : null}
+            badgeOk={values.state === 'neuf_etiquette' || values.state === 'neuf_sans_etiquette'}
+            where={sellerCity}
+          />
+          <ReadyPanel checks={checks} pct={pct} />
+          {submitButton(true)}
+          {isDraft && <span className={`${v.hint} ${v.center}`}>{c.draftPublishHint}</span>}
+        </>
+      }
+      mobileBar={<MobileBarContent title={title} pct={pct} button={submitButton(false)} />}
+    >
+      <div className={v.headRow}>
+        <h1 className={v.h1}>{c.editHeading}</h1>
       </div>
+      <FormAlert message={error} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Modifier l'annonce unitaire</CardTitle>
-          <CardDescription>Modifiez les informations de votre annonce</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
+      {/* 1. Modèle (texte libre, comme avant) */}
+      <Section n={1} title={c.model.title}>
+        <div className={v.grid3}>
+          <div className={v.field}>
+            <label htmlFor="brand" className={v.label}>
+              {c.model.brand}
+            </label>
+            <input id="brand" className={inputClass(!!errs.model)} placeholder={c.model.brandPlaceholder} {...form.register('brand')} />
+          </div>
+          <div className={v.field}>
+            <label htmlFor="model" className={v.label}>
+              {c.model.modelName}
+            </label>
+            <input id="model" className={inputClass(!!errs.model)} placeholder={c.model.modelPlaceholder} {...form.register('model')} />
+          </div>
+          <div className={v.field}>
+            <label htmlFor="reference" className={v.label}>
+              {c.model.reference}
+              <small>{c.model.optional}</small>
+            </label>
+            <input id="reference" className={inputClass()} placeholder={c.model.referencePlaceholder} {...form.register('reference')} />
+          </div>
+        </div>
+        <FieldError message={errs.model} />
+        <div className={v.grid2}>
+          <SegRadio
+            name="category"
+            legend={c.model.category}
+            options={CATEGORY_OPTIONS}
+            value={values.category}
+            onChange={(val) => form.setValue('category', val, { shouldValidate: tried })}
+            error={errs.category}
+          />
+          <SegRadio
+            name="gender"
+            legend={c.model.gender}
+            options={GENDER_OPTIONS}
+            value={values.gender}
+            onChange={(val) => form.setValue('gender', val, { shouldValidate: tried })}
+            error={errs.gender}
+          />
+        </div>
+      </Section>
 
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Photos existantes */}
-            {existingPhotos.length > 0 && (
-              <div>
-                <Label className="mb-2 block">Photos actuelles</Label>
-                <div className="grid grid-cols-3 gap-3">
-                  {existingPhotos.map((photo) => (
-                    <div key={photo.id} className="relative group">
-                      <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image
-                          src={photo.photo_url}
-                          alt="Photo"
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => removeExistingPhoto(photo.id)}
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                      {photo.is_primary && (
-                        <div className="absolute bottom-2 left-2">
-                          <span className="text-xs bg-pine-teal text-white px-2 py-1 rounded">
-                            Principale
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+      <CalibreSection
+        n={2}
+        sizes={{ lens: values.sizeLens ?? '', bridge: values.sizeBridge ?? '', temple: values.sizeTemple ?? '' }}
+        onSize={(key, x) => form.setValue(key, x)}
+        colorFrame={form.register('colorFrame')}
+        colorLens={form.register('colorLens')}
+        material={form.register('material')}
+      />
 
-            {/* Nouvelles photos */}
-            <div>
-              <Label>Ajouter de nouvelles photos (optionnel)</Label>
-              <p className="text-sm text-medium-grey mb-2">
-                Maximum 5 photos au total (actuelles + nouvelles)
-              </p>
-              <FileUpload
-                accept="image/*"
-                multiple
-                onFilesChange={(files) => form.setValue('newPhotos', files)}
-                value={form.watch('newPhotos') || []}
-                error={form.formState.errors.newPhotos?.message}
-              />
-            </div>
+      <Section n={3} title={c.state.title} hint={c.state.hint}>
+        <StateCards
+          name="state"
+          value={values.state}
+          onChange={(val) => form.setValue('state', val, { shouldValidate: tried })}
+          error={errs.state}
+        />
+      </Section>
 
-            {/* Produit */}
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="brand">Marque *</Label>
-                <Input id="brand" {...form.register('brand')} />
-                {form.formState.errors.brand && (
-                  <p className="text-sm text-error mt-1">{form.formState.errors.brand.message}</p>
-                )}
-              </div>
-              <div>
-                <Label htmlFor="model">Modèle *</Label>
-                <Input id="model" {...form.register('model')} />
-                {form.formState.errors.model && (
-                  <p className="text-sm text-error mt-1">{form.formState.errors.model.message}</p>
-                )}
-              </div>
-            </div>
+      <Section n={4} title={c.photos.title} side={c.photos.count(photoCount, MAX_PHOTOS)}>
+        <PhotoGrid
+          existing={existingPhotos}
+          onRemoveExisting={removeExistingPhoto}
+          files={newPhotos}
+          onFilesChange={(files) => form.setValue('newPhotos', files, { shouldValidate: tried })}
+          max={MAX_PHOTOS}
+          error={errs.photos}
+        />
+      </Section>
 
-            <div>
-              <Label htmlFor="reference">Référence</Label>
-              <Input id="reference" {...form.register('reference')} />
-            </div>
-
-            {/* Genre et Type */}
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <Label>Genre *</Label>
-                <Select
-                  value={form.watch('gender')}
-                  onValueChange={(value) => form.setValue('gender', value as any)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="homme">👨 Homme</SelectItem>
-                    <SelectItem value="femme">👩 Femme</SelectItem>
-                    <SelectItem value="mixte">👤 Mixte</SelectItem>
-                    <SelectItem value="enfant">👶 Enfant</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label>Type *</Label>
-                <Select
-                  value={form.watch('category')}
-                  onValueChange={(value) => form.setValue('category', value as any)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="vue">🕶️ Optique (Vue)</SelectItem>
-                    <SelectItem value="solaires">😎 Solaires</SelectItem>
-                    <SelectItem value="sport">🏃 Sport</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* État */}
-            <div>
-              <Label>État *</Label>
-              <Select
-                value={form.watch('state')}
-                onValueChange={(value) => form.setValue('state', value as any)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="neuf_etiquette">✨ Neuf avec étiquette</SelectItem>
-                  <SelectItem value="neuf_sans_etiquette">🌟 Neuf sans étiquette</SelectItem>
-                  <SelectItem value="tres_bon">👍 Très bon état</SelectItem>
-                  <SelectItem value="bon">👌 Bon état</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Couleurs */}
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="colorFrame">Couleur monture</Label>
-                <Input id="colorFrame" {...form.register('colorFrame')} />
-              </div>
-              <div>
-                <Label htmlFor="colorLens">Couleur verres</Label>
-                <Input id="colorLens" {...form.register('colorLens')} />
-              </div>
-            </div>
-
-            {/* Matériau */}
-            <div>
-              <Label htmlFor="material">Matériau</Label>
-              <Input id="material" {...form.register('material')} />
-            </div>
-
-            {/* Dimensions */}
-            <div>
-              <Label className="mb-2 block">Dimensions (mm)</Label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="sizeLens" className="text-xs text-medium-grey">Verres</Label>
-                  <Input id="sizeLens" {...form.register('sizeLens')} placeholder="52" />
-                </div>
-                <div>
-                  <Label htmlFor="sizeBridge" className="text-xs text-medium-grey">Pont</Label>
-                  <Input id="sizeBridge" {...form.register('sizeBridge')} placeholder="21" />
-                </div>
-                <div>
-                  <Label htmlFor="sizeTemple" className="text-xs text-medium-grey">Branches</Label>
-                  <Input id="sizeTemple" {...form.register('sizeTemple')} placeholder="140" />
-                </div>
-              </div>
-            </div>
-
-            {/* Prix */}
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="price">Prix (€) *</Label>
-                <Input
-                  id="price"
-                  type="number"
-                  step="0.01"
-                  {...form.register('price', { valueAsNumber: true })}
-                />
-                {form.formState.errors.price && (
-                  <p className="text-sm text-error mt-1">{form.formState.errors.price.message}</p>
-                )}
-              </div>
-
-              <div className="flex items-end">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="handDelivery"
-                    checked={form.watch('allowHandDelivery')}
-                    onCheckedChange={(checked) => form.setValue('allowHandDelivery', checked as boolean)}
-                  />
-                  <label htmlFor="handDelivery" className="text-sm cursor-pointer">
-                    Remise en main propre possible
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Description */}
-            <div>
-              <Label htmlFor="description">Description *</Label>
-              <Textarea id="description" {...form.register('description')} rows={4} />
-              {form.formState.errors.description && (
-                <p className="text-sm text-error mt-1">{form.formState.errors.description.message}</p>
-              )}
-            </div>
-
-            {/* Boutons */}
-            <div className="flex gap-4 pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => router.back()}
-                disabled={isSubmitting}
-                className="flex-1"
-              >
-                Annuler
-              </Button>
-              <Button type="submit" disabled={isSubmitting} className="flex-1">
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {error || 'Mise à jour...'}
-                  </>
-                ) : (
-                  'Enregistrer les modifications'
-                )}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+      <PriceSection
+        n={5}
+        priceLabel={c.price.price}
+        descriptionLabel={c.price.description}
+        descriptionPlaceholder={c.price.descriptionPlaceholder}
+        price={form.register('price', { valueAsNumber: true })}
+        description={form.register('description')}
+        descLength={descLength}
+        option={form.register('allowHandDelivery')}
+        optionLabel={c.price.handDelivery}
+        optionHint={c.price.handDeliveryHint}
+        errors={{ price: errs.price, description: errs.description }}
+      />
+    </EditorShell>
   )
 }

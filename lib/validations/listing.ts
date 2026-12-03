@@ -62,3 +62,34 @@ export const lotListingSchema = z.object({
 })
 
 export type LotListingForm = z.infer<typeof lotListingSchema>
+
+// ---------------------------------------------------------------------------
+// Brouillons (bloc 9). Les schémas ci-dessus ne changent pas : ils restent la
+// validation complète, appliquée à la publication.
+//
+// Validation allégée, limitée par la base : unit_listings exige catégorie,
+// genre, état et un prix supérieur à 0 ; lot_listings un prix total
+// supérieur à 0 et chaque article de lot_items un état et une quantité.
+// Description, calibre, coloris et photos peuvent rester vides.
+// ---------------------------------------------------------------------------
+
+export const unitListingDraftSchema = unitListingSchema
+  .extend({
+    description: z.string().max(2000),
+    photos: z.array(z.instanceof(File)).max(5),
+  })
+  .refine(
+    (v) =>
+      (!!v.brandId && !!v.modelId) ||
+      (!!v.customBrand?.trim() && !!v.customModel?.trim()),
+    { message: 'Indiquez au moins la marque et le modèle', path: ['customBrand'] }
+  )
+
+export type UnitListingDraftForm = z.infer<typeof unitListingDraftSchema>
+
+export const lotListingDraftSchema = lotListingSchema.extend({
+  description: z.string().max(2000),
+  photos: z.array(z.instanceof(File)).max(10),
+})
+
+export type LotListingDraftForm = z.infer<typeof lotListingDraftSchema>

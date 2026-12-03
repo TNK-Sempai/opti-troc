@@ -9,7 +9,8 @@
  * Base (migration 20261202120000_listing_statuses.sql) : active, paused,
  * reserved, sold, draft, suspended, banned, archived. suspended, banned et
  * archived sont posés par l'admin : sans entrée ici, ils s'affichent avec le
- * libellé de repli (INACTIVE_LABEL). draft n'est pas encore utilisé.
+ * libellé de repli (INACTIVE_LABEL). draft : brouillon du vendeur, jamais
+ * public, repris par la page de modification.
  */
 
 export type ListingStatusTone = 'ok' | 'gold' | 'dark' | 'neutral'
@@ -36,6 +37,7 @@ export const LISTING_STATUSES: readonly ListingStatusConfig[] = [
   { key: 'reserved', label: 'Réservée', filterLabel: 'Réservées', tone: 'gold', dim: false, order: 2, filter: true },
   { key: 'paused', label: 'En pause', filterLabel: 'En pause', tone: 'neutral', dim: false, order: 3, filter: true },
   { key: 'sold', label: 'Vendue', filterLabel: 'Vendues', tone: 'neutral', dim: true, order: 4, filter: true },
+  { key: 'draft', label: 'Brouillon', filterLabel: 'Brouillons', tone: 'neutral', dim: false, order: 5, filter: true },
 ]
 
 /** Statut connu de la base mais sans entrée ci-dessus (texte déjà utilisé par la fiche). */
@@ -48,6 +50,13 @@ export const ALL_FILTER_LABEL = 'Toutes'
 export const ONLINE_STATUS = 'active'
 /** Statut « vendue » : onglet de l'aperçu, ligne Vendues récemment. */
 export const SOLD_STATUS = 'sold'
+/** Statut « brouillon » : action Reprendre, publication depuis la modification. */
+export const DRAFT_STATUS = 'draft'
+/** Reprendre un brouillon : ouvre la page de modification. */
+export const RESUME_DRAFT = {
+  label: 'Reprendre',
+  href: (id: string) => `/dashboard/listings/${id}/edit`,
+}
 /** Statut « réservée » : badge public, contact indisponible. */
 export const RESERVED_STATUS = 'reserved'
 

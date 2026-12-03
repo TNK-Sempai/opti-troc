@@ -57,8 +57,8 @@ export const espaceTabs = {
 
 export const espaceCommon = {
   newListing: { href: '/dashboard/listings/new', label: 'Nouvelle annonce' },
-  /** Pas de route dédiée aux lots : le choix du type se fait sur la même page. */
-  newLot: { href: '/dashboard/listings/new', label: 'Nouveau lot' },
+  /** Même page, bascule « Un lot » présélectionnée. */
+  newLot: { href: '/dashboard/listings/new?type=lot', label: 'Nouveau lot' },
   views: (n: number) => `${n} ${plural(n, 'vue')}`,
   contacts: (n: number) => `${n} ${plural(n, 'contact')}`,
   actions: {
@@ -318,4 +318,53 @@ export const accountStatusCopy = {
     infoText: "Pour contester cette décision ou obtenir plus d'informations, écrivez-nous.",
     contactLine: 'Contactez-nous à',
   },
+}
+
+/** Écrans de blocage de /dashboard/listings/new (textes existants). */
+export const newListingGateCopy = {
+  notValidated: {
+    title: 'Compte non validé',
+    text: 'Votre compte doit être validé par un administrateur avant de pouvoir créer des annonces.',
+    note: 'Un email vous sera envoyé dès que votre compte sera validé.',
+    cta: { href: '/onboarding/pending', label: "Voir l'état de mon dossier" },
+  },
+  inactive: {
+    title: 'Abonnement requis',
+    text: "Activez ou renouvelez votre abonnement Opti-Troc pour accéder à la création d'annonces.",
+    cta: { href: '/inscription/plans', label: 'Choisir une formule' },
+  },
+  pastDue: {
+    title: 'Paiement en retard',
+    text: "Votre paiement est en retard, mettez à jour votre carte pour accéder à nouveau à la création d'annonces.",
+    cta: 'Mettre à jour ma carte',
+  },
+  back: { href: '/dashboard', label: 'Retour au tableau de bord' },
+}
+
+/** Détail d'une annonce pour son vendeur (/dashboard/listings/[id]). */
+export const listingDetailCopy = {
+  back: { href: '/dashboard/listings', label: 'Mes annonces' },
+  edit: 'Modifier',
+  specsTitle: 'Détails du produit',
+  brand: 'Marque',
+  model: 'Modèle',
+  reference: 'Référence',
+  gender: 'Genre',
+  category: 'Type',
+  state: 'État',
+  colorFrame: 'Couleur monture',
+  colorLens: 'Couleur verres',
+  material: 'Matériau',
+  calibre: 'Calibre',
+  calibreUnit: ' mm',
+  description: 'Description',
+  lotItems: (n: number) => `Articles du lot (${n})`,
+  lotDescription: 'Description du lot',
+  quantity: (n: number) => `x${n}`,
+  price: 'Prix',
+  views: 'Vues',
+  createdOn: 'Créée le',
+  handDelivery: 'Remise en main propre possible',
+  partialSale: 'Vente partielle acceptée',
+  photosEmpty: 'Pas encore de photo',
 }

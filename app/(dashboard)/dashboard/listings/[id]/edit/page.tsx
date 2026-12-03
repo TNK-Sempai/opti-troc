@@ -1,9 +1,16 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
+import { supabaseAdmin } from '@/lib/supabase/admin'
+import { vendreCopy } from '@/lib/copy/vendre'
 import { notFound, redirect } from 'next/navigation'
 import EditUnitListingForm from './edit-unit-form'
 import EditLotListingForm from './edit-lot-form'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: `${vendreCopy.editTitle} | Opti-Troc`,
+}
 
 export default async function EditListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -22,6 +29,10 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
 
   if (!listing) notFound()
 
+  // Ville du vendeur, pour l'aperçu de la carte.
+  const { data: profile } = await supabaseAdmin.from('user_profiles').select('city').eq('id', user.id).single()
+  const sellerCity = profile?.city ?? null
+
   // Récupérer les photos
   const { data: photos } = await supabase
     .from('listing_photos')
@@ -39,7 +50,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
 
     if (!details) notFound()
 
-    return <EditUnitListingForm listing={listing} details={details} photos={photos || []} />
+    return <EditUnitListingForm listing={listing} details={details} photos={photos || []} sellerCity={sellerCity} />
   } else {
     const { data: details } = await supabase
       .from('lot_listings')
@@ -55,6 +66,6 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
 
     if (!details) notFound()
 
-    return <EditLotListingForm listing={listing} details={details} items={items || []} photos={photos || []} />
+    return <EditLotListingForm listing={listing} details={details} items={items || []} photos={photos || []} sellerCity={sellerCity} />
   }
 }

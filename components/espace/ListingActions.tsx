@@ -11,7 +11,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { deleteListing } from '@/app/(dashboard)/dashboard/listings/[id]/actions'
 import { espaceCommon } from '@/lib/copy/espace'
-import { LISTING_STATUS_ACTIONS, availableStatusActions } from '@/lib/copy/listing-statuses'
+import {
+  DRAFT_STATUS,
+  LISTING_STATUS_ACTIONS,
+  RESUME_DRAFT,
+  availableStatusActions,
+} from '@/lib/copy/listing-statuses'
 import { EspaceIcon } from './EspaceParts'
 import { useStatusAction } from './useStatusAction'
 import e from './espace.module.css'
@@ -50,6 +55,13 @@ export function ListingActions({ id, title, status, soldAt, showEdit = false }: 
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
+          {status === DRAFT_STATUS && (
+            <DropdownMenuItem asChild>
+              <Link href={RESUME_DRAFT.href(id)} className="cursor-pointer min-h-11 font-semibold">
+                {RESUME_DRAFT.label}
+              </Link>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem asChild>
             <Link href={`/dashboard/listings/${id}`} className="cursor-pointer min-h-11">
               {actions.view}

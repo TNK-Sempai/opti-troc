@@ -1,6 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+import { sendWantedMatchAlerts } from '@/lib/wanted-alerts'
 import { createClient } from '@/lib/supabase/server'
 import { logError, logInfo } from '@/lib/logger'
 import { v2 as cloudinary } from 'cloudinary'
@@ -287,6 +289,85 @@ export async function updateLotListing(data: {
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Erreur lors de la mise à jour',
+    }
+  }
+}
+
+/**
+ * Publication d'un brouillon (bloc 9) : à appeler après l'enregistrement du
+ * contenu, validé en entier côté client. Le serveur revérifie l'essentiel
+ * (propriétaire, statut draft, description d'au moins 20 caractères, au
+ * moins une photo), passe le statut de draft à active, puis envoie les
+ * alertes de recherche créées par cette publication, une seule fois.
+ *
+ * En base, le passage draft -> active déclenche
+ * listings_notify_wanted_matches_on_activation (annonces unitaires), qui crée
+ * les notifications ; sendWantedMatchAlerts ne relit que celles créées depuis
+ * l'instant de la publication.
+ */
+export async function publishDraftListing(listingId: string) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { success: false, error: 'Non authentifié' }
+    }
+
+    const { data: listing } = await supabase
+      .from('listings')
+      .select('id, status, listing_type')
+      .eq('id', listingId)
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (!listing) {
+      return { success: false, error: 'Annonce non trouvée' }
+    }
+    if (listing.status !== 'draft') {
+      return { success: false, error: "Cette annonce n'est pas un brouillon." }
+    }
+
+    const detailsTable = listing.listing_type === 'unit' ? 'unit_listings' : 'lot_listings'
+    const [{ data: details }, { count: photoCount }] = await Promise.all([
+      supabase.from(detailsTable).select('description').eq('listing_id', listingId).maybeSingle(),
+      supabase.from('listing_photos').select('id', { count: 'exact', head: true }).eq('listing_id', listingId),
+    ])
+    if (!details || (details.description ?? '').trim().length < 20 || !photoCount) {
+      return {
+        success: false,
+        error: 'Annonce incomplète : une description de 20 caractères et au moins une photo sont nécessaires pour publier.',
+      }
+    }
+
+    const since = new Date()
+    const { data: updated, error } = await supabase
+      .from('listings')
+      .update({ status: 'active' })
+      .eq('id', listingId)
+      .eq('user_id', user.id)
+      .eq('status', 'draft')
+      .select('id')
+
+    if (error) throw error
+    if (!updated || updated.length === 0) {
+      return { success: false, error: "Cette annonce n'est plus un brouillon." }
+    }
+
+    after(() => sendWantedMatchAlerts(listingId, since))
+
+    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/listings')
+    revalidatePath(`/dashboard/listings/${listingId}`)
+    revalidatePath('/shop')
+    revalidatePath('/')
+
+    return { success: true }
+  } catch (error) {
+    logError('publishDraftListing', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Erreur lors de la publication',
     }
   }
 }

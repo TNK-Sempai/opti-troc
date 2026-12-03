@@ -7,6 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { canAccessApp, isPastDue } from '@/lib/subscription'
 import { logError, logInfo } from '@/lib/logger'
 import { sendWantedMatchAlerts } from '@/lib/wanted-alerts'
+import { vendreCopy } from '@/lib/copy/vendre'
 
 /**
  * Refus de création d'annonce, ou null si autorisé. canAccessApp accepte
@@ -43,7 +44,7 @@ export async function createUnitListing(data: {
   allowHandDelivery: boolean
   description: string
   photosUrls: { url: string; publicId: string }[]
-}) {
+}, options: { asDraft?: boolean } = {}) {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -62,6 +63,12 @@ export async function createUnitListing(data: {
     const listingAccessError = getListingAccessError(profile)
     if (listingAccessError) {
       return { success: false, error: listingAccessError }
+    }
+
+    // Brouillon (bloc 9) : marque et modèle au minimum, le reste peut manquer.
+    const asDraft = options.asDraft === true
+    if (asDraft && (!data.brand?.trim() || !data.model?.trim())) {
+      return { success: false, error: vendreCopy.draftMissing.model }
     }
 
     // ========================================
@@ -178,7 +185,7 @@ export async function createUnitListing(data: {
       .insert({
         user_id: user.id,
         listing_type: 'unit',
-        status: 'active',
+        status: asDraft ? 'draft' : 'active',
       })
       .select()
       .single()
@@ -235,13 +242,14 @@ export async function createUnitListing(data: {
     // Annonce publiée : alerte e-mail aux demandeurs dont une recherche
     // correspond (notifications créées par le déclencheur en base). Hors de
     // la réponse, et sans effet sur la publication en cas d'échec.
+    // Un brouillon n'est pas publié : pas d'alerte (elle part à sa publication).
     const publishedId = listing.id as string
-    after(() => sendWantedMatchAlerts(publishedId, new Date(0)))
+    if (!asDraft) after(() => sendWantedMatchAlerts(publishedId, new Date(0)))
 
     revalidatePath('/dashboard')
     revalidatePath('/dashboard/listings')
 
-    return { success: true }
+    return { success: true, listingId: publishedId }
   } catch (error) {
     logError('createUnitListing', error)
     return {
@@ -263,7 +271,7 @@ export async function createLotListing(data: {
     quantity: number
   }>
   photosUrls: { url: string; publicId: string }[]
-}) {
+}, options: { asDraft?: boolean } = {}) {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -284,13 +292,19 @@ export async function createLotListing(data: {
       return { success: false, error: listingAccessError }
     }
 
+    // Brouillon (bloc 9) : au moins un article, le reste peut manquer.
+    const asDraft = options.asDraft === true
+    if (asDraft && (!data.items || data.items.length === 0)) {
+      return { success: false, error: vendreCopy.draftMissing.items }
+    }
+
     // 1. Créer le listing parent
     const { data: listing, error: listingError } = await supabase
       .from('listings')
       .insert({
         user_id: user.id,
         listing_type: 'lot',
-        status: 'active',
+        status: asDraft ? 'draft' : 'active',
       })
       .select()
       .single()
@@ -355,7 +369,7 @@ export async function createLotListing(data: {
     revalidatePath('/dashboard')
     revalidatePath('/dashboard/listings')
 
-    return { success: true }
+    return { success: true, listingId: listing.id as string }
   } catch (error) {
     logError('createLotListing', error)
     return {

@@ -1,155 +1,190 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useState, useEffect, useCallback, type ReactNode } from 'react'
+import { useForm, type FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Checkbox } from '@/components/ui/checkbox'
-import { FileUpload } from '@/components/ui/file-upload'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { AlertCircle, Loader2, ArrowLeft, Info } from 'lucide-react'
-import { unitListingSchema, type UnitListingForm } from '@/lib/validations/listing'
+import {
+  unitListingSchema,
+  unitListingDraftSchema,
+  type UnitListingForm,
+} from '@/lib/validations/listing'
 import { uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
+import { formatCalibre, listingStateLabels } from '@/lib/copy/listing'
+import { euros } from '@/lib/copy/home'
+import { CATEGORY_OPTIONS, GENDER_OPTIONS, vendreCopy as c } from '@/lib/copy/vendre'
+import shop from '@/components/shop/shop.module.css'
+import v from '@/components/vendre/vendre.module.css'
+import {
+  EditorShell,
+  FieldError,
+  FormAlert,
+  MobileBarContent,
+  PhotoGrid,
+  PreviewCard,
+  ReadyPanel,
+  Section,
+  SegRadio,
+  ShippingNotice,
+  StateCards,
+  readiness,
+  toSize,
+  useFirstPhoto,
+} from '@/components/vendre/VendreParts'
+import { CatalogFound, CatalogSearch, type CatalogPick } from '@/components/vendre/CatalogSearch'
+import { CalibreSection, PriceSection } from '@/components/vendre/ListingSections'
 import { createUnitListing } from './actions'
 
 interface UnitListingFormProps {
-  onBack: () => void
+  /** Bascule « Une monture / Un lot ». */
+  typeSwitch: ReactNode
+  /** Ville réelle du vendeur, pour l'aperçu. */
+  sellerCity: string | null
 }
 
-export default function UnitListingForm({ onBack }: UnitListingFormProps) {
+interface ReferenceRow {
+  id: string
+  reference: string
+  size_lens: string | null
+  size_bridge: string | null
+  size_temple: string | null
+}
+
+const NO_ERRORS: Partial<Record<string, string>> = {}
+
+/** Messages en français par champ ; la validation reste celle du schéma. */
+function fieldMessages(errors: FieldErrors<UnitListingForm>) {
+  const f = c.fieldErrors
+  return {
+    model: errors.customBrand || errors.customModel || errors.brandId || errors.modelId ? f.model : undefined,
+    gender: errors.gender ? f.gender : undefined,
+    category: errors.category ? f.category : undefined,
+    state: errors.state ? f.state : undefined,
+    price: errors.price ? f.price : undefined,
+    description: errors.description ? f.description : undefined,
+    photos: errors.photos ? f.photos : undefined,
+  }
+}
+
+export default function UnitListingForm({ typeSwitch, sellerCity }: UnitListingFormProps) {
   const router = useRouter()
   const supabase = createClient()
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [savingDraft, setSavingDraft] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
-  const [brands, setBrands] = useState<any[]>([])
-  const [models, setModels] = useState<any[]>([])
-  const [references, setReferences] = useState<any[]>([])
-  
+  const [progress, setProgress] = useState<string | null>(null)
+
+  const [references, setReferences] = useState<ReferenceRow[]>([])
   const [useManualEntry, setUseManualEntry] = useState(false)
+  const [pick, setPick] = useState<CatalogPick | null>(null)
+  const [triedPublish, setTriedPublish] = useState(false)
 
   const form = useForm<UnitListingForm>({
     resolver: zodResolver(unitListingSchema),
     defaultValues: {
       allowHandDelivery: false,
+      sizeLens: '',
+      sizeBridge: '',
+      sizeTemple: '',
+      description: '',
+      photos: [],
     },
   })
 
-  const gender = form.watch('gender')
-  const category = form.watch('category')
-  const brandId = form.watch('brandId')
-  const modelId = form.watch('modelId')
-  const referenceId = form.watch('referenceId')
+  const values = form.watch()
+  const modelId = values.modelId
+  const referenceId = values.referenceId
 
-  // Charger les marques quand gender + category changent
-  useEffect(() => {
-    if (gender && category && !useManualEntry) {
-      loadBrands()
-    } else {
-      setBrands([])
-      setModels([])
-      setReferences([])
-    }
-  }, [gender, category, useManualEntry])
-
-  // Charger les modèles quand la marque change
-  useEffect(() => {
-    if (brandId && gender && category && !useManualEntry) {
-      loadModels()
-    } else {
-      setModels([])
-      setReferences([])
-    }
-  }, [brandId, useManualEntry])
-
-  // Charger les références quand le modèle change
-  useEffect(() => {
-    if (modelId && !useManualEntry) {
-      loadReferences()
-    } else {
-      setReferences([])
-    }
-  }, [modelId, useManualEntry])
-
-  // Auto-remplir depuis une référence
-  useEffect(() => {
-    if (referenceId) {
-      autoFillFromReference()
-    }
-  }, [referenceId])
-
-  async function loadBrands() {
-    const { data: modelsData } = await supabase
-      .from('models')
-      .select('brand_id')
-      .eq('gender', gender)
-      .eq('type', category)
-      .eq('is_active', true)
-
-    if (!modelsData || modelsData.length === 0) {
-      setBrands([])
-      return
-    }
-
-    const brandIds = [...new Set(modelsData.map(m => m.brand_id))]
-
-    const { data: brandsData } = await supabase
-      .from('brands')
-      .select('id, name')
-      .in('id', brandIds)
-      .eq('is_active', true)
-      .order('name')
-
-    setBrands(brandsData || [])
-  }
-
-  async function loadModels() {
-    const { data } = await supabase
-      .from('models')
-      .select('id, name')
-      .eq('brand_id', brandId)
-      .eq('gender', gender)
-      .eq('type', category)
-      .eq('is_active', true)
-      .order('name')
-
-    setModels(data || [])
-  }
-
-  async function loadReferences() {
+  const loadReferences = useCallback(async (id: string) => {
     const { data } = await supabase
       .from('product_references')
       .select('*')
-      .eq('model_id', modelId)
+      .eq('model_id', id)
       .eq('is_active', true)
       .order('reference')
+    setReferences((data as ReferenceRow[]) || [])
+  }, [supabase])
 
-    setReferences(data || [])
+  // Références du modèle choisi (calibres connus), comme l'ancien formulaire.
+  useEffect(() => {
+    if (modelId && !useManualEntry) {
+      loadReferences(modelId)
+    } else {
+      setReferences([])
+    }
+  }, [modelId, useManualEntry, loadReferences])
+
+  // Auto-remplir depuis une référence (logique existante).
+  useEffect(() => {
+    if (!referenceId) return
+    let cancelled = false
+    ;(async () => {
+      const { data } = await supabase.from('product_references').select('*').eq('id', referenceId).single()
+      if (data && !cancelled) {
+        form.setValue('colorFrame', data.color_frame || '')
+        form.setValue('colorLens', data.color_lens || '')
+        form.setValue('material', data.material_frame || '')
+        form.setValue('sizeLens', data.size_lens || '')
+        form.setValue('sizeBridge', data.size_bridge || '')
+        form.setValue('sizeTemple', data.size_temple || '')
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [referenceId, supabase, form])
+
+  function choosePick(p: CatalogPick) {
+    setPick(p)
+    setUseManualEntry(false)
+    form.setValue('customBrand', undefined)
+    form.setValue('customModel', undefined)
+    form.setValue('customReference', undefined)
+    form.setValue('brandId', p.brandId, { shouldValidate: triedPublish })
+    form.setValue('modelId', p.modelId, { shouldValidate: triedPublish })
+    form.setValue('referenceId', p.referenceId ?? undefined)
+    // Genre et catégorie du modèle choisi (valeurs du catalogue).
+    const g = GENDER_OPTIONS.find((o) => o.value === p.gender)?.value
+    const cat = CATEGORY_OPTIONS.find((o) => o.value === p.category)?.value
+    if (g) form.setValue('gender', g, { shouldValidate: triedPublish })
+    if (cat) form.setValue('category', cat, { shouldValidate: triedPublish })
   }
 
-  async function autoFillFromReference() {
-    const { data } = await supabase
-      .from('product_references')
-      .select('*')
-      .eq('id', referenceId)
-      .single()
+  function clearPick() {
+    setPick(null)
+    form.setValue('brandId', undefined)
+    form.setValue('modelId', undefined)
+    form.setValue('referenceId', undefined)
+  }
 
-    if (data) {
-      form.setValue('colorFrame', data.color_frame || '')
-      form.setValue('colorLens', data.color_lens || '')
-      form.setValue('material', data.material_frame || '')
-      form.setValue('sizeLens', data.size_lens || '')
-      form.setValue('sizeBridge', data.size_bridge || '')
-      form.setValue('sizeTemple', data.size_temple || '')
+  function startManual(query: string) {
+    clearPick()
+    setUseManualEntry(true)
+    // Proposition à partir de la saisie : premier mot pour la marque, la suite pour le modèle.
+    const [first, ...rest] = query.split(/\s+/).filter(Boolean)
+    form.setValue('customBrand', first || undefined)
+    form.setValue('customModel', rest.join(' ') || undefined)
+  }
+
+  // Noms à envoyer : mêmes lectures qu'avant (catalogue) ou saisie libre.
+  async function resolveNames(data: Pick<UnitListingForm, 'brandId' | 'modelId' | 'referenceId' | 'customBrand' | 'customModel' | 'customReference'>) {
+    let brandName = data.customBrand || ''
+    let modelName = data.customModel || ''
+    let referenceName = data.customReference || ''
+
+    if (!useManualEntry && data.brandId && data.modelId) {
+      const { data: brandData } = await supabase.from('brands').select('name').eq('id', data.brandId).single()
+      const { data: modelData } = await supabase.from('models').select('name').eq('id', data.modelId).single()
+      brandName = brandData?.name || ''
+      modelName = modelData?.name || ''
+      if (data.referenceId) {
+        const { data: refData } = await supabase.from('product_references').select('reference').eq('id', data.referenceId).single()
+        referenceName = refData?.reference || ''
+      }
     }
+    return { brandName, modelName, referenceName }
   }
 
   const onSubmit = async (data: UnitListingForm) => {
@@ -158,43 +193,14 @@ export default function UnitListingForm({ onBack }: UnitListingFormProps) {
 
     try {
       // 1. Upload photos
-      setError('Upload des photos...')
+      setProgress(c.uploadingPhotos)
       const photosUrls = await uploadMultipleFiles(data.photos, 'opti-troc/listings')
 
       // 2. Récupérer les noms
-      let brandName = data.customBrand || ''
-      let modelName = data.customModel || ''
-      let referenceName = data.customReference || ''
-
-      if (!useManualEntry && data.brandId && data.modelId) {
-        const { data: brandData } = await supabase
-          .from('brands')
-          .select('name')
-          .eq('id', data.brandId)
-          .single()
-        
-        const { data: modelData } = await supabase
-          .from('models')
-          .select('name')
-          .eq('id', data.modelId)
-          .single()
-
-        brandName = brandData?.name || ''
-        modelName = modelData?.name || ''
-
-        if (data.referenceId) {
-          const { data: refData } = await supabase
-            .from('product_references')
-            .select('reference')
-            .eq('id', data.referenceId)
-            .single()
-          
-          referenceName = refData?.reference || ''
-        }
-      }
+      const { brandName, modelName, referenceName } = await resolveNames(data)
 
       // 3. Créer l'annonce
-      setError('Création de l\'annonce...')
+      setProgress(c.creating)
       const result = await createUnitListing({
         brand: brandName,
         model: modelName,
@@ -220,373 +226,260 @@ export default function UnitListingForm({ onBack }: UnitListingFormProps) {
 
       router.push('/dashboard/listings')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError(err instanceof Error ? err.message : c.error)
+      setProgress(null)
       setIsSubmitting(false)
     }
   }
 
+  // Brouillon : validation allégée (schéma brouillon), statut draft, sans alerte.
+  async function saveDraft() {
+    setError(null)
+    form.clearErrors()
+    const parsed = unitListingDraftSchema.safeParse(form.getValues())
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const name = String(issue.path[0] ?? '') as keyof UnitListingForm
+        if (name) form.setError(name, { type: 'draft', message: issue.message })
+      }
+      setError(c.fixErrors)
+      return
+    }
+    const data = parsed.data
+    setSavingDraft(true)
+    try {
+      let photosUrls: { url: string; publicId: string }[] = []
+      if (data.photos.length > 0) {
+        setProgress(c.uploadingPhotos)
+        photosUrls = await uploadMultipleFiles(data.photos, 'opti-troc/listings')
+      }
+      const { brandName, modelName, referenceName } = await resolveNames(data)
+      setProgress(c.savingDraft)
+      const result = await createUnitListing(
+        {
+          brand: brandName,
+          model: modelName,
+          reference: referenceName,
+          gender: data.gender,
+          category: data.category,
+          state: data.state,
+          colorFrame: data.colorFrame,
+          colorLens: data.colorLens,
+          material: data.material,
+          sizeLens: data.sizeLens,
+          sizeBridge: data.sizeBridge,
+          sizeTemple: data.sizeTemple,
+          price: data.price,
+          allowHandDelivery: data.allowHandDelivery,
+          description: data.description,
+          photosUrls,
+        },
+        { asDraft: true }
+      )
+      if (!result.success) throw new Error(result.error)
+      router.push('/dashboard/listings?status=draft')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : c.error)
+      setProgress(null)
+      setSavingDraft(false)
+    }
+  }
+
+  // ---- Avancement et aperçu -------------------------------------------------
+  const modelIdentified = useManualEntry
+    ? !!values.customBrand?.trim() && !!values.customModel?.trim()
+    : !!values.brandId && !!values.modelId
+  const calibreComplete = !!toSize(values.sizeLens) && !!toSize(values.sizeBridge) && !!toSize(values.sizeTemple)
+  const price = Number.isFinite(values.price) && values.price > 0 ? values.price : null
+  const descLength = (values.description ?? '').length
+  const photos = values.photos ?? []
+
+  const checks = [
+    { label: c.ready.model, ok: modelIdentified },
+    { label: c.ready.calibre, ok: calibreComplete },
+    { label: c.ready.state, ok: !!values.state },
+    { label: c.ready.photo, ok: photos.length > 0 },
+    { label: c.ready.price, ok: price !== null },
+    { label: c.ready.description, ok: descLength >= 20 },
+  ]
+  const pct = readiness(checks)
+  // Publier : la validation actuelle doit passer (et le modèle être connu).
+  const canPublish = modelIdentified && unitListingSchema.safeParse(values).success
+  const busy = isSubmitting || savingDraft
+
+  const title = pick
+    ? `${pick.brandName} ${pick.modelName}`
+    : [values.customBrand, values.customModel].filter(Boolean).join(' ') || c.preview.untitled
+  const firstPhoto = useFirstPhoto([], photos)
+
+  const errs = triedPublish || Object.keys(form.formState.errors).length > 0 ? fieldMessages(form.formState.errors) : NO_ERRORS
+
+  const inputClass = (invalid?: boolean, extra = '') => `${shop.input} ${v.input} ${invalid ? v.inputInvalid : ''} ${extra}`
+
+  const publishButton = (block: boolean) => (
+    <button
+      type="submit"
+      className={`${shop.btn} ${shop.btnGold} ${block ? `${shop.btnLg} ${shop.btnBlock}` : ''}`}
+      disabled={!canPublish || busy}
+      aria-busy={isSubmitting}
+    >
+      {isSubmitting ? progress ?? c.publishing : block ? c.publish : c.publishShort}
+    </button>
+  )
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <div className="mb-6">
-        <Button variant="ghost" size="sm" onClick={onBack} disabled={isSubmitting}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Retour
-        </Button>
+    <EditorShell
+      title={c.newTitle}
+      closeHref={c.closeHref}
+      pct={pct}
+      headerHint={c.draftHint}
+      headerAction={
+        <button type="button" className={`${shop.btn} ${shop.btnSm} ${shop.btnLine}`} onClick={saveDraft} disabled={busy} aria-busy={savingDraft}>
+          {savingDraft ? progress ?? c.savingDraft : c.saveDraft}
+        </button>
+      }
+      onSubmit={(e) => {
+        setTriedPublish(true)
+        return form.handleSubmit(onSubmit)(e)
+      }}
+      aside={
+        <>
+          <PreviewCard
+            photoUrl={firstPhoto}
+            title={title}
+            spec={formatCalibre(values.sizeLens, values.sizeBridge, values.sizeTemple)}
+            price={price !== null ? euros(price) : null}
+            badge={values.state ? listingStateLabels[values.state] ?? null : null}
+            badgeOk={values.state === 'neuf_etiquette' || values.state === 'neuf_sans_etiquette'}
+            where={sellerCity}
+          />
+          <ReadyPanel checks={checks} pct={pct} />
+          {publishButton(true)}
+          <span className={`${v.hint} ${v.center}`}>{c.publishHint}</span>
+        </>
+      }
+      mobileBar={<MobileBarContent title={title} pct={pct} button={publishButton(false)} />}
+    >
+      <div className={v.headRow}>
+        <h1 className={v.h1}>{c.unitHeading}</h1>
+        {typeSwitch}
       </div>
+      <ShippingNotice />
+      <FormAlert message={error} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Vente unitaire</CardTitle>
-          <CardDescription>Vendez une monture ou une paire de lunettes</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Sexe */}
-            <div>
-              <Label>Sexe *</Label>
-              <Select onValueChange={(value) => form.setValue('gender', value as any)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sélectionner" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="homme">👨 Homme</SelectItem>
-                  <SelectItem value="femme">👩 Femme</SelectItem>
-                  <SelectItem value="mixte">👤 Mixte</SelectItem>
-                  <SelectItem value="enfant">👶 Enfant</SelectItem>
-                </SelectContent>
-              </Select>
-              {form.formState.errors.gender && (
-                <p className="text-sm text-error mt-1">{form.formState.errors.gender.message}</p>
-              )}
-            </div>
-
-            {/* Type */}
-            {gender && (
-              <div>
-                <Label>Type *</Label>
-                <Select onValueChange={(value) => form.setValue('category', value as any)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="vue">🕶️ Optique (Vue)</SelectItem>
-                    <SelectItem value="solaires">😎 Solaires</SelectItem>
-                    <SelectItem value="sport">🏃 Sport</SelectItem>
-                  </SelectContent>
-                </Select>
-                {form.formState.errors.category && (
-                  <p className="text-sm text-error mt-1">{form.formState.errors.category.message}</p>
-                )}
-              </div>
-            )}
-
-            {/* Option saisie manuelle */}
-            {category && (
-              <div className="flex items-center space-x-2 p-4 bg-dust-grey rounded-lg">
-                <Checkbox
-                  id="manual"
-                  checked={useManualEntry}
-                  onCheckedChange={(checked) => {
-                    setUseManualEntry(checked as boolean)
-                    // Reset cascade fields
-                    form.setValue('brandId', undefined)
-                    form.setValue('modelId', undefined)
-                    form.setValue('referenceId', undefined)
-                  }}
-                />
-                <label htmlFor="manual" className="text-sm cursor-pointer">
-                  Mon produit n'est pas dans le catalogue (saisie manuelle)
-                </label>
-              </div>
-            )}
-
-            {/* Mode catalogue */}
-            {category && !useManualEntry && (
-              <>
-                {brands.length === 0 ? (
-                  <Alert>
-                    <Info className="h-4 w-4" />
-                    <AlertDescription>
-                      Aucune marque disponible pour cette combinaison. Utilisez la saisie manuelle.
-                    </AlertDescription>
-                  </Alert>
-                ) : (
-                  <>
-                    {/* Marque */}
-                    <div>
-                      <Label>Marque *</Label>
-                      <Select onValueChange={(value) => form.setValue('brandId', value)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sélectionner une marque" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {brands.map((brand: any) => (
-                            <SelectItem key={brand.id} value={brand.id}>
-                              {brand.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Modèle */}
-                    {brandId && models.length > 0 && (
-                      <div>
-                        <Label>Modèle *</Label>
-                        <Select onValueChange={(value) => form.setValue('modelId', value)}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner un modèle" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {models.map((model) => (
-                              <SelectItem key={model.id} value={model.id}>
-                                {model.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-
-                    {/* Référence (optionnel) */}
-                    {modelId && references.length > 0 && (
-                      <div>
-                        <Label>Référence / Couleur (optionnel)</Label>
-                        <Select onValueChange={(value) => form.setValue('referenceId', value)}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner une référence" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {references.map((ref) => (
-                              <SelectItem key={ref.id} value={ref.id}>
-                                {ref.reference} - {ref.color_frame} / {ref.color_lens}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <p className="text-xs text-medium-grey mt-1">
-                          Auto-remplit les détails du produit
-                        </p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-
-            {/* Mode saisie manuelle */}
-            {category && useManualEntry && (
-              <>
-                <div>
-                  <Label htmlFor="customBrand">Marque *</Label>
-                  <Input
-                    id="customBrand"
-                    {...form.register('customBrand')}
-                    placeholder="Ex: Ray-Ban"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="customModel">Modèle *</Label>
-                  <Input
-                    id="customModel"
-                    {...form.register('customModel')}
-                    placeholder="Ex: Aviator"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="customReference">Référence (optionnel)</Label>
-                  <Input
-                    id="customReference"
-                    {...form.register('customReference')}
-                    placeholder="Ex: RB3025-001"
-                  />
-                </div>
-              </>
-            )}
-
-            {/* État */}
-            {(brandId || useManualEntry) && (
-              <div>
-                <Label>État *</Label>
-                <Select onValueChange={(value) => form.setValue('state', value as any)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner l'état" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="neuf_etiquette">✨ Neuf avec étiquette</SelectItem>
-                    <SelectItem value="neuf_sans_etiquette">🌟 Neuf sans étiquette</SelectItem>
-                    <SelectItem value="tres_bon">👍 Très bon état</SelectItem>
-                    <SelectItem value="bon">👌 Bon état</SelectItem>
-                  </SelectContent>
-                </Select>
-                {form.formState.errors.state && (
-                  <p className="text-sm text-error mt-1">{form.formState.errors.state.message}</p>
-                )}
-              </div>
-            )}
-
-            {/* Détails produit */}
-            {(brandId || useManualEntry) && (
-              <>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="colorFrame">Couleur monture</Label>
-                    <Input
-                      id="colorFrame"
-                      {...form.register('colorFrame')}
-                      placeholder="Ex: Noir brillant"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="colorLens">Couleur verres</Label>
-                    <Input
-                      id="colorLens"
-                      {...form.register('colorLens')}
-                      placeholder="Ex: Vert G-15"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="material">Matériau</Label>
-                  <Input
-                    id="material"
-                    {...form.register('material')}
-                    placeholder="Ex: Acétate"
-                  />
-                </div>
-
-                {/* 3 champs de taille séparés */}
-                <div>
-                  <Label className="mb-2 block">Dimensions (mm)</Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <Label htmlFor="sizeLens" className="text-xs text-medium-grey">Verres</Label>
-                      <Input
-                        id="sizeLens"
-                        {...form.register('sizeLens')}
-                        placeholder="52"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="sizeBridge" className="text-xs text-medium-grey">Pont</Label>
-                      <Input
-                        id="sizeBridge"
-                        {...form.register('sizeBridge')}
-                        placeholder="21"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="sizeTemple" className="text-xs text-medium-grey">Branches</Label>
-                      <Input
-                        id="sizeTemple"
-                        {...form.register('sizeTemple')}
-                        placeholder="140"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Prix */}
-            {(brandId || useManualEntry) && (
-              <>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="price">Prix (€) *</Label>
-                    <Input
-                      id="price"
-                      type="number"
-                      step="0.01"
-                      {...form.register('price', { valueAsNumber: true })}
-                      placeholder="0.00"
-                    />
-                    {form.formState.errors.price && (
-                      <p className="text-sm text-error mt-1">{form.formState.errors.price.message}</p>
-                    )}
-                  </div>
-
-                  <div className="flex items-end">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id="handDelivery"
-                        checked={form.watch('allowHandDelivery')}
-                        onCheckedChange={(checked) => form.setValue('allowHandDelivery', checked as boolean)}
-                      />
-                      <label htmlFor="handDelivery" className="text-sm cursor-pointer">
-                        Remise en main propre possible
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div>
-                  <Label htmlFor="description">Description *</Label>
-                  <Textarea
-                    id="description"
-                    {...form.register('description')}
-                    placeholder="Décrivez l'état, les détails, les accessoires inclus..."
-                    rows={4}
-                  />
-                  {form.formState.errors.description && (
-                    <p className="text-sm text-error mt-1">{form.formState.errors.description.message}</p>
-                  )}
-                </div>
-
-                {/* Photos */}
-                <div>
-                  <Label>Photos * (1 à 5 photos)</Label>
-                  <p className="text-sm text-medium-grey mb-2">
-                    Ajoutez des photos claires pour augmenter vos chances de vente
-                  </p>
-                  <FileUpload
-                    accept="image/*"
-                    multiple
-                    onFilesChange={(files) => form.setValue('photos', files)}
-                    value={form.watch('photos') || []}
-                    error={form.formState.errors.photos?.message}
-                  />
-                </div>
-              </>
-            )}
-
-            {/* Boutons */}
-            <div className="flex gap-4 pt-4">
-              <Button
+      {/* 1. Modèle */}
+      <Section n={1} title={c.model.title} hint={c.model.hint}>
+        {pick ? (
+          <CatalogFound pick={pick} onChange={clearPick} />
+        ) : useManualEntry ? (
+          <div className={v.manual}>
+            <div className={v.manualHead}>
+              <b>{c.model.manualTitle}</b>
+              <button
                 type="button"
-                variant="outline"
-                onClick={onBack}
-                disabled={isSubmitting}
-                className="flex-1"
+                className={v.textBtn}
+                onClick={() => {
+                  setUseManualEntry(false)
+                  form.setValue('customBrand', undefined)
+                  form.setValue('customModel', undefined)
+                  form.setValue('customReference', undefined)
+                }}
               >
-                Annuler
-              </Button>
-              <Button type="submit" disabled={isSubmitting} className="flex-1">
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {error || 'Publication...'}
-                  </>
-                ) : (
-                  'Publier l\'annonce'
-                )}
-              </Button>
+                {c.model.backToCatalog}
+              </button>
             </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+            <div className={v.grid3}>
+              <div className={v.field}>
+                <label htmlFor="customBrand" className={v.label}>
+                  {c.model.brand}
+                </label>
+                <input id="customBrand" className={inputClass(!!errs.model)} placeholder={c.model.brandPlaceholder} {...form.register('customBrand')} />
+              </div>
+              <div className={v.field}>
+                <label htmlFor="customModel" className={v.label}>
+                  {c.model.modelName}
+                </label>
+                <input id="customModel" className={inputClass(!!errs.model)} placeholder={c.model.modelPlaceholder} {...form.register('customModel')} />
+              </div>
+              <div className={v.field}>
+                <label htmlFor="customReference" className={v.label}>
+                  {c.model.reference}
+                  <small>{c.model.optional}</small>
+                </label>
+                <input id="customReference" className={inputClass()} placeholder={c.model.referencePlaceholder} {...form.register('customReference')} />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <CatalogSearch onPick={choosePick} onFree={startManual} invalid={!!errs.model} />
+        )}
+        <FieldError message={errs.model} />
+
+        <div className={v.grid2}>
+          <SegRadio
+            name="category"
+            legend={c.model.category}
+            options={CATEGORY_OPTIONS}
+            value={values.category}
+            onChange={(val) => form.setValue('category', val, { shouldValidate: triedPublish })}
+            error={errs.category}
+          />
+          <SegRadio
+            name="gender"
+            legend={c.model.gender}
+            options={GENDER_OPTIONS}
+            value={values.gender}
+            onChange={(val) => form.setValue('gender', val, { shouldValidate: triedPublish })}
+            error={errs.gender}
+          />
+        </div>
+      </Section>
+
+      {/* 2. Calibre */}
+      <CalibreSection
+        n={2}
+        sizes={{ lens: values.sizeLens ?? '', bridge: values.sizeBridge ?? '', temple: values.sizeTemple ?? '' }}
+        onSize={(key, x) => form.setValue(key, x)}
+        known={references}
+        colorFrame={form.register('colorFrame')}
+        colorLens={form.register('colorLens')}
+        material={form.register('material')}
+      />
+
+      {/* 3. État */}
+      <Section n={3} title={c.state.title} hint={c.state.hint}>
+        <StateCards
+          name="state"
+          value={values.state}
+          onChange={(val) => form.setValue('state', val, { shouldValidate: triedPublish })}
+          error={errs.state}
+        />
+      </Section>
+
+      {/* 4. Photos */}
+      <Section n={4} title={c.photos.title} side={c.photos.count(photos.length, 5)}>
+        <PhotoGrid
+          files={photos}
+          onFilesChange={(files) => form.setValue('photos', files, { shouldValidate: triedPublish })}
+          max={5}
+          error={errs.photos}
+        />
+      </Section>
+
+      {/* 5. Prix et description */}
+      <PriceSection
+        n={5}
+        priceLabel={c.price.price}
+        descriptionLabel={c.price.description}
+        descriptionPlaceholder={c.price.descriptionPlaceholder}
+        price={form.register('price', { valueAsNumber: true })}
+        description={form.register('description')}
+        descLength={descLength}
+        option={form.register('allowHandDelivery')}
+        optionLabel={c.price.handDelivery}
+        optionHint={c.price.handDeliveryHint}
+        errors={{ price: errs.price, description: errs.description }}
+      />
+    </EditorShell>
   )
 }

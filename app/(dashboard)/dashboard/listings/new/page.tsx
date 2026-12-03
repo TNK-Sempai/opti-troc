@@ -1,15 +1,58 @@
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { ArrowLeft, Package, Layers } from 'lucide-react'
-import { SubscriptionGate } from '@/components/subscription/SubscriptionGate'
+import { newListingGateCopy } from '@/lib/copy/espace'
+import { BillingButton } from '@/components/espace/BillingButton'
+import { EspaceIcon, type EspaceIconName } from '@/components/espace/EspaceParts'
+import shop from '@/components/shop/shop.module.css'
+import e from '@/components/espace/espace.module.css'
 import { hasActiveSubscription, isPastDue } from '@/lib/subscription'
 import { ListingTypePicker } from './listing-type-picker'
 
-export default async function NewListingPage() {
+/** Encart centré, même mise en page que les pages de statut du compte (bloc 7). */
+function GateBox({
+  icon,
+  title,
+  text,
+  note,
+  children,
+}: {
+  icon: EspaceIconName
+  title: string
+  text: string
+  note?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={shop.page}>
+      <main className={e.statusMain}>
+        <div className={e.statusBox}>
+          <span className={`${e.statusIcon} ${e.statusIconNeutral}`}>
+            <EspaceIcon name={icon} />
+          </span>
+          <h1 className={`${e.h1} ${e.statusTitle}`}>{title}</h1>
+          <p className={e.statusText}>{text}</p>
+          {note && <p className={e.statusText}>{note}</p>}
+          <div className={e.statusActions}>
+            {children}
+            <Link href={newListingGateCopy.back.href} className={`${shop.btn} ${shop.btnLine} ${shop.btnLg}`}>
+              {newListingGateCopy.back.label}
+            </Link>
+          </div>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default async function NewListingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>
+}) {
+  const { type } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -24,7 +67,7 @@ export default async function NewListingPage() {
   // dashboard, le middleware et les pages marketplace.
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('status, role, subscription_status')
+    .select('status, role, subscription_status, city')
     .eq('id', user.id)
     .single()
 
@@ -38,69 +81,30 @@ export default async function NewListingPage() {
   const subscriptionActive = isAdmin || hasActiveSub
 
   if (!canCreate) {
+    const g = newListingGateCopy.notValidated
     return (
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <Card>
-          <CardHeader>
-            <CardTitle>Compte non validé</CardTitle>
-            <CardDescription>
-              Votre compte doit être validé par un administrateur avant de pouvoir créer des annonces.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-dark-grey mb-4">
-              Un email vous sera envoyé dès que votre compte sera validé.
-            </p>
-            <Button asChild>
-              <Link href="/dashboard">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Retour au dashboard
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <GateBox icon="clock" title={g.title} text={g.text} note={g.note}>
+        <Link href={g.cta.href} className={`${shop.btn} ${shop.btnGold} ${shop.btnLg}`}>
+          {g.cta.label}
+        </Link>
+      </GateBox>
     )
   }
 
   if (!subscriptionActive) {
+    const g = paymentPastDue ? newListingGateCopy.pastDue : newListingGateCopy.inactive
     return (
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/dashboard">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Retour au dashboard
-            </Link>
-          </Button>
-        </div>
-        <SubscriptionGate
-          isActive={false}
-          isPastDue={paymentPastDue}
-          featureName="la création d'annonces"
-        >
-          <div className="grid md:grid-cols-2 gap-6 opacity-50 pointer-events-none select-none">
-            <Card>
-              <CardHeader className="text-center">
-                <div className="mx-auto w-16 h-16 bg-pine-teal/10 rounded-full flex items-center justify-center mb-4">
-                  <Package className="w-8 h-8 text-pine-teal" />
-                </div>
-                <CardTitle>Vente unitaire</CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="text-center">
-                <div className="mx-auto w-16 h-16 bg-fern/10 rounded-full flex items-center justify-center mb-4">
-                  <Layers className="w-8 h-8 text-fern" />
-                </div>
-                <CardTitle>Vente par lot</CardTitle>
-              </CardHeader>
-            </Card>
-          </div>
-        </SubscriptionGate>
-      </div>
+      <GateBox icon={paymentPastDue ? 'card' : 'lock'} title={g.title} text={g.text}>
+        {paymentPastDue ? (
+          <BillingButton variant="gold" label={newListingGateCopy.pastDue.cta} />
+        ) : (
+          <Link href={newListingGateCopy.inactive.cta.href} className={`${shop.btn} ${shop.btnGold} ${shop.btnLg}`}>
+            {newListingGateCopy.inactive.cta.label}
+          </Link>
+        )}
+      </GateBox>
     )
   }
 
-  return <ListingTypePicker />
+  return <ListingTypePicker initialType={type === 'lot' ? 'lot' : 'unit'} sellerCity={profile?.city ?? null} />
 }

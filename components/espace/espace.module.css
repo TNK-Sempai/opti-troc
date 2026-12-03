@@ -1021,6 +1021,34 @@ a.rowTitle.rowTitle:hover {
   display: block;
 }
 
+/* ---------- Détail d'une annonce (vendeur) ---------- */
+.dangerBtn.dangerBtn {
+  border-color: #8a3b2e;
+  color: #8a3b2e;
+  background: transparent;
+}
+.dangerBtn.dangerBtn:hover {
+  background: #8a3b2e;
+  color: #fff;
+}
+.detailFacts {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.detailFact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.detailFact b {
+  color: var(--ink);
+}
+
 /* ---------- Statuts du compte ---------- */
 .statusHeader {
   background: var(--paper);
@@ -1059,6 +1087,10 @@ a.rowTitle.rowTitle:hover {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.statusIconNeutral {
+  background: #f3ead8;
+  color: #5b4720;
 }
 .statusIcon svg {
   width: 32px;
