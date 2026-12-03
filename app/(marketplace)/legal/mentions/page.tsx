@@ -24,7 +24,7 @@ export default function MentionsPage() {
             <>
               <p><strong>Éditeur :</strong> Tanuki Corporation</p>
               <p><strong>{"Numéro d'entreprise (BCE) :"}</strong> 1037.049.170</p>
-              <p><strong>Adresse :</strong> {"Av. de l'indépendance belge 131 (bte 4.02)"}</p>
+              <p><strong>Adresse :</strong> {"Av. de l'indépendance belge 131 (bte 4.02), 1081 Koekelberg (Région de Bruxelles-Capitale), Belgique"}</p>
               <p><strong>E-mail :</strong> contact@opti-troc.com</p>
               <p>
                 <strong>Téléphone :</strong> <a href={contactCopy.phone.href}>{contactCopy.phone.value}</a>
