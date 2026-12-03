@@ -1,15 +1,22 @@
 import { Suspense } from 'react'
+import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { MessagingLayout } from '@/components/messaging/MessagingLayout'
-import { Loader2 } from 'lucide-react'
+import { messagerieCopy } from '@/lib/copy/messagerie'
+import shop from '@/components/shop/shop.module.css'
+import m from '@/components/messaging/messaging.module.css'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata: Metadata = {
+  title: messagerieCopy.metaTitle,
+}
+
 function MessagingFallback() {
   return (
-    <div className="h-[calc(100dvh-109px)] flex items-center justify-center bg-off-white">
-      <Loader2 className="w-8 h-8 animate-spin text-pine-teal/40" />
+    <div className={`${shop.page} ${m.root}`} aria-busy="true">
+      <p className={m.threadState}>{messagerieCopy.list.loading}</p>
     </div>
   )
 }

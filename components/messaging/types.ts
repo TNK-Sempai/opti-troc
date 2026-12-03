@@ -1,39 +1,39 @@
-export interface UserProfile {
+/** Interlocuteur : seulement ce que la messagerie affiche (pas de téléphone ni d'e-mail). */
+export interface ConversationMember {
   id: string
-  first_name: string
-  last_name: string
   company_name: string | null
-  profile_photo_url: string | null
+  first_name: string | null
+  last_name: string | null
+  city: string | null
+  country: string | null
+  /** Compte validé par l'équipe. */
+  verified: boolean
 }
 
-export interface ListingData {
+/** Annonce concernée, déjà mise en forme comme une carte de /shop. */
+export interface ConversationListing {
   id: string
-  listing_type: 'unit' | 'lot'
   status: string
-  price: number
-  unit_listings: Array<{
-    brand: string
-    model: string
-    reference?: string
-    photos?: string[]
-    condition?: string
-  }>
-  lot_listings: Array<{
-    description: string
-    photos?: string[]
-    quantity?: number
-    unit_price?: number
-  }>
+  soldAt: string | null
+  title: string
+  /** Calibre d'une monture, ou pièces et références d'un lot. */
+  spec: string | null
+  price: number | null
+  photoUrl: string | null
 }
 
 export interface ConversationData {
   id: string
   subject: string | null
   listing_id: string | null
-  last_message_at: string
-  created_at: string
-  listings: ListingData | null
-  otherParticipant: UserProfile | null
+  last_message_at: string | null
+  created_at: string | null
+  listing: ConversationListing | null
+  /** Conversation née d'une recherche (start-wanted) : titre de la recherche. */
+  wantedTitle: string | null
+  /** seller : je suis le vendeur de l'annonce (ou je réponds à une recherche). */
+  role: 'seller' | 'buyer' | null
+  otherParticipant: ConversationMember | null
   lastMessage: {
     id: string
     content: string
@@ -49,5 +49,4 @@ export interface MessageData {
   sender_id: string
   content: string
   created_at: string
-  sender?: UserProfile
 }

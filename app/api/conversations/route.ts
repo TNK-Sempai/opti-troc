@@ -2,6 +2,11 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { logError } from '@/lib/logger'
+import { toCard } from '@/components/homepage/home-data'
+import { cardTitle } from '@/components/shop/ShopCard'
+import { listingSpec } from '@/components/espace/EspaceParts'
+import { wantedTitleFromSubject } from '@/lib/copy/messagerie'
+import type { ConversationData, ConversationListing } from '@/components/messaging/types'
 
 export async function GET() {
   try {
@@ -49,31 +54,56 @@ export async function GET() {
       return NextResponse.json({ error: convError.message }, { status: 500 })
     }
 
-    // Step 3: Fetch listings separately for conversations that have one
+    // Step 3: Fetch listings separately for conversations that have one.
+    // Mêmes colonnes qu'une carte de /shop, plus le vendeur (rôle du membre).
     const listingIds = (conversations || [])
       .map(c => c.listing_id)
       .filter(Boolean) as string[]
 
-    let listingsMap: Record<string, any> = {}
+    const listingsMap: Record<string, { sellerId: string; listing: ConversationListing }> = {}
 
     if (listingIds.length > 0) {
-      const { data: listings } = await admin
+      const { data: listings, error: listingsError } = await admin
         .from('listings')
         .select(`
-          id, listing_type, status, price,
-          unit_listings (brand, model, reference, photos, condition),
-          lot_listings (description, photos, quantity, unit_price)
+          id, user_id, listing_type, status, sold_at,
+          unit_listings (brand, model, reference, price, state, size_lens, size_bridge, size_temple),
+          lot_listings (total_price, lot_items (brand, quantity)),
+          listing_photos (photo_url, is_primary, display_order)
         `)
         .in('id', listingIds)
 
-      if (listings) {
-        listingsMap = Object.fromEntries(listings.map(l => [l.id, l]))
+      if (listingsError) logError('GET /api/conversations', listingsError)
+
+      for (const row of listings || []) {
+        const card = toCard(row)
+        listingsMap[row.id] = {
+          sellerId: row.user_id,
+          listing: {
+            id: row.id,
+            status: row.status,
+            soldAt: row.sold_at,
+            title: cardTitle(card),
+            spec: listingSpec(card),
+            price: card.price,
+            photoUrl: card.photoUrl,
+          },
+        }
       }
     }
 
     // Step 4: Enrich each conversation
     const enriched = await Promise.all(
       (conversations || []).map(async (conv) => {
+        const linked = conv.listing_id ? listingsMap[conv.listing_id] ?? null : null
+        const wantedTitle = conv.listing_id ? null : wantedTitleFromSubject(conv.subject)
+        const role: ConversationData['role'] = linked ? (linked.sellerId === user.id ? 'seller' : 'buyer') : null
+        const base = {
+          ...conv,
+          listing: linked?.listing ?? null,
+          wantedTitle,
+          role,
+        }
         try {
           // Other participants (manual join, FK inference unreliable)
           const { data: otherParts } = await admin
@@ -88,10 +118,26 @@ export async function GET() {
           if (otherUserId) {
             const { data: profile } = await admin
               .from('user_profiles')
-              .select('id, first_name, last_name, company_name, profile_photo_url')
+              .select('id, first_name, last_name, company_name, city, country, status')
               .eq('id', otherUserId)
               .single()
-            otherProfile = profile
+            if (profile) {
+              const { status, ...rest } = profile
+              otherProfile = { ...rest, verified: status === 'validated' }
+            }
+          }
+
+          // Recherche : la conversation commence toujours par le message de
+          // celui qui répond (start-wanted), c'est lui le vendeur.
+          if (wantedTitle) {
+            const { data: first } = await admin
+              .from('messages')
+              .select('sender_id')
+              .eq('conversation_id', conv.id)
+              .order('created_at', { ascending: true })
+              .limit(1)
+              .maybeSingle()
+            if (first) base.role = first.sender_id === user.id ? 'seller' : 'buyer'
           }
 
           // Last message
@@ -126,8 +172,7 @@ export async function GET() {
           }
 
           return {
-            ...conv,
-            listings: conv.listing_id ? (listingsMap[conv.listing_id] || null) : null,
+            ...base,
             otherParticipant: otherProfile,
             lastMessage,
             unreadCount,
@@ -135,8 +180,7 @@ export async function GET() {
         } catch (enrichError) {
           logError('GET /api/conversations', enrichError)
           return {
-            ...conv,
-            listings: conv.listing_id ? (listingsMap[conv.listing_id] || null) : null,
+            ...base,
             otherParticipant: null,
             lastMessage: null,
             unreadCount: 0,

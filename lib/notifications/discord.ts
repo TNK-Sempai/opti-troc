@@ -379,3 +379,78 @@ export async function notifyAdminContactMessage({
     })
   }
 }
+
+interface NotifyAdminConversationReportArgs {
+  conversationId: string
+  reason: string
+  comment: string | null
+  reporter: { id: string; company: string | null }
+  reported: { id: string; company: string | null } | null
+  /** Annonce ou recherche concernée, si connue. */
+  about: string | null
+}
+
+/**
+ * Prévient les admins d'un signalement de conversation (bloc 10), sur le
+ * même canal que les messages de contact. Aucune table : Discord est la
+ * seule trace. Le membre signalé n'est pas informé.
+ *
+ * Ne lève jamais : l'action serveur répond au membre quoi qu'il arrive.
+ */
+export async function notifyAdminConversationReport({
+  conversationId,
+  reason,
+  comment,
+  reporter,
+  reported,
+  about,
+}: NotifyAdminConversationReportArgs): Promise<void> {
+  try {
+    const webhookUrl = process.env.DISCORD_WEBHOOK_URL
+
+    if (!webhookUrl) {
+      console.error(
+        '[notifyAdminConversationReport] DISCORD_WEBHOOK_URL non définie - notification ignorée'
+      )
+      return
+    }
+
+    const company = (who: { id: string; company: string | null }) =>
+      `${truncate(who.company || 'Sans nom de société', 200)}\nID : ${who.id}`
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        // Commentaire saisi par un membre : aucune mention interprétée.
+        allowed_mentions: { parse: [] },
+        embeds: [
+          {
+            title: '🚩 Conversation signalée',
+            color: EMBED_COLOR,
+            fields: [
+              { name: 'Motif', value: truncate(reason, 256) || '-', inline: false },
+              { name: 'Commentaire', value: comment ? truncate(comment, 1000) : '-', inline: false },
+              { name: 'Signalée par', value: company(reporter), inline: true },
+              { name: 'Membre signalé', value: reported ? company(reported) : '-', inline: true },
+              ...(about ? [{ name: 'Annonce ou recherche', value: truncate(about, 256), inline: false }] : []),
+              { name: 'Conversation (ID)', value: conversationId, inline: false },
+            ],
+            footer: { text: 'Opti-Troc' },
+          },
+        ],
+      }),
+    })
+
+    if (!response.ok) {
+      console.error('[notifyAdminConversationReport] Discord a refusé la requête', {
+        status: response.status,
+        body: await response.text().catch(() => '<illisible>'),
+      })
+    }
+  } catch (error) {
+    console.error('[notifyAdminConversationReport] Envoi impossible', {
+      message: error instanceof Error ? error.message : String(error),
+    })
+  }
+}

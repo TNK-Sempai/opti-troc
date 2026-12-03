@@ -9,8 +9,11 @@ import {
   type ListingStatusAction,
 } from '@/lib/copy/listing-statuses'
 
-/** Changement de statut par le vendeur : confirmation si besoin, appel serveur, rafraîchissement. */
-export function useStatusAction(listingId: string) {
+/**
+ * Changement de statut par le vendeur : confirmation si besoin, appel serveur,
+ * rafraîchissement. `onDone` sert aux écrans chargés côté client (messagerie).
+ */
+export function useStatusAction(listingId: string, onDone?: () => void) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -23,7 +26,10 @@ export function useStatusAction(listingId: string) {
       try {
         const result = await changeListingStatus(listingId, action)
         if (!result.success) setError(result.error)
-        else router.refresh()
+        else {
+          router.refresh()
+          onDone?.()
+        }
       } catch {
         setError(statusActionMessages.error)
       }
