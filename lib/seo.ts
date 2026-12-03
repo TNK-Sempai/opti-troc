@@ -3,13 +3,33 @@
  * d'une page (titre, description, adresse canonique, Open Graph) et règles
  * d'indexation. Les textes sont dans lib/copy/seo.ts.
  *
- * Pas d'image de partage pour l'instant (elles viendront dans un bloc suivant).
+ * Images de partage : public/og, 1200 x 630. og-defaut sert partout où une
+ * page n'a pas la sienne.
  */
 import type { Metadata } from 'next'
 import { seoCopy } from '@/lib/copy/seo'
 
 /** Adresse publique de référence (www), utilisée pour toutes les canoniques. */
 export const SITE_URL = 'https://www.opti-troc.com'
+
+/** Images de partage (Open Graph et Twitter), par page. */
+const OG_FILES = {
+  defaut: '/og/og-defaut-1200x630.png',
+  accueil: '/og/og-accueil-1200x630.png',
+  annonces: '/og/og-annonces-1200x630.png',
+  recherches: '/og/og-recherches-1200x630.png',
+  tarifs: '/og/og-tarifs-1200x630.png',
+  aPropos: '/og/og-a-propos-1200x630.png',
+  contact: '/og/og-contact-1200x630.png',
+  inscription: '/og/og-inscription-1200x630.png',
+} as const
+
+export type OgImageKey = keyof typeof OG_FILES
+
+/** Image de partage : adresse (relative à metadataBase), taille et texte alternatif. */
+export function ogImage(key: OgImageKey) {
+  return { url: OG_FILES[key], width: 1200, height: 630, alt: seoCopy.ogAlt[key], type: 'image/png' }
+}
 
 /** Pages jamais indexées ni suivies (espace, admin, parcours de compte). */
 export const NO_INDEX: Metadata['robots'] = { index: false, follow: false }
@@ -39,6 +59,7 @@ export function pageMetadata({
   path,
   absoluteTitle = false,
   robots,
+  image = 'defaut',
 }: {
   title: string
   description: string
@@ -47,7 +68,10 @@ export function pageMetadata({
   /** Titre complet, sans le modèle (accueil). */
   absoluteTitle?: boolean
   robots?: Metadata['robots']
+  /** Image de partage de la page (og-defaut sinon). */
+  image?: OgImageKey
 }): Metadata {
+  const og = ogImage(image)
   const fullTitle = absoluteTitle ? title : `${title}${seoCopy.titleSuffix}`
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -60,8 +84,9 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: path,
+      images: [og],
     },
-    twitter: { card: 'summary_large_image', title: fullTitle, description },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [og] },
     ...(robots ? { robots } : {}),
   }
 }

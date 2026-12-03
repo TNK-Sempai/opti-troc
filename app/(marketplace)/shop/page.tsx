@@ -42,12 +42,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const f = parseShopParams(await searchParams)
   const cats = seoCopy.shopCategories
   if (f.itemCategory) {
-    return pageMetadata({ ...cats[f.itemCategory], path: `/shop?type=item&categorie=${f.itemCategory}` })
+    return pageMetadata({ ...cats[f.itemCategory], path: `/shop?type=item&categorie=${f.itemCategory}`, image: 'annonces' })
   }
   if (f.type === 'unit' || f.type === 'lot') {
-    return pageMetadata({ ...cats[f.type], path: `/shop?type=${f.type}` })
+    return pageMetadata({ ...cats[f.type], path: `/shop?type=${f.type}`, image: 'annonces' })
   }
-  return pageMetadata({ title: shopMeta.title, description: shopMeta.description, path: '/shop' })
+  return pageMetadata({ title: shopMeta.title, description: shopMeta.description, path: '/shop', image: 'annonces' })
 }
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<ShopSearchParams> }) {

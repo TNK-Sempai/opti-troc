@@ -10,6 +10,7 @@ export const metadata: Metadata = pageMetadata({
   title: aboutMeta.title,
   description: aboutMeta.description,
   path: '/about',
+  image: 'aPropos',
 })
 
 /** Page À propos : aucun compteur de la plateforme, aucune note de satisfaction. */

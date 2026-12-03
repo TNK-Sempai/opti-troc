@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({
   title: tarifsMeta.title,
   description: tarifsMeta.description,
   path: '/tarifs',
+  image: 'tarifs',
 })
 
 function CheckList({ items, children }: { items: readonly string[]; children?: ReactNode }) {

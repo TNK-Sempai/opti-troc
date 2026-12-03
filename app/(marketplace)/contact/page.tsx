@@ -11,6 +11,7 @@ export const metadata: Metadata = pageMetadata({
   title: contactMeta.title,
   description: contactMeta.description,
   path: '/contact',
+  image: 'contact',
 })
 
 export default function ContactPage() {

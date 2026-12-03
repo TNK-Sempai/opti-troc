@@ -69,4 +69,16 @@ export const seoCopy = {
     home: 'Accueil',
     shop: 'Annonces',
   },
+
+  /** Texte alternatif des images de partage (public/og), d'après leur contenu. */
+  ogAlt: {
+    defaut: 'Opti-Troc, la marketplace des opticiens : revendez votre stock dormant entre confrères.',
+    accueil: 'Opti-Troc : le stock dormant, remis en circulation. La marketplace B2B réservée aux opticiens.',
+    annonces: 'Opti-Troc : montures et lots en déstockage, vendus par des opticiens vérifiés.',
+    recherches: 'Opti-Troc : modèle introuvable ? Un confrère l’a. Publiez votre recherche entre opticiens.',
+    tarifs: 'Opti-Troc : tout le métier, sans commission. Un abonnement simple pour revendre entre confrères.',
+    aPropos: 'Opti-Troc : pensé par et pour les opticiens. Une marketplace B2B née du terrain.',
+    contact: 'Opti-Troc : une question ? Écrivez-nous. Réponse rapide, par un vrai interlocuteur.',
+    inscription: 'Opti-Troc : réservez votre place entre confrères. Compte vérifié, accès réservé aux professionnels.',
+  },
 } as const

@@ -25,6 +25,7 @@ export const metadata: Metadata = pageMetadata({
   title: homeMeta.title,
   description: homeMeta.description,
   path: '/',
+  image: 'accueil',
   absoluteTitle: true,
 })
 

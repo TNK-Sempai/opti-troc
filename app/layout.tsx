@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Inter_Tight, IBM_Plex_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, ogImage } from "@/lib/seo";
 import { seoCopy } from "@/lib/copy/seo";
 import CookieConsent from "@/components/CookieConsent";
 import { SignupRefCapture } from "@/components/SignupRefCapture";
@@ -44,8 +44,9 @@ export const metadata: Metadata = {
     siteName: seoCopy.siteName,
     locale: "fr_BE",
     type: "website",
+    images: [ogImage("defaut")],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: [ogImage("defaut")] },
   ...(bingVerification ? { verification: { other: { "msvalidate.01": bingVerification } } } : {}),
 };
 

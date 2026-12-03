@@ -21,6 +21,7 @@ export const metadata: Metadata = pageMetadata({
   title: wantedMeta.title,
   description: wantedMeta.description,
   path: '/want-to-buy',
+  image: 'recherches',
 })
 
 const PLUS = 'M12 5v14M5 12h14'
