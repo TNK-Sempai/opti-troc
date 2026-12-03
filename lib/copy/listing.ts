@@ -30,6 +30,7 @@ export const listingCategoryLabels: Record<string, string> = {
 export const listingTypeLabels: Record<string, string> = {
   unit: 'Unité',
   lot: 'Lot',
+  item: 'Produit',
 }
 
 /** "50 □ 19 · 145", ou ce qui est renseigné. */

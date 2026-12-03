@@ -1,191 +1,63 @@
-'use client';
+'use client'
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-  LayoutDashboard,
-  Users,
-  Mail,
-  LogOut,
-  User,
-  ShieldCheck,
-  ArrowLeftRight,
-  Package,
-} from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { adminNav } from '@/lib/copy/admin'
+import a from './admin.module.css'
 
 interface AdminNavProps {
-  profile: {
-    first_name: string;
-    last_name: string;
-    company_name: string;
-  };
+  /** Comptes en attente de validation (status = pending). */
+  pendingCount: number
+  /** Messages de contact non traités (status = new). */
+  newMessages: number
 }
 
-export function AdminNav({ profile }: AdminNavProps) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [unreadMessages, setUnreadMessages] = useState(0);
+function isActive(pathname: string, href: string) {
+  if (href === '/admin') return pathname === '/admin'
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
 
-  useEffect(() => {
-    async function getUnreadCount() {
-      const supabase = createClient();
-      const { count } = await supabase
-        .from('contact_messages')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'new');
-      setUnreadMessages(count || 0);
-    }
-    getUnreadCount();
-  }, []);
-
-  async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push('/login');
-  }
-
-  const navItems = [
-    {
-      href: '/admin',
-      label: "Vue d'ensemble",
-      icon: LayoutDashboard,
-      badge: null,
-    },
-    {
-      href: '/admin/users',
-      label: 'Utilisateurs',
-      icon: Users,
-      badge: null,
-    },
-    {
-      href: '/admin/messages',
-      label: 'Messages',
-      icon: Mail,
-      badge: unreadMessages > 0 ? unreadMessages : null,
-    },
-    {
-      href: '/admin/listings',
-      label: 'Annonces',
-      icon: Package,
-      badge: null,
-    },
-  ];
+/** Barre du haut de l'administration : symbole, onglets avec nombres réels, retour au site. */
+export function AdminNav({ pendingCount, newMessages }: AdminNavProps) {
+  const pathname = usePathname()
+  const counts: Record<string, number> = { dossiers: pendingCount, messages: newMessages }
 
   return (
-    <header className="bg-pine-teal backdrop-blur-md border-b border-hunter-green sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <ShieldCheck className="w-5 h-5 text-gold" />
-                <h1 className="text-xl font-bold text-white">Panel Admin</h1>
-              </div>
-              <p className="text-xs text-dry-sage">Gestion Opti-Troc</p>
-            </div>
-
-            {/* Navigation */}
-            <nav className="hidden md:flex items-center gap-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  pathname === item.href ||
-                  (item.href !== '/admin' && pathname.startsWith(item.href));
-
-                return (
-                  <Button
-                    key={item.href}
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className={
-                      isActive
-                        ? 'bg-hunter-green text-white hover:bg-fern'
-                        : 'text-dry-sage hover:text-white hover:bg-hunter-green'
-                    }
-                  >
-                    <Link href={item.href}>
-                      <Icon className="w-4 h-4 mr-2" />
-                      {item.label}
-                      {item.badge && (
-                        <Badge className="ml-2 bg-gold text-pine-teal h-5 px-1.5 text-xs font-bold">
-                          {item.badge}
-                        </Badge>
-                      )}
-                    </Link>
-                  </Button>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Switch vers dashboard user */}
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="text-dry-sage hover:text-white hover:bg-hunter-green border-0"
-            >
-              <Link href="/dashboard">
-                <ArrowLeftRight className="w-4 h-4 mr-2" />
-                <span className="hidden md:inline">Mode utilisateur</span>
-              </Link>
-            </Button>
-
-            {/* Menu profil */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-white hover:bg-hunter-green border-0"
-                >
-                  <div className="w-6 h-6 bg-fern rounded-full flex items-center justify-center mr-2">
-                    <User className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="hidden md:inline text-dust-grey">
-                    {profile.first_name} {profile.last_name}
+    <header className={a.bar}>
+      <div className={a.barIn}>
+        <Link href="/admin" className={a.brand} aria-label={adminNav.homeLabel}>
+          <span className={a.brandMark}>
+            <Image src="/opti-troc-symbole-rond.png" alt="" fill sizes="40px" priority />
+          </span>
+          {adminNav.brand}
+        </Link>
+        <nav className={a.tabs} aria-label={adminNav.navLabel}>
+          {adminNav.tabs.map((tab) => {
+            const on = isActive(pathname, tab.href)
+            const n = counts[tab.id] ?? 0
+            return (
+              <Link
+                key={tab.id}
+                href={tab.href}
+                className={`${a.tab} ${on ? a.tabOn : ''}`}
+                aria-current={on ? 'page' : undefined}
+                aria-label={n > 0 ? adminNav.withCount(tab.label, n) : undefined}
+              >
+                {tab.label}
+                {n > 0 && (
+                  <span className={a.tabCount} aria-hidden="true">
+                    {n > 99 ? '99+' : n}
                   </span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <div className="px-2 py-1.5">
-                  <p className="text-sm font-semibold">{profile.company_name}</p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                    <ShieldCheck className="w-3 h-3" />
-                    Administrateur
-                  </p>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard">
-                    <ArrowLeftRight className="w-4 h-4 mr-2" />
-                    Mode utilisateur
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Déconnexion
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
+                )}
+              </Link>
+            )
+          })}
+        </nav>
+        <Link href={adminNav.back.href} className={a.back}>
+          {adminNav.back.label}
+        </Link>
       </div>
     </header>
-  );
+  )
 }

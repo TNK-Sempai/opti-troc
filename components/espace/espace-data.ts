@@ -8,9 +8,10 @@
  */
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
-import { toCard, type HomeListingCard } from '@/components/homepage/home-data'
+import { ITEM_CARD_COLUMNS, toCard, type HomeListingCard } from '@/components/homepage/home-data'
 import { cardTitle } from '@/components/shop/ShopCard'
 import { loadMyWanted } from '@/components/wanted-items/wanted-data'
+import { wantedTitle, type WantedLike } from '@/lib/copy/produits'
 import { ONLINE_STATUS, SOLD_STATUS } from '@/lib/copy/listing-statuses'
 import { daysSince } from '@/lib/copy/espace'
 
@@ -26,6 +27,7 @@ const MY_LISTING_COLUMNS = `
   id, listing_type, sold_at, status, created_at, views_count, contacts_count,
   unit_listings(brand, model, reference, price, state, size_lens, size_bridge, size_temple),
   lot_listings(total_price, description, lot_items(brand, quantity)),
+  item_listings(${ITEM_CARD_COLUMNS}),
   listing_photos(photo_url, is_primary, display_order)
 `
 
@@ -51,10 +53,13 @@ function toMyListing(row: any): MyListing {
   const card = toCard(row)
   const unit = one<{ brand?: string; model?: string; reference?: string | null }>(row.unit_listings)
   const lot = one<{ description?: string | null }>(row.lot_listings)
+  const item = one<{ title?: string; brand?: string | null; model?: string | null }>(row.item_listings)
   const searchText =
     row.listing_type === 'unit'
       ? [unit?.brand, unit?.model, unit?.reference].filter(Boolean).join(' ')
-      : lot?.description ?? ''
+      : row.listing_type === 'item'
+        ? [item?.title, item?.brand, item?.model].filter(Boolean).join(' ')
+        : lot?.description ?? ''
   return {
     card,
     title: cardTitle(card),
@@ -67,7 +72,7 @@ function toMyListing(row: any): MyListing {
 }
 
 /** Toutes les annonces du membre, les plus récentes d'abord. */
-export async function loadMyListings(userId: string, type: 'unit' | 'lot' | null = null): Promise<MyListing[] | null> {
+export async function loadMyListings(userId: string, type: 'unit' | 'lot' | 'item' | null = null): Promise<MyListing[] | null> {
   let query = supabaseAdmin.from('listings').select(MY_LISTING_COLUMNS).eq('user_id', userId)
   if (type) query = query.eq('listing_type', type)
   const { data, error } = await query.order('created_at', { ascending: false })
@@ -181,7 +186,7 @@ async function loadMessages(userId: string): Promise<MessagesSummary> {
     listingIds.length
       ? supabaseAdmin
           .from('listings')
-          .select('id, listing_type, sold_at, unit_listings(brand, model), lot_listings(total_price, lot_items(brand, quantity))')
+          .select(`id, listing_type, sold_at, unit_listings(brand, model), lot_listings(total_price, lot_items(brand, quantity)), item_listings(${ITEM_CARD_COLUMNS})`)
           .in('id', listingIds)
       : Promise.resolve({ data: [], error: null }),
     Promise.all(
@@ -284,7 +289,7 @@ export async function loadOverview(userId: string): Promise<OverviewData> {
     .slice(0, OVERVIEW_STALE)
 
   const activeWanted = wantedItems.filter((w) => w.status === 'active')
-  const nameOf = (w: { brand: string; model: string | null }) => [w.brand, w.model].filter(Boolean).join(' ')
+  const nameOf = (w: WantedLike) => wantedTitle(w)
 
   let wantedUnread: OverviewData['wantedUnread'] = null
   for (const w of activeWanted) {

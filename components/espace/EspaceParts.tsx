@@ -4,6 +4,7 @@
  */
 import Image from 'next/image'
 import { FrameDrawing } from '@/components/brand/FrameDrawing'
+import { ProductIcon } from '@/components/shop/ProductIcon'
 import type { HomeListingCard } from '@/components/homepage/home-data'
 import { shopCopy } from '@/lib/copy/shop'
 import { listingStatusLabel, listingStatusOf, type ListingStatusTone } from '@/lib/copy/listing-statuses'
@@ -54,11 +55,28 @@ export function EspaceIcon({ name, small = false }: { name: EspaceIconName; smal
   )
 }
 
-/** Photo principale, sinon le dessin de monture de la maquette. */
-export function ListingThumb({ photoUrl, dim = false }: { photoUrl: string | null; dim?: boolean }) {
+/** Photo principale, sinon le dessin de monture, ou le pictogramme d'un produit. */
+export function ListingThumb({
+  photoUrl,
+  dim = false,
+  category = null,
+}: {
+  photoUrl: string | null
+  dim?: boolean
+  /** Produit (bloc 13) : catégorie, pour le pictogramme sans photo. */
+  category?: string | null
+}) {
   return (
     <span className={`${e.thumb} ${dim ? e.thumbDim : ''}`}>
-      {photoUrl ? <Image src={photoUrl} alt="" fill sizes="88px" /> : <FrameDrawing />}
+      {photoUrl ? (
+        <Image src={photoUrl} alt="" fill sizes="88px" />
+      ) : category ? (
+        <span className={shop.productMedia}>
+          <ProductIcon category={category} />
+        </span>
+      ) : (
+        <FrameDrawing />
+      )}
     </span>
   )
 }
@@ -86,6 +104,7 @@ export function initialsOf(name: string | null | undefined): string {
 
 /** Calibre d'une monture, ou pièces et références d'un lot. */
 export function listingSpec(card: HomeListingCard): string | null {
+  if (card.type === 'item') return card.itemSpec
   if (card.type === 'lot') return card.lotRefs > 0 ? shopCopy.card.lotSpec(card.lotPieces, card.lotRefs) : null
   return card.calibre
 }

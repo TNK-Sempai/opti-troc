@@ -117,6 +117,7 @@ export function PriceSection({
   option,
   optionLabel,
   optionHint,
+  deliveryOptions = [],
   errors,
 }: {
   n: number
@@ -126,10 +127,13 @@ export function PriceSection({
   price: UseFormRegisterReturn
   description: UseFormRegisterReturn
   descLength: number
-  option: UseFormRegisterReturn
-  optionLabel: string
-  optionHint: string
-  errors: { price?: string; description?: string }
+  /** Option propre au type (vente partielle d'un lot), facultative. */
+  option?: UseFormRegisterReturn
+  optionLabel?: string
+  optionHint?: string
+  /** Remise en main propre et envoi possible (bloc 13), côte à côte. */
+  deliveryOptions?: { field: UseFormRegisterReturn; label: string; hint: string }[]
+  errors: { price?: string; description?: string; delivery?: string }
 }) {
   return (
     <Section n={n} title={c.price.title}>
@@ -175,13 +179,30 @@ export function PriceSection({
         <FieldError message={errors.description} />
       </div>
 
-      <label className={v.checkRow}>
-        <input type="checkbox" {...option} />
-        <span>
-          <b>{optionLabel}</b>
-          <span className={v.hint}>{optionHint}</span>
-        </span>
-      </label>
+      {option && (
+        <label className={v.checkRow}>
+          <input type="checkbox" {...option} />
+          <span>
+            <b>{optionLabel}</b>
+            <span className={v.hint}>{optionHint}</span>
+          </span>
+        </label>
+      )}
+
+      {deliveryOptions.length > 0 && (
+        <div className={v.optionGrid}>
+          {deliveryOptions.map((o) => (
+            <label key={o.label} className={v.checkRow}>
+              <input type="checkbox" {...o.field} />
+              <span>
+                <b>{o.label}</b>
+                <span className={v.hint}>{o.hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+      <FieldError message={errors.delivery} />
     </Section>
   )
 }

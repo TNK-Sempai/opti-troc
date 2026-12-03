@@ -151,7 +151,7 @@ export const overviewCopy = {
     onlineTab: (n: number) => `En ligne · ${n}`,
     soldTab: (n: number) => `Vendues · ${n}`,
     emptyTitle: 'Aucune annonce en ligne',
-    emptyText: 'Publiez une monture ou un lot pour le proposer aux confrères.',
+    emptyText: 'Publiez une monture, un lot ou un produit pour le proposer aux confrères.',
     emptyCta: 'Publier une annonce',
   },
   messages: {

@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import { AdminNav } from '@/components/admin/nav'
+import shop from '@/components/shop/shop.module.css'
+import a from '@/components/admin/admin.module.css'
 
 export default async function AdminLayout({
   children,
@@ -17,7 +19,7 @@ export default async function AdminLayout({
 
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('role, first_name, last_name, company_name')
+    .select('role')
     .eq('id', user.id)
     .single()
 
@@ -25,9 +27,15 @@ export default async function AdminLayout({
     redirect('/dashboard')
   }
 
+  // Nombres réels des onglets, lus après le contrôle d'accès.
+  const [pending, messages] = await Promise.all([
+    supabaseAdmin.from('user_profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabaseAdmin.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+  ])
+
   return (
-    <div className="min-h-screen bg-dust-grey">
-      <AdminNav profile={profile} />
+    <div className={`${shop.page} ${a.root}`}>
+      <AdminNav pendingCount={pending.count ?? 0} newMessages={messages.count ?? 0} />
       <main>{children}</main>
     </div>
   )

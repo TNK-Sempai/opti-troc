@@ -1227,3 +1227,59 @@
     padding: 32px 20px 36px;
   }
 }
+
+/* Produit sans photo (bloc 13) : pictogramme de la catégorie, maquette VendreProduit. */
+.productMedia {
+  position: absolute;
+  inset: 0;
+  background: #efe8da;
+  color: #8b7a55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.productMedia svg {
+  width: 34%;
+  height: 34%;
+}
+
+/* Pastilles de catégories (bloc 13) : défilent en 390 px. */
+.catPills {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.catPills::-webkit-scrollbar {
+  display: none;
+}
+.catPills .chip {
+  flex: none;
+}
+.page .catPills .chip[aria-current='page'] {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #fff;
+}
+@media (max-width: 699.98px) {
+  .catPills {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Fiche produit (bloc 13) : quantité, dernier entretien, péremption. */
+.itemFacts {
+  padding: 4px 18px;
+}
+.itemFacts .specRow {
+  padding: 12px 0;
+  font-size: 15px;
+}
+.itemFacts .specRow + .specRow {
+  border-top: 1px solid var(--rule);
+}

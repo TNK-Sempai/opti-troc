@@ -443,6 +443,13 @@
     align-items: center;
     justify-content: center;
   }
+  /* Espace membre (/dashboard) : le rond aux initiales porte l'état actif. */
+  .ot-nb-avatar-on > span {
+    box-shadow: 0 0 0 2px var(--color-gold);
+  }
+  .ot-nb-links a {
+    white-space: nowrap;
+  }
   .ot-nb-act .ot-nb-menu {
     display: none;
   }

@@ -92,7 +92,7 @@ export const tarifsCopy = {
     included: 'Inclus',
     notIncluded: 'Non inclus',
     rows: [
-      { t: 'Parcourir les annonces', d: 'Montures à l’unité et lots, avec filtres. Prix réservés aux abonnés.', visitor: true },
+      { t: 'Parcourir les annonces', d: 'Montures, lots, accessoires et matériel, avec filtres. Prix réservés aux abonnés.', visitor: true },
       { t: 'Voir les recherches de confrères', d: 'Les modèles demandés en ce moment', visitor: true },
       { t: 'Voir les prix', d: 'Sur la liste et sur chaque fiche', visitor: false },
       { t: 'Contacter un vendeur', d: 'Messagerie intégrée, conversation liée à l’annonce', visitor: false },

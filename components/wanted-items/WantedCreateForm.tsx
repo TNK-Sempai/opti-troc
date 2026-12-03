@@ -4,14 +4,14 @@ import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { wantedDashboardCopy } from '@/lib/copy/wanted'
-import { WantedFields } from './WantedFields'
+import { WantedFields, type WantedDefaults } from './WantedFields'
 import { readWantedForm } from './wanted-fields'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 import w from './wanted.module.css'
 
 /** Création d'une recherche : même logique qu'avant (insertion côté client, statut active), calibre en plus. */
-export function WantedCreateForm() {
+export function WantedCreateForm({ defaults }: { defaults?: WantedDefaults } = {}) {
   const router = useRouter()
   const f = wantedDashboardCopy.form
   const [loading, setLoading] = useState(false)
@@ -66,7 +66,7 @@ export function WantedCreateForm() {
           {f.title}
         </h2>
       </div>
-      <WantedFields idPrefix="new" />
+      <WantedFields idPrefix="new" defaults={defaults} />
       {error && (
         <p className={w.error} role="alert">
           {error}

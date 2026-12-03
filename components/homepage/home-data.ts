@@ -10,6 +10,7 @@ import { getLaunchOfferCounts } from '@/lib/launch-offer'
 import { logError } from '@/lib/logger'
 import { formatCalibre } from '@/lib/copy/listing'
 import { PUBLIC_LIST_STATUSES } from '@/lib/copy/listing-statuses'
+import { itemSpecLine } from '@/lib/product-categories'
 
 /** En dessous, l'accueil reste en état de lancement (pas de rangée d'annonces). */
 export const HOME_LISTINGS_THRESHOLD = 6
@@ -24,7 +25,8 @@ export const SOLD_WINDOW_MS = 48 * 60 * 60 * 1000
 
 export interface HomeListingCard {
   id: string
-  type: 'unit' | 'lot'
+  /** unit : monture ; lot : lot de montures ; item : produit (bloc 13). */
+  type: 'unit' | 'lot' | 'item'
   brand: string | null
   model: string | null
   state: string | null
@@ -41,11 +43,20 @@ export interface HomeListingCard {
   soldAt: string | null
   /** Statut de l'annonce (badge Réservée). */
   status: string | null
+  /** Produit : catégorie (accessoire, entretien, piece, materiel), sinon null. */
+  itemCategory: string | null
+  /** Produit : titre saisi par le vendeur. */
+  itemTitle: string | null
+  /** Produit : ligne d'information (marque, quantité, péremption). */
+  itemSpec: string | null
 }
 
 export interface HomeWantedItem {
   id: string
-  brand: string
+  category: string
+  item_type: string | null
+  title: string | null
+  brand: string | null
   model: string | null
   reference: string | null
   maxPrice: number | null
@@ -63,17 +74,22 @@ export interface HomeData {
   wanted: HomeWantedItem[]
 }
 
+/** Colonnes d'un produit utiles aux cartes (bloc 13). */
+export const ITEM_CARD_COLUMNS =
+  'category, item_type, title, brand, model, year, condition, capacity, quantity, expiry_date, price'
+
 /**
  * Colonnes d'une carte d'annonce (accueil, /shop, fiche). Jamais de nom,
  * d'e-mail ni d'identifiant de vendeur : seulement sa ville et son pays.
  * `inner` transforme une jointure en filtre (seules les annonces qui ont
  * une ligne liée correspondante sont gardées).
  */
-export function listingCardColumns(inner: { unit?: boolean; lot?: boolean } = {}) {
+export function listingCardColumns(inner: { unit?: boolean; lot?: boolean; item?: boolean } = {}) {
   return `
   id, listing_type, status, sold_at,
   unit_listings${inner.unit ? '!inner' : ''}(brand, model, reference, price, state, size_lens, size_bridge, size_temple),
   lot_listings${inner.lot ? '!inner' : ''}(total_price, lot_items(brand, quantity)),
+  item_listings${inner.item ? '!inner' : ''}(${ITEM_CARD_COLUMNS}),
   listing_photos(photo_url, is_primary, display_order),
   user_profiles!listings_user_id_fkey(city, country)
 `
@@ -101,6 +117,30 @@ export function toCard(row: any): HomeListingCard {
   const brands = new Set(items.map((i) => i.brand))
   const isUnit = row.listing_type === 'unit'
 
+  if (row.listing_type === 'item') {
+    const item = one(row.item_listings)
+    return {
+      id: row.id,
+      type: 'item',
+      brand: item?.brand ?? null,
+      model: item?.model ?? null,
+      state: item?.condition ?? null,
+      reference: null,
+      price: item?.price ?? null,
+      calibre: null,
+      lotPieces: 0,
+      lotRefs: 0,
+      photoUrl: photo?.photo_url ?? null,
+      city: seller?.city ?? null,
+      country: seller?.country ?? null,
+      soldAt: row.sold_at ?? null,
+      status: row.status ?? null,
+      itemCategory: item?.category ?? null,
+      itemTitle: item?.title ?? null,
+      itemSpec: item ? itemSpecLine(item) : null,
+    }
+  }
+
   return {
     id: row.id,
     type: isUnit ? 'unit' : 'lot',
@@ -117,6 +157,9 @@ export function toCard(row: any): HomeListingCard {
     country: seller?.country ?? null,
     soldAt: row.sold_at ?? null,
     status: row.status ?? null,
+    itemCategory: null,
+    itemTitle: null,
+    itemSpec: null,
   }
 }
 
@@ -169,7 +212,7 @@ async function loadWanted(): Promise<HomeWantedItem[]> {
   // Ville ou pays du demandeur seulement : jamais son nom ni son entreprise.
   const { data, error } = await supabaseAdmin
     .from('wanted_items')
-    .select('id, brand, model, reference, max_price, user_profiles(city, country)')
+    .select('id, category, item_type, title, brand, model, reference, max_price, user_profiles(city, country)')
     .eq('status', 'active')
     .order('created_at', { ascending: false })
     .limit(WANTED_LIMIT)
@@ -181,6 +224,9 @@ async function loadWanted(): Promise<HomeWantedItem[]> {
     const profile = one(row.user_profiles)
     return {
       id: row.id,
+      category: row.category ?? 'monture',
+      item_type: row.item_type ?? null,
+      title: row.title ?? null,
       brand: row.brand,
       model: row.model,
       reference: row.reference,

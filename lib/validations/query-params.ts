@@ -2,9 +2,9 @@
 // Empêche l'injection de valeurs arbitraires dans les requêtes Supabase
 
 export const VALID_LISTING_STATUS = ['active', 'pending', 'suspended', 'sold'] as const;
-export const VALID_LISTING_TYPES = ['unit', 'lot'] as const;
-export const VALID_USER_STATUS = ['validated', 'pending', 'suspended'] as const;
-export const VALID_MESSAGE_STATUS = ['new', 'read'] as const;
+export const VALID_LISTING_TYPES = ['unit', 'lot', 'item'] as const;
+export const VALID_USER_STATUS = ['validated', 'pending', 'suspended', 'rejected'] as const;
+export const VALID_MESSAGE_STATUS = ['new', 'read', 'replied'] as const;
 
 export type ListingStatus = (typeof VALID_LISTING_STATUS)[number];
 export type ListingType = (typeof VALID_LISTING_TYPES)[number];

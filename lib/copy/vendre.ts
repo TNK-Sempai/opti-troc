@@ -39,8 +39,9 @@ export const vendreCopy = {
   typeLabel: "Type d'annonce",
   typeUnit: 'Une monture',
   typeLot: 'Un lot',
-  unitHeading: 'Vendre une monture',
-  lotHeading: 'Vendre un lot',
+  // Bloc 13 : les 6 tuiles « Que vendez-vous ? » remplacent la bascule Monture / Lot.
+  unitHeading: 'Que vendez-vous ?',
+  lotHeading: 'Que vendez-vous ?',
   editHeading: "Modifier l'annonce",
   required: 'obligatoire',
 

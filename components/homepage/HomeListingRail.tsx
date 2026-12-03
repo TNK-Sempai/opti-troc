@@ -6,6 +6,9 @@ import { RESERVED_STATUS, listingStatusLabel } from '@/lib/copy/listing-statuses
 import type { HomeListingCard } from './home-data'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
+import shop from '@/components/shop/shop.module.css'
+import { ProductIcon } from '@/components/shop/ProductIcon'
+import { itemState } from '@/lib/product-categories'
 
 interface HomeListingRailProps {
   title: string
@@ -18,11 +21,13 @@ interface HomeListingRailProps {
 }
 
 function cardTitle(card: HomeListingCard) {
+  if (card.type === 'item') return card.itemTitle ?? ''
   if (card.type === 'lot') return homeListings.lotTitle(card.brand)
   return [card.brand, card.model].filter(Boolean).join(' ')
 }
 
 function cardSpec(card: HomeListingCard) {
+  if (card.type === 'item') return card.itemSpec
   if (card.type === 'lot') {
     return card.lotRefs > 0 ? homeListings.lotSpec(card.lotPieces, card.lotRefs) : null
   }
@@ -32,6 +37,7 @@ function cardSpec(card: HomeListingCard) {
 function cardBadge(card: HomeListingCard, sold: boolean) {
   if (sold) return homeListings.soldBadge
   if (card.status === RESERVED_STATUS) return listingStatusLabel(RESERVED_STATUS)
+  if (card.type === 'item') return itemState(card.itemCategory, card.state)?.label ?? null
   if (card.type === 'lot') {
     return card.lotPieces > 0 ? `${homeListings.lotBadge} · ${card.lotPieces}` : homeListings.lotBadge
   }
@@ -49,6 +55,10 @@ function CardBody({ card, showPrices, sold }: { card: HomeListingCard; showPrice
       <span className={s.pcMedia}>
         {card.photoUrl ? (
           <Image src={card.photoUrl} alt={title} fill sizes="(max-width: 700px) 76vw, 300px" />
+        ) : card.type === 'item' ? (
+          <span className={shop.productMedia}>
+            <ProductIcon category={card.itemCategory} />
+          </span>
         ) : (
           <span className={s.pcEmpty}>{homeListings.photoMissing}</span>
         )}

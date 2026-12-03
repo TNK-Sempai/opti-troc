@@ -34,6 +34,29 @@ export interface ListingLot {
   total_price: number
   description: string
   allow_partial_sale: boolean | null
+  allow_hand_delivery: boolean | null
+}
+
+/** Produit (bloc 13). */
+export interface ListingItem {
+  category: string
+  item_type: string
+  title: string
+  brand: string | null
+  model: string | null
+  reference: string | null
+  year: number | null
+  condition: string
+  expiry_date: string | null
+  last_service: string | null
+  compatibility: string | null
+  color: string | null
+  capacity: string | null
+  dimensions: string | null
+  quantity: number
+  price: number
+  description: string
+  allow_hand_delivery: boolean | null
 }
 
 export interface ListingPhoto {
@@ -50,8 +73,11 @@ export interface ListingRow {
   status: string
   created_at: string | null
   sold_at: string | null
+  /** Envoi possible par transporteur (bloc 13), toutes les annonces. */
+  allow_shipping: boolean
   unit: ListingUnit | null
   lot: ListingLot | null
+  item: ListingItem | null
   photos: ListingPhoto[]
 }
 
@@ -66,9 +92,10 @@ export const getPublicListing = cache(async (id: string): Promise<ListingRow | n
   const { data, error } = await supabaseAdmin
     .from('listings')
     .select(
-      `id, user_id, listing_type, status, created_at, sold_at,
+      `id, user_id, listing_type, status, created_at, sold_at, allow_shipping,
       unit_listings(brand, model, reference, price, state, category, gender, material, color_frame, description, size_lens, size_bridge, size_temple, allow_hand_delivery),
-      lot_listings(total_price, description, allow_partial_sale),
+      lot_listings(total_price, description, allow_partial_sale, allow_hand_delivery),
+      item_listings(category, item_type, title, brand, model, reference, year, condition, expiry_date, last_service, compatibility, color, capacity, dimensions, quantity, price, description, allow_hand_delivery),
       listing_photos(id, photo_url, is_primary, display_order)`
     )
     .eq('id', id)
@@ -91,8 +118,10 @@ export const getPublicListing = cache(async (id: string): Promise<ListingRow | n
     status: data.status,
     created_at: data.created_at,
     sold_at: data.sold_at,
+    allow_shipping: !!data.allow_shipping,
     unit: one(data.unit_listings) as ListingUnit | null,
     lot: one(data.lot_listings) as ListingLot | null,
+    item: one(data.item_listings) as ListingItem | null,
     photos,
   }
 })
@@ -139,6 +168,25 @@ export async function getLotItems(listingId: string): Promise<LotItem[]> {
  * même marque, sinon du même type.
  */
 export async function getSimilarListings(listing: ListingRow): Promise<HomeListingCard[]> {
+  // Produit (bloc 13) : même catégorie (même type d'abord).
+  if (listing.item) {
+    const base = () =>
+      supabaseAdmin
+        .from('listings')
+        .select(listingCardColumns({ item: true }))
+        .in('status', [...PUBLIC_LIST_STATUSES])
+        .neq('id', listing.id)
+        .eq('item_listings.category', listing.item!.category)
+    const { data: sameType, error: typeError } = await base()
+      .eq('item_listings.item_type', listing.item.item_type)
+      .order('created_at', { ascending: false })
+      .limit(SIMILAR_LIMIT)
+    if (typeError) logError('listing.similarItemType', typeError)
+    if (sameType && sameType.length > 0) return sameType.map(toCard)
+    const { data, error } = await base().order('created_at', { ascending: false }).limit(SIMILAR_LIMIT)
+    if (error) logError('listing.similarItem', error)
+    return (data ?? []).map(toCard)
+  }
   if (listing.unit?.brand) {
     const { data, error } = await supabaseAdmin
       .from('listings')

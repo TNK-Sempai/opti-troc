@@ -19,7 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { LayoutDashboard, Package, Search, Mail, Home, PlusCircle } from "lucide-react"
+import { LayoutDashboard, Package, Search, Mail, Home, PlusCircle, User } from "lucide-react"
 import { LogoutButton } from "@/components/auth/LogoutButton"
 import { brandCopy, headerCopy, isLinkAvailable } from "@/lib/copy/common"
 
@@ -95,6 +95,8 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
   // dans lib/copy/common.ts pour les réactiver.
   const navLinks = (user ? headerCopy.memberLinks : headerCopy.publicLinks).filter(isLinkAvailable)
   const closeMenu = () => setMobileMenuOpen(false)
+  // Espace membre : le rond aux initiales porte l'état actif (anneau doré).
+  const inSpace = isActivePath(pathname, '/dashboard')
   const { account } = headerCopy
 
   const panelLinkClass = (active: boolean) =>
@@ -164,8 +166,9 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="ot-nb-avatar ot-nb-wide"
+                    className={`ot-nb-avatar ot-nb-wide ${inSpace ? 'ot-nb-avatar-on' : ''}`}
                     aria-label={headerCopy.accountMenu(displayName ?? '')}
+                    data-active={inSpace ? 'true' : undefined}
                   >
                     <span>{initials}</span>
                   </button>
@@ -188,14 +191,8 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href={account.wanted.href} className="cursor-pointer">
-                      <Search className="w-4 h-4 mr-2" />
-                      {account.wanted.label}
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
                     <Link href={account.messages.href} className="cursor-pointer flex items-center justify-between">
-                      <span className="flex items-center">
+                      <span className="flex items-center gap-2">
                         <Mail className="w-4 h-4 mr-2" />
                         {account.messages.label}
                       </span>
@@ -204,6 +201,18 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
                           {formatUnread(unreadCount)}
                         </span>
                       )}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href={account.wanted.href} className="cursor-pointer">
+                      <Search className="w-4 h-4 mr-2" />
+                      {account.wanted.label}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href={account.profile.href} className="cursor-pointer">
+                      <User className="w-4 h-4 mr-2" />
+                      {account.profile.label}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -294,33 +303,37 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
                     </Button>
                   </div>
                   <nav className="space-y-1" aria-label={brandCopy.name}>
-                    <Link href={account.dashboard.href} onClick={closeMenu} className={panelLinkClass(false)}>
-                      <LayoutDashboard className="w-5 h-5 text-medium-grey" />
-                      {account.dashboard.label}
-                    </Link>
-                    <Link href={account.listings.href} onClick={closeMenu} className={panelLinkClass(false)}>
-                      <Package className="w-5 h-5 text-medium-grey" />
-                      {account.listings.label}
-                    </Link>
-                    <Link href={account.wanted.href} onClick={closeMenu} className={panelLinkClass(false)}>
-                      <Search className="w-5 h-5 text-medium-grey" />
-                      {account.wanted.label}
-                    </Link>
-                    <Link
-                      href={account.messages.href}
-                      onClick={closeMenu}
-                      className={`${panelLinkClass(false)} justify-between`}
-                    >
-                      <span className="flex items-center gap-3">
-                        <Mail className="w-5 h-5 text-medium-grey" />
-                        {account.messages.label}
-                      </span>
-                      {unreadCount > 0 && (
-                        <span className="min-w-[18px] h-[18px] bg-pine-teal text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
-                          {formatUnread(unreadCount)}
-                        </span>
-                      )}
-                    </Link>
+                    {(
+                      [
+                        [account.dashboard, LayoutDashboard],
+                        [account.listings, Package],
+                        [account.messages, Mail],
+                        [account.wanted, Search],
+                        [account.profile, User],
+                      ] as const
+                    ).map(([link, IconCmp]) => {
+                      const active =
+                        link.href === account.dashboard.href ? pathname === link.href : isActivePath(pathname, link.href)
+                      return (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={closeMenu}
+                          aria-current={active ? 'page' : undefined}
+                          className={`${panelLinkClass(active)} justify-between`}
+                        >
+                          <span className="flex items-center gap-3">
+                            <IconCmp className="w-5 h-5 text-medium-grey" />
+                            {link.label}
+                          </span>
+                          {link.href === account.messages.href && unreadCount > 0 && (
+                            <span className="min-w-[18px] h-[18px] bg-pine-teal text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+                              {formatUnread(unreadCount)}
+                            </span>
+                          )}
+                        </Link>
+                      )
+                    })}
                   </nav>
                   <div className="ot-panel-small mt-3 pt-3 border-t border-light-grey">
                     <LogoutButton />

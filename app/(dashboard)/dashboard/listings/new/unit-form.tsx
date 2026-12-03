@@ -35,6 +35,7 @@ import {
 import { CatalogFound, CatalogSearch, type CatalogPick } from '@/components/vendre/CatalogSearch'
 import { CalibreSection, PriceSection } from '@/components/vendre/ListingSections'
 import { createUnitListing } from './actions'
+import { deliveryCopy } from '@/lib/copy/produits'
 
 interface UnitListingFormProps {
   /** Bascule « Une monture / Un lot ». */
@@ -84,7 +85,8 @@ export default function UnitListingForm({ typeSwitch, sellerCity }: UnitListingF
   const form = useForm<UnitListingForm>({
     resolver: zodResolver(unitListingSchema),
     defaultValues: {
-      allowHandDelivery: false,
+      allowHandDelivery: true,
+      allowShipping: false,
       sizeLens: '',
       sizeBridge: '',
       sizeTemple: '',
@@ -216,6 +218,7 @@ export default function UnitListingForm({ typeSwitch, sellerCity }: UnitListingF
         sizeTemple: data.sizeTemple,
         price: data.price,
         allowHandDelivery: data.allowHandDelivery,
+        allowShipping: data.allowShipping,
         description: data.description,
         photosUrls,
       })
@@ -271,6 +274,7 @@ export default function UnitListingForm({ typeSwitch, sellerCity }: UnitListingF
           sizeTemple: data.sizeTemple,
           price: data.price,
           allowHandDelivery: data.allowHandDelivery,
+          allowShipping: data.allowShipping,
           description: data.description,
           photosUrls,
         },
@@ -304,7 +308,8 @@ export default function UnitListingForm({ typeSwitch, sellerCity }: UnitListingF
   ]
   const pct = readiness(checks)
   // Publier : la validation actuelle doit passer (et le modèle être connu).
-  const canPublish = modelIdentified && unitListingSchema.safeParse(values).success
+  const deliveryOk = !!values.allowHandDelivery || !!values.allowShipping
+  const canPublish = modelIdentified && deliveryOk && unitListingSchema.safeParse(values).success
   const busy = isSubmitting || savingDraft
 
   const title = pick
@@ -475,10 +480,11 @@ export default function UnitListingForm({ typeSwitch, sellerCity }: UnitListingF
         price={form.register('price', { valueAsNumber: true })}
         description={form.register('description')}
         descLength={descLength}
-        option={form.register('allowHandDelivery')}
-        optionLabel={c.price.handDelivery}
-        optionHint={c.price.handDeliveryHint}
-        errors={{ price: errs.price, description: errs.description }}
+        deliveryOptions={[
+          { field: form.register('allowHandDelivery'), label: deliveryCopy.handDelivery, hint: deliveryCopy.handDeliveryHint },
+          { field: form.register('allowShipping'), label: deliveryCopy.shipping, hint: deliveryCopy.shippingHint },
+        ]}
+        errors={{ price: errs.price, description: errs.description, delivery: deliveryOk ? undefined : deliveryCopy.required }}
       />
     </EditorShell>
   )

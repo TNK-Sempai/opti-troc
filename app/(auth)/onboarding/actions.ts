@@ -8,6 +8,7 @@ import { notifyAdminOnboardingCompleted } from '@/lib/notifications/discord'
 import { getLaunchOfferStatus } from '@/lib/launch-offer'
 import { VAT_MENTION, getLaunchOfferEmailText } from '@/lib/pricing'
 import { CURRENT_TERMS_VERSION } from '@/lib/terms'
+import { verifyOfficialDocument } from '@/lib/cloudinary/private-documents'
 
 
 interface OnboardingData {
@@ -16,7 +17,8 @@ interface OnboardingData {
   companyNumber: string
   vatNumber: string
   phone: string
-  officialDocumentUrl: string
+  /** Justificatif privé envoyé avec une signature serveur (bloc 12). */
+  officialDocument: { publicId: string; resourceType: 'image' | 'raw' }
   shopAddress: string
   city: string
   postalCode: string
@@ -50,6 +52,13 @@ export async function completeOnboarding(data: OnboardingData) {
     }
 
     const userId = user.id
+
+    // Justificatif privé (bloc 12) : contrôlé chez Cloudinary avant toute
+    // écriture (dossier attendu, type authenticated, fichier existant).
+    const officialDocument = await verifyOfficialDocument(data.officialDocument)
+    if (!officialDocument) {
+      throw new Error("Le justificatif n'a pas pu être vérifié. Merci de l'envoyer à nouveau.")
+    }
 
     // Mettre à jour le profil avec toutes les infos
     const profileUpdate: Record<string, unknown> = {
@@ -106,7 +115,12 @@ export async function completeOnboarding(data: OnboardingData) {
       .insert({
         user_id: userId,
         document_type: 'official',
-        document_url: data.officialDocumentUrl,
+        // Plus d'URL publique : référence Cloudinary, lue par URL signée.
+        document_url: null,
+        cloudinary_public_id: officialDocument.publicId,
+        cloudinary_resource_type: officialDocument.resourceType,
+        cloudinary_delivery_type: officialDocument.deliveryType,
+        cloudinary_format: officialDocument.format,
         status: 'pending',
       })
 

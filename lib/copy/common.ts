@@ -33,13 +33,15 @@ export const headerCopy = {
     { href: '/want-to-buy', label: 'Recherches' },
     { href: '/tarifs', label: 'Tarifs' },
     { href: '/about', label: 'À propos' },
-    { href: '/contact', label: 'Aide' },
+    { href: '/contact', label: 'Contact' },
   ],
-  /** Liens membre connecté. */
+  /** Liens membre connecté : les mêmes que le visiteur (l'espace est sous le rond aux initiales). */
   memberLinks: [
     { href: '/shop', label: 'Annonces' },
     { href: '/want-to-buy', label: 'Recherches' },
-    { href: '/dashboard', label: 'Mon espace' },
+    { href: '/tarifs', label: 'Tarifs' },
+    { href: '/about', label: 'À propos' },
+    { href: '/contact', label: 'Contact' },
   ],
   search: { href: '/shop', label: 'Rechercher' },
   login: { href: '/login', label: 'Connexion' },
@@ -55,11 +57,14 @@ export const headerCopy = {
   openMenu: 'Ouvrir le menu',
   panelTitle: 'Menu',
   home: { href: '/', label: 'Accueil' },
+  /** Menu du rond aux initiales, dans cet ordre. */
   account: {
-    dashboard: { href: '/dashboard', label: 'Tableau de bord' },
+    dashboard: { href: '/dashboard', label: 'Mon espace' },
     listings: { href: '/dashboard/listings', label: 'Mes annonces' },
-    wanted: { href: '/dashboard/wanted-items', label: 'Mes recherches' },
     messages: { href: '/dashboard/messages', label: 'Messagerie' },
+    wanted: { href: '/dashboard/wanted-items', label: 'Mes recherches' },
+    profile: { href: '/dashboard/profil', label: 'Profil et abonnement' },
+    logout: 'Se déconnecter',
   },
 } as const
 

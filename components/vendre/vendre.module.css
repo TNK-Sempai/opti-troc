@@ -953,3 +953,146 @@
     transition: none;
   }
 }
+
+/* Remise en main propre et envoi possible (bloc 13) : deux cases côte à côte. */
+.optionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 699.98px) {
+  .optionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Produits (bloc 13) : maquette VendreProduit ---------- */
+.previewMedia .previewCat.previewCat {
+  left: auto;
+  right: 10px;
+}
+.catGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.cat {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--rule);
+  background: #fff;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  min-height: 72px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.cat:hover {
+  border-color: var(--rule-2);
+}
+.cat:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.cat input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.catOn,
+.catOn:hover {
+  border-color: var(--pine);
+  background: #f1f4f1;
+}
+.catIc {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--well);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--pine);
+}
+.catIc svg {
+  width: 24px;
+  height: 24px;
+}
+.catOn .catIc {
+  background: var(--pine);
+  color: #fff;
+}
+.catT {
+  display: block;
+  font-weight: 600;
+}
+.chipRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.typeChip {
+  height: 38px;
+}
+.qtyField {
+  width: 140px;
+}
+.priceRow .qtyInput {
+  height: 58px;
+  font-size: 20px;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+.priceRow {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.priceRowHint {
+  padding-bottom: 10px;
+  max-width: 280px;
+}
+.narrowField {
+  max-width: 320px;
+}
+@media (max-width: 899.98px) {
+  .catGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat {
+    transition: none;
+  }
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* États des produits : 3 cartes par ligne (maquette VendreProduit). */
+.states.states3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 699.98px) {
+  .states.states3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cat > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { logError } from '@/lib/logger'
-import { toCard } from '@/components/homepage/home-data'
+import { ITEM_CARD_COLUMNS, toCard } from '@/components/homepage/home-data'
 import { cardTitle } from '@/components/shop/ShopCard'
 import { listingSpec } from '@/components/espace/EspaceParts'
 import { wantedTitleFromSubject } from '@/lib/copy/messagerie'
@@ -69,6 +69,7 @@ export async function GET() {
           id, user_id, listing_type, status, sold_at,
           unit_listings (brand, model, reference, price, state, size_lens, size_bridge, size_temple),
           lot_listings (total_price, lot_items (brand, quantity)),
+          item_listings (${ITEM_CARD_COLUMNS}),
           listing_photos (photo_url, is_primary, display_order)
         `)
         .in('id', listingIds)

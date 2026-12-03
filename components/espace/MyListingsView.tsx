@@ -31,7 +31,7 @@ export interface MyListingsViewProps {
   all: MyListing[]
   params: MyListingsParams
   /** Filtre par type accepté dans l'URL (comportement existant). */
-  type: 'unit' | 'lot' | null
+  type: 'unit' | 'lot' | 'item' | null
   subscriptionActive: boolean
   paymentPastDue: boolean
 }
@@ -208,7 +208,7 @@ export function MyListingsView({ all, params, type, subscriptionActive, paymentP
                   const spec = listingSpec(l.card)
                   return (
                     <li key={l.card.id} className={e.tr}>
-                      <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} />
+                      <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} category={l.card.itemCategory} />
                       <span className={e.cMain}>
                         <Link href={`/dashboard/listings/${l.card.id}`} className={e.rowTitle}>
                           {l.title}

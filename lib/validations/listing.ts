@@ -33,6 +33,8 @@ export const unitListingSchema = z.object({
   // Contenu
   description: z.string().min(20).max(2000),
   allowHandDelivery: z.boolean(),
+  /** Envoi possible (bloc 13). Remise ou envoi : contrôlé par le formulaire et le serveur. */
+  allowShipping: z.boolean(),
   
   // Photos (1 à 5)
   photos: z.array(z.instanceof(File)).min(1).max(5),
@@ -45,6 +47,9 @@ export const lotListingSchema = z.object({
   totalPrice: z.number().positive().max(999999.99),
   description: z.string().min(20).max(2000),
   allowPartialSale: z.boolean(),
+  /** Remise en main propre et envoi possible (bloc 13). */
+  allowHandDelivery: z.boolean(),
+  allowShipping: z.boolean(),
   
   // Items du lot (min 1)
   items: z.array(

@@ -13,6 +13,7 @@ import {
   type OnboardingShopForm,
 } from '@/lib/validations/auth'
 import { uploadFileToCloudinary, uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
+import { uploadOfficialDocument } from '@/lib/cloudinary/private-upload'
 import { event as gtagEvent } from '@/lib/gtag' // <-- import GA4 helper
 import { authCommon, companyIdByCountry, onboardingCopy, onboardingCountries } from '@/lib/copy/auth'
 import { AlertBox, AuthIcon, FormError, SignupShell } from '@/components/auth/AuthParts'
@@ -94,10 +95,8 @@ export function OnboardingForm() {
     try {
       // 1. Upload document officiel
       setError(c.progress.document)
-      const officialDocUrl = await uploadFileToCloudinary(
-        formData.step1.officialDocument,
-        'opti-troc/pending-validation/documents'
-      )
+      // Envoi signé, fichier privé (bloc 12) : aucune URL publique.
+      const officialDocument = await uploadOfficialDocument(formData.step1.officialDocument)
 
       // 2. Upload logo
       setError(c.progress.logo)
@@ -125,7 +124,7 @@ export function OnboardingForm() {
         companyNumber: formData.step1.companyNumber,
         vatNumber: formData.step1.vatNumber,
         phone: formData.step1.phone,
-        officialDocumentUrl: officialDocUrl.url,
+        officialDocument,
         shopAddress: data.shopAddress,
         city: data.city,
         postalCode: data.postalCode,

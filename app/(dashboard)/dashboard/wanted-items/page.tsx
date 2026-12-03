@@ -8,6 +8,9 @@ import { wantedCalibre, wantedDashboardCopy as c } from '@/lib/copy/wanted'
 import { loadMyWanted } from '@/components/wanted-items/wanted-data'
 import { WantedCreateForm } from '@/components/wanted-items/WantedCreateForm'
 import { MyWantedItem } from '@/components/wanted-items/MyWantedItem'
+import { parseWantedPrefill } from '@/lib/wanted-prefill'
+import { loginHref } from '@/lib/safe-redirect'
+import { wantedProductLine, wantedTitle } from '@/lib/copy/produits'
 import { ShopCard } from '@/components/shop/ShopCard'
 import { PathIcon } from '@/components/pages/PathIcon'
 import s from '@/components/shop/shop.module.css'
@@ -22,14 +25,21 @@ export const metadata: Metadata = {
 
 const PLUS = 'M12 5v14M5 12h14'
 
-export default async function DashboardWantedItemsPage() {
+export default async function DashboardWantedItemsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  // Formulaire prérempli depuis une fiche vendue (bloc 13) : rien n'est
+  // enregistré sans clic sur Publier.
+  const prefill = parseWantedPrefill(await searchParams)
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/login?redirect=/dashboard/wanted-items')
+    redirect(loginHref('/dashboard/wanted-items'))
   }
 
   // L'état lu / non lu est lu d'abord : la marque Nouveau reste visible sur
@@ -71,8 +81,9 @@ export default async function DashboardWantedItemsPage() {
             ) : (
               <ul className={w.mineList}>
                 {items.map((item, index) => {
-                  const title = [item.brand, item.model].filter(Boolean).join(' ')
+                  const title = wantedTitle(item)
                   const spec = [
+                    wantedProductLine(item),
                     item.reference,
                     wantedCalibre(item.size_lens, item.size_bridge, item.size_temple),
                     `${c.budget} ${item.max_price != null ? euros(Number(item.max_price)) : c.noBudget}`,
@@ -106,7 +117,7 @@ export default async function DashboardWantedItemsPage() {
             )}
           </section>
 
-          <WantedCreateForm />
+          <WantedCreateForm defaults={prefill ?? undefined} />
         </div>
       </div>
     </div>

@@ -10,6 +10,7 @@ import { AlertBox, AuthIcon, FormError, SignupShell } from '@/components/auth/Au
 import shop from '@/components/shop/shop.module.css';
 import a from '@/components/auth/auth.module.css';
 import { registerSimple } from './simple-actions';
+import { readSignupRef } from '@/components/SignupRefCapture';
 
 export function RegisterForm() {
   const router = useRouter();
@@ -27,7 +28,8 @@ export function RegisterForm() {
     setError(null);
 
     try {
-      const result = await registerSimple(data);
+      // Source du salon (?ref=), gardée dans l'onglet ; contrôlée côté serveur.
+      const result = await registerSimple(data, readSignupRef());
 
       if (!result.success) {
         throw new Error(result.error);

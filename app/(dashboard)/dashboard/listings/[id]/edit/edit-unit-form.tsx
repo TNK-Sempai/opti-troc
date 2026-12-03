@@ -28,6 +28,7 @@ import {
   useFirstPhoto,
 } from '@/components/vendre/VendreParts'
 import { CalibreSection, PriceSection } from '@/components/vendre/ListingSections'
+import { deliveryCopy } from '@/lib/copy/produits'
 import { publishDraftListing, updateUnitListing } from './actions'
 
 const editUnitSchema = z.object({
@@ -46,6 +47,8 @@ const editUnitSchema = z.object({
   price: z.number().positive().max(999999.99),
   description: z.string().min(20).max(2000),
   allowHandDelivery: z.boolean(),
+  /** Envoi possible (bloc 13). */
+  allowShipping: z.boolean(),
   newPhotos: z.array(z.instanceof(File)).max(5).optional(),
 })
 
@@ -62,7 +65,7 @@ interface ExistingPhoto {
 }
 
 interface EditUnitListingFormProps {
-  listing: { id: string; status: string }
+  listing: { id: string; status: string; allow_shipping?: boolean | null }
   details: {
     brand: string | null
     model: string | null
@@ -111,6 +114,7 @@ export default function EditUnitListingForm({ listing, details, photos, sellerCi
       sizeTemple: details.size_temple || '',
       price: parseFloat(String(details.price)),
       allowHandDelivery: details.allow_hand_delivery || false,
+      allowShipping: listing.allow_shipping || false,
       description: details.description || '',
       newPhotos: [],
     },
@@ -146,6 +150,7 @@ export default function EditUnitListingForm({ listing, details, photos, sellerCi
       sizeTemple: data.sizeTemple,
       price: data.price,
       allowHandDelivery: data.allowHandDelivery,
+      allowShipping: data.allowShipping,
       description: data.description,
       existingPhotoIds: existingPhotos.map((p) => p.id),
       newPhotosUrls,
@@ -214,7 +219,8 @@ export default function EditUnitListingForm({ listing, details, photos, sellerCi
   ]
   const pct = readiness(checks)
   // Publier un brouillon : validation complète et au moins une photo.
-  const canPublishDraft = editUnitSchema.safeParse(values).success && photoCount > 0
+  const deliveryOk = !!values.allowHandDelivery || !!values.allowShipping
+  const canPublishDraft = editUnitSchema.safeParse(values).success && photoCount > 0 && deliveryOk
   const busy = isSubmitting || savingDraft
   const title = [values.brand, values.model].filter(Boolean).join(' ') || c.preview.untitled
   const firstPhoto = useFirstPhoto(existingPhotos, newPhotos)
@@ -238,7 +244,7 @@ export default function EditUnitListingForm({ listing, details, photos, sellerCi
     <button
       type="submit"
       className={`${shop.btn} ${shop.btnGold} ${block ? `${shop.btnLg} ${shop.btnBlock}` : ''}`}
-      disabled={busy || (isDraft && !canPublishDraft)}
+      disabled={busy || (isDraft ? !canPublishDraft : !deliveryOk)}
       aria-busy={isSubmitting}
     >
       {isSubmitting ? progress ?? c.saving : block ? mainLabel : isDraft ? c.publishShort : c.saveChanges}
@@ -372,10 +378,11 @@ export default function EditUnitListingForm({ listing, details, photos, sellerCi
         price={form.register('price', { valueAsNumber: true })}
         description={form.register('description')}
         descLength={descLength}
-        option={form.register('allowHandDelivery')}
-        optionLabel={c.price.handDelivery}
-        optionHint={c.price.handDeliveryHint}
-        errors={{ price: errs.price, description: errs.description }}
+        deliveryOptions={[
+          { field: form.register('allowHandDelivery'), label: deliveryCopy.handDelivery, hint: deliveryCopy.handDeliveryHint },
+          { field: form.register('allowShipping'), label: deliveryCopy.shipping, hint: deliveryCopy.shippingHint },
+        ]}
+        errors={{ price: errs.price, description: errs.description, delivery: deliveryOk ? undefined : deliveryCopy.required }}
       />
     </EditorShell>
   )

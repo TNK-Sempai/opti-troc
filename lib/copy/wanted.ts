@@ -7,7 +7,7 @@
 export const wantedMeta = {
   title: 'Recherches de confrères | Opti-Troc',
   description:
-    'Les modèles de montures recherchés par des opticiens vérifiés. Vous l’avez en stock ? Répondez au confrère depuis la messagerie.',
+    'Les montures et produits recherchés par des opticiens vérifiés. Vous l’avez en stock ? Répondez au confrère depuis la messagerie.',
 } as const
 
 /** "il y a 2 h", "hier", "il y a 3 j", sinon la date. */
@@ -33,7 +33,7 @@ export function wantedCalibre(lens?: number | null, bridge?: number | null, temp
 
 export const wantedPublicCopy = {
   eyebrow: 'Recherches de confrères',
-  title: 'Modèles de montures recherchés par des opticiens.',
+  title: 'Montures et produits recherchés par des opticiens.',
   lead:
     'Si l’un de ces modèles dort dans votre stock, répondez : le confrère est prévenu par e-mail et la conversation s’ouvre dans la messagerie.',
   publishTitle: 'Un client attend un modèle introuvable ?',
@@ -126,6 +126,10 @@ export const wantedAlertCopy = {
   subject: 'Une annonce correspond à votre recherche',
   title: 'Une annonce correspond à votre recherche',
   intro: 'Un confrère vient de publier une monture qui correspond à l’une de vos recherches sur Opti-Troc.',
+  /** Produit (bloc 13). */
+  introItem: 'Un confrère vient de publier un produit qui correspond à l’une de vos recherches sur Opti-Troc.',
+  categoryType: 'Catégorie · type',
+  itemTitle: 'Annonce',
   brand: 'Marque',
   model: 'Modèle',
   calibre: 'Calibre',

@@ -3,6 +3,7 @@ import { Inter, Inter_Tight, IBM_Plex_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
+import { SignupRefCapture } from "@/components/SignupRefCapture";
 
 // Texte courant
 const inter = Inter({
@@ -45,6 +46,7 @@ export default function RootLayout({
     >
       <body className="font-sans">
         {children}
+        <SignupRefCapture />
         <CookieConsent />
         <SpeedInsights />
       </body>

@@ -18,6 +18,9 @@ import { OwnerStatusActions } from '@/components/marketplace/OwnerStatusActions'
 import { EspaceIcon, ListingStatusBadge } from '@/components/espace/EspaceParts'
 import { DeleteListingButton } from '@/components/espace/DeleteListingButton'
 import { Icon } from '@/components/shop/ShopIcons'
+import { ProductIcon } from '@/components/shop/ProductIcon'
+import { SHIPPING_LINE, productPageCopy } from '@/lib/copy/produits'
+import { formatExpiry, itemSpecLine, itemState, itemTypeLabel, offerCategoryLabel } from '@/lib/product-categories'
 import s from '@/components/shop/shop.module.css'
 import e from '@/components/espace/espace.module.css'
 
@@ -49,6 +52,28 @@ interface LotDetails {
   total_price: number | string
   allow_partial_sale: boolean | null
   description: string
+}
+
+/** Produit (bloc 13). */
+interface ItemDetails {
+  category: string
+  item_type: string
+  title: string
+  brand: string | null
+  model: string | null
+  reference: string | null
+  year: number | null
+  condition: string
+  expiry_date: string | null
+  last_service: string | null
+  compatibility: string | null
+  color: string | null
+  capacity: string | null
+  dimensions: string | null
+  quantity: number
+  price: number | string
+  description: string
+  allow_hand_delivery: boolean | null
 }
 
 interface LotItem {
@@ -88,8 +113,16 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
   let unit: UnitDetails | null = null
   let lot: LotDetails | null = null
   let lotItems: LotItem[] = []
+  let item: ItemDetails | null = null
 
-  if (listing.listing_type === 'unit') {
+  if (listing.listing_type === 'item') {
+    const { data } = await supabase
+      .from('item_listings')
+      .select('*')
+      .eq('listing_id', id)
+      .single()
+    item = data as ItemDetails | null
+  } else if (listing.listing_type === 'unit') {
     const { data } = await supabase
       .from('unit_listings')
       .select('*')
@@ -113,21 +146,45 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
     lotItems = (items as LotItem[] | null) ?? []
   }
 
-  if (!unit && !lot) notFound()
+  if (!unit && !lot && !item) notFound()
 
   const lotBrands = new Set(lotItems.map((i) => i.brand))
-  const title = unit
+  const title = item
+    ? item.title
+    : unit
     ? `${unit.brand} ${unit.model}`.trim()
     : listingCopy.lotTitle(lotBrands.size === 1 ? [...lotBrands][0] : null)
   const calibre = unit ? formatCalibre(unit.size_lens, unit.size_bridge, unit.size_temple) : null
-  const price = unit ? Number(unit.price) : Number(lot?.total_price)
-  const subline = unit
+  const price = item ? Number(item.price) : unit ? Number(unit.price) : Number(lot?.total_price)
+  const subline = item
+    ? itemSpecLine({ ...item, year: item.year }) ?? ''
+    : unit
     ? [unit.reference, calibre].filter(Boolean).join(' · ')
     : lotItems.length > 0
       ? shopCopy.card.lotSpec(lotItems.reduce((n, i) => n + (i.quantity ?? 0), 0), lotItems.length)
       : ''
 
-  const specs: { k: string; v: string; mono?: boolean }[] = unit
+  const ps = productPageCopy.specs
+  const state = item ? itemState(item.category, item.condition) : null
+  const specs: { k: string; v: string; mono?: boolean }[] = item
+    ? [
+        {
+          k: ps.categoryType,
+          v: [offerCategoryLabel(item.category), itemTypeLabel(item.category, item.item_type)].filter(Boolean).join(' · '),
+        },
+        ...(item.brand || item.model ? [{ k: ps.brandModel, v: [item.brand, item.model].filter(Boolean).join(' ') }] : []),
+        ...(item.reference ? [{ k: ps.reference, v: item.reference, mono: true }] : []),
+        ...(item.year ? [{ k: ps.year, v: String(item.year), mono: true }] : []),
+        ...(item.color ? [{ k: ps.color, v: item.color }] : []),
+        ...(item.capacity ? [{ k: ps.capacity, v: item.capacity }] : []),
+        ...(item.dimensions ? [{ k: ps.dimensions, v: item.dimensions }] : []),
+        ...(item.compatibility ? [{ k: ps.compatibility, v: item.compatibility }] : []),
+        ...(state ? [{ k: ps.state, v: productPageCopy.stateWithDefinition(state.label, state.definition) }] : []),
+        ...(item.last_service ? [{ k: ps.lastService, v: item.last_service }] : []),
+        ...(formatExpiry(item.expiry_date) ? [{ k: ps.expiry, v: formatExpiry(item.expiry_date)!, mono: true }] : []),
+        { k: ps.quantity, v: String(item.quantity), mono: true },
+      ]
+    : unit
     ? [
         { k: c.brand, v: unit.brand },
         { k: c.model, v: unit.model },
@@ -142,7 +199,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
       ]
     : []
 
-  const description = unit?.description || lot?.description
+  const description = unit?.description || lot?.description || item?.description
 
   return (
     <div className={s.page}>
@@ -156,7 +213,17 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
 
         <div className={s.product}>
           <div className={s.aMedia}>
-            <ListingGallery title={title} photos={photos ?? []} />
+            <ListingGallery
+              title={title}
+              photos={photos ?? []}
+              fallback={
+                item ? (
+                  <span className={s.productMedia}>
+                    <ProductIcon category={item.category} />
+                  </span>
+                ) : undefined
+              }
+            />
           </div>
 
           <aside className={s.aBuy}>
@@ -164,6 +231,8 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               <div className={s.badges}>
                 <ListingStatusBadge status={listing.status} />
                 {unit && listingStateLabels[unit.state] && <span className={s.badge}>{listingStateLabels[unit.state]}</span>}
+                {state && <span className={s.badge}>{state.label}</span>}
+                {item && <span className={s.badge}>{offerCategoryLabel(item.category)}</span>}
               </div>
               <h1 className={`${s.h1} ${s.productTitle}`}>{title}</h1>
               {subline && <div className={s.subline}>{subline}</div>}
@@ -203,7 +272,8 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                   <b>{formatShortDate(listing.created_at)}</b>
                 </span>
               )}
-              {unit?.allow_hand_delivery && <span className={e.hint}>{c.handDelivery}</span>}
+              {(unit?.allow_hand_delivery || item?.allow_hand_delivery) && <span className={e.hint}>{c.handDelivery}</span>}
+              {listing.allow_shipping && <span className={e.hint}>{SHIPPING_LINE}</span>}
               {lot?.allow_partial_sale && <span className={e.hint}>{c.partialSale}</span>}
             </div>
           </aside>

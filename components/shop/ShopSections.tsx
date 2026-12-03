@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
 import { listingCategoryLabels, listingGenderLabels, listingStateLabels, listingTypeLabels } from '@/lib/copy/listing'
 import { shopCopy } from '@/lib/copy/shop'
+import { OFFER_CATEGORIES, isItemCategory, offerCategoryLabel, type OfferCategoryKey } from '@/lib/product-categories'
 import type { HomeListingCard } from '@/components/homepage/home-data'
 import type { ShopFilters } from './shop-data'
 import { ShopCard } from './ShopCard'
@@ -18,6 +19,7 @@ export function shopHref(f: ShopFilters, overrides: Record<string, string | null
     model: f.model,
     gender: f.gender,
     category: f.category,
+    categorie: f.itemCategory,
     state: f.state,
     minPrice: f.minPrice !== null ? String(f.minPrice) : null,
     maxPrice: f.maxPrice !== null ? String(f.maxPrice) : null,
@@ -32,6 +34,66 @@ export function shopHref(f: ShopFilters, overrides: Record<string, string | null
   return query ? `/shop?${query}` : '/shop'
 }
 
+/** Catégorie affichée par les pastilles, d'après les filtres. */
+export function currentOfferCategory(f: ShopFilters | null): OfferCategoryKey | null {
+  if (!f) return null
+  if (f.itemCategory) return f.itemCategory
+  if (f.type === 'unit') return 'monture'
+  if (f.type === 'lot') return 'lot'
+  return null
+}
+
+/** Filtres propres aux montures, retirés quand on change de catégorie. */
+const UNIT_ONLY_RESET = { brand: null, model: null, gender: null, category: null, state: null }
+
+function categoryParams(key: OfferCategoryKey | null): Record<string, string | null> {
+  if (key === 'monture') return { type: 'unit', categorie: null }
+  if (key === 'lot') return { type: 'lot', categorie: null, ...UNIT_ONLY_RESET }
+  if (key && isItemCategory(key)) return { type: 'item', categorie: key, ...UNIT_ONLY_RESET }
+  return { type: null, categorie: null, ...UNIT_ONLY_RESET }
+}
+
+/** Pastilles Tout, Montures, Lots, Accessoires, Entretien, Pièces détachées, Matériel. */
+export function CategoryPills({ filters }: { filters: ShopFilters | null }) {
+  const current = currentOfferCategory(filters)
+  const href = (key: OfferCategoryKey | null) =>
+    filters ? shopHref(filters, { ...categoryParams(key), page: null }) : shopHref(EMPTY_FILTERS, categoryParams(key))
+  return (
+    <nav aria-label={shopCopy.categories.label} className={s.catPills}>
+      <Link href={href(null)} className={s.chip} aria-current={current === null ? 'page' : undefined} scroll={false}>
+        {shopCopy.categories.all}
+      </Link>
+      {OFFER_CATEGORIES.map((c) => (
+        <Link
+          key={c.key}
+          href={href(c.key)}
+          className={s.chip}
+          aria-current={current === c.key ? 'page' : undefined}
+          scroll={false}
+        >
+          {c.pill}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+const EMPTY_FILTERS: ShopFilters = {
+  search: null,
+  type: null,
+  itemCategory: null,
+  brand: null,
+  model: null,
+  gender: null,
+  category: null,
+  state: null,
+  minPrice: null,
+  maxPrice: null,
+  sort: 'recent',
+  view: 'grid',
+  page: 1,
+}
+
 export function ShopSearchForm({ filters }: { filters: ShopFilters | null }) {
   // Les autres filtres sont gardés en champs cachés : la recherche s'y ajoute.
   const keep: [string, string | null][] = filters
@@ -41,6 +103,7 @@ export function ShopSearchForm({ filters }: { filters: ShopFilters | null }) {
         ['model', filters.model],
         ['gender', filters.gender],
         ['category', filters.category],
+        ['categorie', filters.itemCategory],
         ['state', filters.state],
         ['minPrice', filters.minPrice !== null ? String(filters.minPrice) : null],
         ['maxPrice', filters.maxPrice !== null ? String(filters.maxPrice) : null],
@@ -69,7 +132,11 @@ export function ActiveChips({ filters }: { filters: ShopFilters }) {
   const { chips } = shopCopy
   const items: { key: string; label: string; remove: Record<string, null> }[] = []
   if (filters.search) items.push({ key: 'search', label: chips.search(filters.search), remove: { search: null } })
-  if (filters.type) items.push({ key: 'type', label: listingTypeLabels[filters.type], remove: { type: null } })
+  if (filters.type) {
+    // Produit : la catégorie (Accessoires...) plutôt que « Produit ».
+    const label = (filters.itemCategory && offerCategoryLabel(filters.itemCategory)) || listingTypeLabels[filters.type]
+    items.push({ key: 'type', label, remove: { type: null, categorie: null } })
+  }
   if (filters.brand) items.push({ key: 'brand', label: filters.brand, remove: { brand: null, model: null } })
   if (filters.model) items.push({ key: 'model', label: filters.model, remove: { model: null } })
   if (filters.category) {

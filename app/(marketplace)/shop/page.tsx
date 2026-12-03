@@ -15,6 +15,7 @@ import {
 } from '@/components/shop/shop-data'
 import {
   ActiveChips,
+  CategoryPills,
   CardGrid,
   CardRows,
   LaunchBox,
@@ -25,6 +26,7 @@ import {
 } from '@/components/shop/ShopSections'
 import { ShopFilterAside, ShopFilters, SortSelect, ViewToggle } from '@/components/shop/ShopControls'
 import { Icon } from '@/components/shop/ShopIcons'
+import { offerCategoryLabel } from '@/lib/product-categories'
 import s from '@/components/shop/shop.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -42,6 +44,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const showPrices = validatedUser?.isValidated ?? false
   // Même seuil que l'accueil : sous 6 annonces actives, état de lancement.
   const launch = totalActive < SHOP_LISTINGS_THRESHOLD
+  const title = shopCopy.title(filters.category, filters.type, offerCategoryLabel(filters.itemCategory))
 
   const crumbs = (
     <nav aria-label={shopCopy.breadcrumbLabel} className={`${s.crumbs} ${s.mHide}`}>
@@ -59,10 +62,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {crumbs}
           <div className={s.head}>
             <div>
-              <h1 className={`${s.h1} ${s.title}`}>{shopCopy.title(null)}</h1>
+              <h1 className={`${s.h1} ${s.title}`}>{title}</h1>
               <p className={`${s.muted} ${s.subtitle}`}>{shopCopy.subtitle}</p>
             </div>
           </div>
+          <CategoryPills filters={filters} />
           <ShopSearchForm filters={null} />
           {cards.length > 0 && <CardGrid cards={cards} showPrices={showPrices} className={s.launchGrid} from="/shop" />}
           <LaunchBox />
@@ -94,7 +98,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         {crumbs}
         <div className={s.head}>
           <div>
-            <h1 className={`${s.h1} ${s.title}`}>{shopCopy.title(filters.category)}</h1>
+            <h1 className={`${s.h1} ${s.title}`}>{title}</h1>
             <p className={`${s.muted} ${s.subtitle}`}>{shopCopy.subtitle}</p>
           </div>
           <div className={`${s.controls} ${s.tHide}`}>
@@ -103,6 +107,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           </div>
         </div>
 
+        <CategoryPills filters={filters} />
         <ShopFilters
           brands={brands}
           values={filterValues}

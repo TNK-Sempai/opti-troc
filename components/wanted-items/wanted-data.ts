@@ -16,7 +16,11 @@ const MAX_PAGES = 20
 
 export interface PublicWantedItem {
   id: string
-  brand: string
+  /** Bloc 13 : monture, ou catégorie de produit avec type et titre. */
+  category: string
+  itemType: string | null
+  title: string | null
+  brand: string | null
   model: string | null
   reference: string | null
   description: string | null
@@ -61,7 +65,7 @@ export async function loadPublicWanted(
   const { data, error, count } = await supabaseAdmin
     .from('wanted_items')
     .select(
-      'id, user_id, brand, model, reference, description, max_price, size_lens, size_bridge, size_temple, created_at, user_profiles(city, country)',
+      'id, user_id, category, item_type, title, brand, model, reference, description, max_price, size_lens, size_bridge, size_temple, created_at, user_profiles(city, country)',
       { count: 'exact' }
     )
     .eq('status', 'active')
@@ -75,6 +79,9 @@ export async function loadPublicWanted(
     const profile = one<{ city: string | null; country: string | null }>(row.user_profiles)
     return {
       id: row.id,
+      category: row.category ?? 'monture',
+      itemType: row.item_type ?? null,
+      title: row.title ?? null,
       brand: row.brand,
       model: row.model,
       reference: row.reference,
@@ -94,7 +101,10 @@ export async function loadPublicWanted(
 
 export interface MyWantedItem {
   id: string
-  brand: string
+  category: string
+  item_type: string | null
+  title: string | null
+  brand: string | null
   model: string | null
   reference: string | null
   description: string | null
@@ -116,7 +126,7 @@ export interface MyWantedItem {
 export async function loadMyWanted(userId: string): Promise<MyWantedItem[]> {
   const { data: items, error } = await supabaseAdmin
     .from('wanted_items')
-    .select('id, brand, model, reference, description, max_price, size_lens, size_bridge, size_temple, status, created_at')
+    .select('id, category, item_type, title, brand, model, reference, description, max_price, size_lens, size_bridge, size_temple, status, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) {

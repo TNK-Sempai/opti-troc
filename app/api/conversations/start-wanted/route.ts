@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
     const { data: wantedItem, error: wantedItemError } = await admin
       .from('wanted_items')
-      .select('id, user_id, brand, model, reference')
+      .select('id, user_id, brand, model, reference, title')
       .eq('id', wantedItemId)
       .single()
 
@@ -38,7 +38,8 @@ export async function POST(request: NextRequest) {
     }
 
     const recipientId = wantedItem.user_id
-    const itemTitle = [wantedItem.brand, wantedItem.model, wantedItem.reference]
+    // Produit (bloc 13) : le titre de la recherche ; monture : marque, modèle, référence.
+    const itemTitle = wantedItem.title?.trim() || [wantedItem.brand, wantedItem.model, wantedItem.reference]
       .filter(Boolean)
       .join(' ')
     const subject = `Recherche: ${itemTitle}`

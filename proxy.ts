@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { loginHref } from '@/lib/safe-redirect'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { canAccessApp } from '@/lib/subscription'
@@ -65,8 +66,9 @@ export async function proxy(request: NextRequest) {
   }
 
   // Si pas connecté → Login
+  // Adresse complète demandée (chemin et paramètres), pour y revenir après la connexion.
   if (!user && !pathname.startsWith('/login')) {
-    return redirectTo('/login')
+    return redirectTo(loginHref(`${pathname}${request.nextUrl.search}`))
   }
 
   // Si connecté, vérifier le statut et le rôle

@@ -24,7 +24,7 @@ export const notFoundCopy = {
   shop: { href: '/shop', label: 'Retour aux annonces' },
   home: { href: '/', label: 'Accueil' },
   search: {
-    label: 'Rechercher une monture',
+    label: 'Rechercher une annonce',
     placeholder: 'Ou cherchez directement une marque, un modèle',
   },
   latestTitle: 'En attendant, les derniers arrivages',

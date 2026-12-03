@@ -1,37 +1,152 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Mail, Archive, X, CheckCircle, MailOpen, Loader2, MessageCircle } from 'lucide-react'
-import { updateMessageStatus, archiveMessage } from '@/app/actions/messages'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { archiveMessage, updateMessageStatus } from '@/app/actions/messages'
+import { messagesCopy } from '@/lib/copy/admin'
+import shop from '@/components/shop/shop.module.css'
+import a from './admin.module.css'
 
-interface MessageQuickActionsProps {
-  message: {
-    id: string
-    name: string
-    email: string
-    subject: string
-    status: string
-  }
+const t = messagesCopy.actions
+const d = messagesCopy.dialog
+
+interface MessageInfo {
+  id: string
+  name: string
+  email: string
+  subject: string
+  status: string
 }
 
-export function MessageQuickActions({ message }: MessageQuickActionsProps) {
+/** Réponse par messagerie interne : même route et même passage à « répondu » qu'avant. */
+export function MessageReplyButton({ message }: { message: MessageInfo }) {
   const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const ref = useRef<HTMLDialogElement>(null)
   const [replyContent, setReplyContent] = useState('')
   const [replying, setReplying] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  async function handleInternalReply() {
+    if (!replyContent.trim()) {
+      setError(d.empty)
+      return
+    }
+    setReplying(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/admin/send-internal-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: message.email,
+          subject: d.subject(message.subject),
+          content: replyContent.trim(),
+        }),
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.error || d.error)
+      }
+      await updateMessageStatus(message.id, 'replied')
+      ref.current?.close()
+      setReplyContent('')
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : d.error)
+    } finally {
+      setReplying(false)
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      handleInternalReply()
+    }
+  }
+
+  const titleId = `reply-${message.id}`
+  return (
+    <>
+      <button
+        type="button"
+        className={`${shop.btn} ${shop.btnSm} ${shop.btnLine}`}
+        onClick={() => {
+          setError(null)
+          ref.current?.showModal()
+        }}
+      >
+        {t.reply}
+      </button>
+      <dialog
+        ref={ref}
+        className={a.dialog}
+        aria-labelledby={titleId}
+        onClick={(e) => {
+          if (e.target === ref.current) ref.current?.close()
+        }}
+      >
+        <div className={a.dialogBody}>
+          <div className={a.dialogHead}>
+            <h2 id={titleId}>{d.title}</h2>
+            <button type="button" className={a.iconBtn} onClick={() => ref.current?.close()} aria-label={d.close}>
+              <svg viewBox="0 0 24 24" className={shop.icon} aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <p className={a.dialogIntro}>{d.to(message.name, message.email, message.subject)}</p>
+          <div>
+            <label htmlFor={`${titleId}-text`} className={a.fieldLabel}>
+              {d.label}
+            </label>
+            <textarea
+              id={`${titleId}-text`}
+              value={replyContent}
+              onChange={(e) => setReplyContent(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={d.placeholder}
+              className={`${shop.input} ${a.reasonText}`}
+              rows={6}
+              disabled={replying}
+            />
+            <span className={shop.hint}>{d.hint}</span>
+          </div>
+          {error && (
+            <p className={a.error} role="alert">
+              {error}
+            </p>
+          )}
+          <div className={a.dialogActions}>
+            <button
+              type="button"
+              className={`${shop.btn} ${shop.btnSm} ${shop.btnLine}`}
+              onClick={() => ref.current?.close()}
+              disabled={replying}
+            >
+              {d.cancel}
+            </button>
+            <button
+              type="button"
+              className={`${shop.btn} ${shop.btnSm} ${shop.btnGold}`}
+              onClick={handleInternalReply}
+              disabled={!replyContent.trim() || replying}
+              aria-busy={replying}
+            >
+              {replying ? d.sending : d.send}
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+/** Actions secondaires existantes : e-mail, marquer répondu ou non, archiver. */
+export function MessageQuickActions({ message }: { message: MessageInfo }) {
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
+  const btn = `${shop.btn} ${shop.btnSm} ${shop.btnLine}`
 
   async function handleEmailReply() {
     if (message.status === 'new') {
@@ -41,169 +156,38 @@ export function MessageQuickActions({ message }: MessageQuickActionsProps) {
     window.open(`mailto:${message.email}`, '_blank')
   }
 
-  async function handleInternalReply() {
-    if (!replyContent.trim()) {
-      setError('Veuillez écrire un message')
-      return
-    }
-
-    setReplying(true)
-    setError(null)
-
-    try {
-      // Appeler l'API pour envoyer un message interne
-      const response = await fetch('/api/admin/send-internal-message', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: message.email,
-          subject: `Re: ${message.subject}`,
-          content: replyContent.trim(),
-        }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Une erreur est survenue')
-      }
-
-      // Marquer comme répondu
-      await updateMessageStatus(message.id, 'replied')
-
-      setDialogOpen(false)
-      setReplyContent('')
-      router.refresh()
-    } catch (err: any) {
-      setError(err.message)
-    } finally {
-      setReplying(false)
-    }
-  }
-
-  async function handleMarkReplied() {
+  async function setStatus(status: 'replied' | 'new') {
     setIsLoading(true)
-    await updateMessageStatus(message.id, 'replied')
-    router.refresh()
-    setIsLoading(false)
-  }
-
-  async function handleMarkUnread() {
-    setIsLoading(true)
-    await updateMessageStatus(message.id, 'new')
+    await updateMessageStatus(message.id, status)
     router.refresh()
     setIsLoading(false)
   }
 
   async function handleArchive() {
-    if (!confirm('Archiver ce message ? Il sera conservé pendant 5 ans pour conformité légale.')) return
+    if (!confirm(messagesCopy.archiveConfirm)) return
     setIsLoading(true)
     await archiveMessage(message.id)
     router.refresh()
     setIsLoading(false)
   }
 
-  function handleKeyPress(e: React.KeyboardEvent) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleInternalReply()
-    }
-  }
-
   return (
-    <div className="flex gap-2 flex-wrap">
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogTrigger asChild>
-          <Button disabled={isLoading} size="sm" className="h-8 bg-primary">
-            <MessageCircle className="w-3 h-3 mr-1" />
-            Répondre (interne)
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Répondre par messagerie interne</DialogTitle>
-            <DialogDescription>
-              Réponse à <span className="font-semibold">{message.name}</span> ({message.email}) concernant:{' '}
-              <span className="font-semibold">{message.subject}</span>
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 mt-4">
-            <div>
-              <Textarea
-                value={replyContent}
-                onChange={(e) => setReplyContent(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Écrivez votre réponse... (Entrée pour envoyer)"
-                className="min-h-[150px] resize-none"
-                disabled={replying}
-                autoFocus
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                Appuyez sur Entrée pour envoyer, Shift+Entrée pour une nouvelle ligne
-              </p>
-            </div>
-
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded text-sm flex items-start gap-2">
-                <X className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <div className="flex gap-2 justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setDialogOpen(false)}
-                disabled={replying}
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleInternalReply}
-                disabled={!replyContent.trim() || replying}
-              >
-                {replying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Envoi...
-                  </>
-                ) : (
-                  <>
-                    <MessageCircle className="w-4 h-4 mr-2" />
-                    Envoyer
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Button onClick={handleEmailReply} disabled={isLoading} variant="outline" size="sm" className="h-8">
-        <Mail className="w-3 h-3 mr-1" />
-        Email
-      </Button>
-
-      {message.status !== 'replied' && (
-        <Button onClick={handleMarkReplied} disabled={isLoading} variant="outline" size="sm" className="h-8 text-green-600">
-          <CheckCircle className="w-3 h-3 mr-1" />
-          Marquer répondu
-        </Button>
+    <div className={a.actionsRow}>
+      <button type="button" onClick={handleEmailReply} disabled={isLoading} className={btn}>
+        {t.email}
+      </button>
+      {message.status !== 'replied' ? (
+        <button type="button" onClick={() => setStatus('replied')} disabled={isLoading} className={btn}>
+          {t.markReplied}
+        </button>
+      ) : (
+        <button type="button" onClick={() => setStatus('new')} disabled={isLoading} className={btn}>
+          {t.markUnreplied}
+        </button>
       )}
-
-      {message.status === 'replied' && (
-        <Button onClick={handleMarkUnread} disabled={isLoading} variant="outline" size="sm" className="h-8">
-          <MailOpen className="w-3 h-3 mr-1" />
-          Marquer non répondu
-        </Button>
-      )}
-
-      <Button onClick={handleArchive} disabled={isLoading} variant="outline" size="sm" className="h-8 text-amber-600">
-        <Archive className="w-3 h-3 mr-1" />
-        Archiver
-      </Button>
+      <button type="button" onClick={handleArchive} disabled={isLoading} className={`${shop.btn} ${shop.btnSm} ${a.btnDanger}`}>
+        {t.archive}
+      </button>
     </div>
   )
 }

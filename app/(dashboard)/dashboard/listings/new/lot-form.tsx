@@ -24,6 +24,7 @@ import {
 } from '@/components/vendre/VendreParts'
 import { LotItemsSection, PriceSection, lotPreview } from '@/components/vendre/ListingSections'
 import { createLotListing } from './actions'
+import { deliveryCopy } from '@/lib/copy/produits'
 
 interface LotListingFormProps {
   typeSwitch: ReactNode
@@ -45,6 +46,8 @@ export default function LotListingForm({ typeSwitch, sellerCity }: LotListingFor
     resolver: zodResolver(lotListingSchema),
     defaultValues: {
       allowPartialSale: false,
+      allowHandDelivery: true,
+      allowShipping: false,
       description: '',
       photos: [],
       items: [{ ...EMPTY_ITEM }],
@@ -72,6 +75,8 @@ export default function LotListingForm({ typeSwitch, sellerCity }: LotListingFor
       const result = await createLotListing({
         totalPrice: data.totalPrice,
         allowPartialSale: data.allowPartialSale,
+        allowHandDelivery: data.allowHandDelivery,
+        allowShipping: data.allowShipping,
         description: data.description,
         items: data.items,
         photosUrls,
@@ -115,6 +120,8 @@ export default function LotListingForm({ typeSwitch, sellerCity }: LotListingFor
         {
           totalPrice: data.totalPrice,
           allowPartialSale: data.allowPartialSale,
+          allowHandDelivery: data.allowHandDelivery,
+          allowShipping: data.allowShipping,
           description: data.description,
           items: data.items,
           photosUrls,
@@ -144,7 +151,8 @@ export default function LotListingForm({ typeSwitch, sellerCity }: LotListingFor
     { label: c.ready.description, ok: descLength >= 20 },
   ]
   const pct = readiness(checks)
-  const canPublish = lotListingSchema.safeParse(values).success
+  const deliveryOk = !!values.allowHandDelivery || !!values.allowShipping
+  const canPublish = deliveryOk && lotListingSchema.safeParse(values).success
   const busy = isSubmitting || savingDraft
   const preview = lotPreview(items)
   const firstPhoto = useFirstPhoto([], photos)
@@ -231,9 +239,14 @@ export default function LotListingForm({ typeSwitch, sellerCity }: LotListingFor
         option={form.register('allowPartialSale')}
         optionLabel={c.lot.partialSale}
         optionHint={c.lot.partialSaleHint}
+        deliveryOptions={[
+          { field: form.register('allowHandDelivery'), label: deliveryCopy.handDelivery, hint: deliveryCopy.handDeliveryHint },
+          { field: form.register('allowShipping'), label: deliveryCopy.shipping, hint: deliveryCopy.shippingHint },
+        ]}
         errors={{
           price: showErrors && e.totalPrice ? f.price : undefined,
           description: showErrors && e.description ? f.description : undefined,
+          delivery: deliveryOk ? undefined : deliveryCopy.required,
         }}
       />
 

@@ -5,8 +5,13 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { rateLimit, getClientIp, tooManyRequestsMessage } from '@/lib/rate-limit'
 import type { SimpleRegistrationForm } from '@/lib/validations/auth'
+import { isSignupRef } from '@/lib/signup-ref'
 
-export async function registerSimple(data: SimpleRegistrationForm) {
+/**
+ * @param signupRef Source d'arrivée (?ref=). Toute valeur hors de la liste
+ *                  fermée de lib/signup-ref.ts est ignorée.
+ */
+export async function registerSimple(data: SimpleRegistrationForm, signupRef?: string | null) {
   try {
     // 5 inscriptions / 10 min par IP. Pas de route /api/auth : l'inscription
     // est une Server Action, les headers viennent donc de next/headers.
@@ -36,18 +41,29 @@ export async function registerSimple(data: SimpleRegistrationForm) {
     // Utilise upsert pour être robuste même si le trigger DB ne crée pas le profil.
     // account_type est NOT NULL sans valeur par défaut : sans lui, l'INSERT échoue
     // en 23502 dès que le trigger n'a pas déjà créé la ligne.
-    const { error: upsertError } = await supabaseAdmin
+    const profileRow = {
+      id: userId,
+      account_type: 'shop',
+      civility: data.civility,
+      first_name: data.firstName,
+      last_name: data.lastName,
+      contact_name: `${data.firstName} ${data.lastName}`,
+      status: 'incomplete',
+      role: 'user',
+    }
+    // Source du salon : écrite une seule fois, ici (verrou en base ensuite).
+    const withRef = isSignupRef(signupRef) ? { ...profileRow, signup_ref: signupRef } : profileRow
+
+    let { error: upsertError } = await supabaseAdmin
       .from('user_profiles')
-      .upsert({
-        id: userId,
-        account_type: 'shop',
-        civility: data.civility,
-        first_name: data.firstName,
-        last_name: data.lastName,
-        contact_name: `${data.firstName} ${data.lastName}`,
-        status: 'incomplete',
-        role: 'user',
-      }, { onConflict: 'id' })
+      .upsert(withRef, { onConflict: 'id' })
+
+    // Colonne signup_ref absente (migration du bloc 12 pas encore appliquée) :
+    // l'inscription passe quand même, sans la source.
+    if (upsertError && withRef !== profileRow && (upsertError.code === 'PGRST204' || upsertError.code === '42703')) {
+      console.error('[registerSimple] signup_ref ignorée : colonne absente', { userId, code: upsertError.code })
+      ;({ error: upsertError } = await supabaseAdmin.from('user_profiles').upsert(profileRow, { onConflict: 'id' }))
+    }
 
     if (upsertError) {
       // console.error et non logError : ce dernier est silencieux en production

@@ -403,6 +403,8 @@ export function PreviewCard({
   badge,
   badgeOk,
   where,
+  fallback,
+  categoryBadge,
 }: {
   photoUrl: string | null
   title: string
@@ -411,6 +413,10 @@ export function PreviewCard({
   badge: string | null
   badgeOk?: boolean
   where: string | null
+  /** Sans photo : pictogramme de la catégorie (produits, bloc 13), sinon le dessin de monture. */
+  fallback?: ReactNode
+  /** Badge de catégorie en haut à droite (produits, bloc 13). */
+  categoryBadge?: string | null
 }) {
   return (
     <div className={v.field}>
@@ -424,9 +430,10 @@ export function PreviewCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={photoUrl} alt="" />
           ) : (
-            <FrameDrawing />
+            fallback ?? <FrameDrawing />
           )}
           {badge && <span className={`${shop.badge} ${badgeOk ? shop.badgeOk : ''}`}>{badge}</span>}
+          {categoryBadge && <span className={`${shop.badge} ${v.previewCat}`}>{categoryBadge}</span>}
         </span>
         <span className={shop.cardBody}>
           <span className={shop.cardT}>{title}</span>

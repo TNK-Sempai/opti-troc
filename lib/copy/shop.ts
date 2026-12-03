@@ -4,9 +4,9 @@
  */
 
 export const shopMeta = {
-  title: 'Montures et lots en déstockage pour opticiens | Opti-Troc',
+  title: 'Montures, accessoires et matériel en déstockage pour opticiens | Opti-Troc',
   description:
-    'Montures, lots et fins de série vendus entre opticiens vérifiés de France et du Benelux. Sans commission.',
+    'Montures, lots, accessoires et matériel vendus entre opticiens vérifiés de France et du Benelux. Sans commission.',
 } as const
 
 export const shopCopy = {
@@ -14,20 +14,37 @@ export const shopCopy = {
   home: { href: '/', label: 'Accueil' },
   current: 'Annonces',
 
-  /** Titre selon la catégorie filtrée. */
-  title: (category: string | null) =>
-    category === 'vue'
-      ? 'Montures de vue'
-      : category === 'solaires'
-        ? 'Montures solaires'
-        : category === 'sport'
-          ? 'Montures de sport'
-          : 'Montures et lots',
-  subtitle: 'Montures et lots en déstockage, vendus par des opticiens vérifiés',
+  /**
+   * Titre selon le filtre : catégorie de monture, type d'annonce ou catégorie
+   * de produit (bloc 13, libellé tiré de lib/product-categories.ts).
+   */
+  title: (category: string | null, type: string | null = null, itemLabel: string | null = null) =>
+    itemLabel
+      ? itemLabel
+      : type === 'lot'
+        ? 'Lots de montures'
+        : category === 'vue'
+          ? 'Montures de vue'
+          : category === 'solaires'
+            ? 'Montures solaires'
+            : category === 'sport'
+              ? 'Montures de sport'
+              : type === 'unit'
+                ? 'Montures'
+                : type === 'item'
+                  ? 'Produits'
+                  : 'Toutes les annonces',
+  subtitle: 'Montures, accessoires et matériel en déstockage, vendus par des opticiens vérifiés',
 
   search: {
-    label: 'Rechercher une marque, un modèle, une référence ou un calibre',
-    placeholder: 'Marque, modèle, référence ou calibre',
+    label: 'Rechercher une marque, un modèle, une référence, un calibre ou un produit',
+    placeholder: 'Marque, modèle, référence, calibre ou produit',
+  },
+
+  /** Pastilles de catégories (bloc 13). */
+  categories: {
+    label: 'Catégories',
+    all: 'Tout',
   },
 
   sort: {
@@ -92,7 +109,7 @@ export const shopCopy = {
   launch: {
     title: 'Les premières annonces arrivent.',
     text:
-      'Opti-Troc ouvre avec ses premiers membres. Vous cherchez une monture précise ? Publiez une recherche : les confrères qui l’ont en stock vous écrivent directement.',
+      'Opti-Troc ouvre avec ses premiers membres. Vous cherchez une monture ou un produit précis ? Publiez une recherche : les confrères qui l’ont en stock vous écrivent directement.',
     search: { href: '/dashboard/wanted-items', label: 'Publier une recherche' },
     publish: { href: '/dashboard/listings/new', label: 'Publier une annonce' },
     frameLabel: 'Dessin d’une monture pantos dorée',
@@ -100,7 +117,7 @@ export const shopCopy = {
 
   empty: {
     title: 'Aucune annonce ne correspond.',
-    text: 'Élargissez vos filtres, ou publiez une recherche : les confrères qui ont la monture vous écrivent.',
+    text: 'Élargissez vos filtres, ou publiez une recherche : les confrères qui l’ont vous écrivent.',
     reset: { href: '/shop', label: 'Effacer les filtres' },
     search: { href: '/dashboard/wanted-items', label: 'Publier une recherche' },
   },

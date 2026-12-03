@@ -6,7 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
 import { rateLimit } from '@/lib/rate-limit'
 import { notifyAdminConversationReport } from '@/lib/notifications/discord'
-import { toCard } from '@/components/homepage/home-data'
+import { ITEM_CARD_COLUMNS, toCard } from '@/components/homepage/home-data'
 import { cardTitle } from '@/components/shop/ShopCard'
 import { REPORT_REASONS, messagerieCopy, wantedTitleFromSubject, type ReportReason } from '@/lib/copy/messagerie'
 
@@ -73,7 +73,7 @@ export async function reportConversation(input: {
   if (listingId) {
     const { data: listing, error } = await supabaseAdmin
       .from('listings')
-      .select('id, listing_type, unit_listings(brand, model), lot_listings(total_price, lot_items(brand, quantity))')
+      .select(`id, listing_type, unit_listings(brand, model), lot_listings(total_price, lot_items(brand, quantity)), item_listings(${ITEM_CARD_COLUMNS})`)
       .eq('id', listingId)
       .maybeSingle()
     if (error) logError('reportConversation.listing', error)

@@ -24,11 +24,15 @@ import {
 } from '@/components/vendre/VendreParts'
 import { LotItemsSection, PriceSection, lotPreview } from '@/components/vendre/ListingSections'
 import { publishDraftListing, updateLotListing } from './actions'
+import { deliveryCopy } from '@/lib/copy/produits'
 
 const editLotSchema = z.object({
   totalPrice: z.number().positive().max(999999.99),
   description: z.string().min(20).max(2000),
   allowPartialSale: z.boolean(),
+  /** Remise en main propre et envoi possible (bloc 13). */
+  allowHandDelivery: z.boolean(),
+  allowShipping: z.boolean(),
   items: z.array(
     z.object({
       id: z.string().optional(), // ID existant pour mise à jour
@@ -52,8 +56,13 @@ const MAX_PHOTOS = 10
 const EMPTY_ITEM = { brand: '', model: '', reference: '', state: 'neuf_etiquette' as const, quantity: 1 }
 
 interface EditLotListingFormProps {
-  listing: { id: string; status: string }
-  details: { total_price: number | string; allow_partial_sale: boolean | null; description: string | null }
+  listing: { id: string; status: string; allow_shipping?: boolean | null }
+  details: {
+    total_price: number | string
+    allow_partial_sale: boolean | null
+    allow_hand_delivery?: boolean | null
+    description: string | null
+  }
   items: { id: string; brand: string; model: string; reference: string | null; state: LotState; quantity: number }[]
   photos: { id: string; photo_url: string }[]
   sellerCity: string | null
@@ -74,6 +83,8 @@ export default function EditLotListingForm({ listing, details, items, photos, se
     defaultValues: {
       totalPrice: parseFloat(String(details.total_price)),
       allowPartialSale: details.allow_partial_sale || false,
+      allowHandDelivery: details.allow_hand_delivery || false,
+      allowShipping: listing.allow_shipping || false,
       description: details.description || '',
       items: items.map((item) => ({
         id: item.id,
@@ -106,6 +117,8 @@ export default function EditLotListingForm({ listing, details, items, photos, se
       listingId: listing.id,
       totalPrice: data.totalPrice,
       allowPartialSale: data.allowPartialSale,
+      allowHandDelivery: data.allowHandDelivery,
+      allowShipping: data.allowShipping,
       description: data.description,
       items: data.items,
       existingPhotoIds: existingPhotos.map((p) => p.id),
@@ -173,7 +186,8 @@ export default function EditLotListingForm({ listing, details, items, photos, se
     { label: c.ready.description, ok: descLength >= 20 },
   ]
   const pct = readiness(checks)
-  const canPublishDraft = editLotSchema.safeParse(values).success && photoCount > 0
+  const deliveryOk = !!values.allowHandDelivery || !!values.allowShipping
+  const canPublishDraft = editLotSchema.safeParse(values).success && photoCount > 0 && deliveryOk
   const busy = isSubmitting || savingDraft
   const preview = lotPreview(list)
   const firstPhoto = useFirstPhoto(existingPhotos, newPhotos)
@@ -187,7 +201,7 @@ export default function EditLotListingForm({ listing, details, items, photos, se
     <button
       type="submit"
       className={`${shop.btn} ${shop.btnGold} ${block ? `${shop.btnLg} ${shop.btnBlock}` : ''}`}
-      disabled={busy || (isDraft && !canPublishDraft)}
+      disabled={busy || (isDraft ? !canPublishDraft : !deliveryOk)}
       aria-busy={isSubmitting}
     >
       {isSubmitting ? progress ?? c.saving : block ? mainLabel : isDraft ? c.publishShort : c.saveChanges}
@@ -267,9 +281,14 @@ export default function EditLotListingForm({ listing, details, items, photos, se
         option={form.register('allowPartialSale')}
         optionLabel={c.lot.partialSale}
         optionHint={c.lot.partialSaleHint}
+        deliveryOptions={[
+          { field: form.register('allowHandDelivery'), label: deliveryCopy.handDelivery, hint: deliveryCopy.handDeliveryHint },
+          { field: form.register('allowShipping'), label: deliveryCopy.shipping, hint: deliveryCopy.shippingHint },
+        ]}
         errors={{
           price: show && e.totalPrice ? f.price : undefined,
           description: show && e.description ? f.description : undefined,
+          delivery: deliveryOk ? undefined : deliveryCopy.required,
         }}
       />
 

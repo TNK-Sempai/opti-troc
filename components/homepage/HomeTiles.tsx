@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
 import { countryLabels, euros, homeTiles } from '@/lib/copy/home'
 import type { HomeWantedItem } from './home-data'
+import { wantedProductLine, wantedTitle } from '@/lib/copy/produits'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
 
@@ -106,14 +107,15 @@ export function HomeTiles({ launch, wanted }: HomeTilesProps) {
             </div>
             <ul className={s.wantedList}>
               {wanted.map((item) => {
-                const title = [item.brand, item.model].filter(Boolean).join(' ')
+                const title = wantedTitle(item)
+                const productLine = wantedProductLine(item)
                 const where = placeOf(item)
                 return (
                   <li key={item.id}>
                     <Link href={wa.itemHref} className={s.row}>
                       <span className={s.rowMain}>
                         <span className={s.rowTitle}>{title}</span>
-                        {item.reference && <span className={s.pcS}>{item.reference}</span>}
+                        {(productLine || item.reference) && <span className={s.pcS}>{productLine ?? item.reference}</span>}
                       </span>
                       {where && <span className={`${s.muted} ${s.rowWho}`}>{where}</span>}
                       <span className={s.rowMax}>

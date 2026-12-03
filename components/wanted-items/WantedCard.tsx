@@ -3,6 +3,7 @@ import { ContactBuyerButton } from '@/components/messages/ContactBuyerButton'
 import { countryLabels, euros } from '@/lib/copy/home'
 import { relativeDay, wantedCalibre, wantedPublicCopy as c } from '@/lib/copy/wanted'
 import type { PublicWantedItem } from './wanted-data'
+import { wantedProductLine, wantedTitle } from '@/lib/copy/produits'
 import s from '@/components/shop/shop.module.css'
 import w from './wanted.module.css'
 
@@ -19,13 +20,17 @@ function placeOf(item: PublicWantedItem) {
 }
 
 export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
-  const title = [item.brand, item.model].filter(Boolean).join(' ')
-  const spec = [
-    item.reference ? `${c.ref} ${item.reference}` : null,
-    wantedCalibre(item.sizeLens, item.sizeBridge, item.sizeTemple),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const wanted = { category: item.category, item_type: item.itemType, title: item.title, brand: item.brand, model: item.model }
+  const title = wantedTitle(wanted)
+  // Produit (bloc 13) : catégorie, type et marque ; monture : référence et calibre.
+  const spec =
+    wantedProductLine(wanted) ??
+    [
+      item.reference ? `${c.ref} ${item.reference}` : null,
+      wantedCalibre(item.sizeLens, item.sizeBridge, item.sizeTemple),
+    ]
+      .filter(Boolean)
+      .join(' · ')
   const place = placeOf(item)
   const placeLabel = item.city || (item.country ? countryLabels[item.country] ?? item.country : '')
 

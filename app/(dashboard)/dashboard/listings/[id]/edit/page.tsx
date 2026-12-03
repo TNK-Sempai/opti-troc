@@ -5,6 +5,8 @@ import { vendreCopy } from '@/lib/copy/vendre'
 import { notFound, redirect } from 'next/navigation'
 import EditUnitListingForm from './edit-unit-form'
 import EditLotListingForm from './edit-lot-form'
+import { ItemListingForm } from '@/components/vendre/ItemListingForm'
+import { formatExpiry, isItemCategory } from '@/lib/product-categories'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,6 +41,40 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
     .select('*')
     .eq('listing_id', id)
     .order('display_order')
+
+  // Produit (bloc 13) : formulaire produit, catégorie figée.
+  if (listing.listing_type === 'item') {
+    const { data: item } = await supabase.from('item_listings').select('*').eq('listing_id', id).single()
+    if (!item || !isItemCategory(item.category)) notFound()
+    return (
+      <ItemListingForm
+        category={item.category}
+        sellerCity={sellerCity}
+        listing={{ id: listing.id, status: listing.status }}
+        existingPhotos={(photos || []).map((ph) => ({ id: ph.id, photo_url: ph.photo_url }))}
+        initial={{
+          itemType: item.item_type,
+          title: item.title ?? '',
+          brand: item.brand ?? '',
+          model: item.model ?? '',
+          reference: item.reference ?? '',
+          year: item.year ? String(item.year) : '',
+          color: item.color ?? '',
+          capacity: item.capacity ?? '',
+          dimensions: item.dimensions ?? '',
+          compatibility: item.compatibility ?? '',
+          condition: item.condition,
+          expiry: formatExpiry(item.expiry_date) ?? '',
+          lastService: item.last_service ?? '',
+          quantity: item.quantity,
+          price: Number(item.price),
+          description: item.description ?? '',
+          allowHandDelivery: !!item.allow_hand_delivery,
+          allowShipping: !!listing.allow_shipping,
+        }}
+      />
+    )
+  }
 
   // Récupérer les détails selon le type
   if (listing.listing_type === 'unit') {

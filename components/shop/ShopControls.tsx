@@ -99,6 +99,8 @@ function FilterPanel({ brands, values }: FilterPanelProps) {
     return q || showAllBrands ? list : list.slice(0, BRANDS_VISIBLE)
   }, [brands, brandQuery, showAllBrands])
 
+  const unitFilters = values.type === 'unit'
+
   const toggle = (key: string, current: string | null, value: string) =>
     update({ [key]: current === value ? null : value })
 
@@ -121,7 +123,7 @@ function FilterPanel({ brands, values }: FilterPanelProps) {
               key={option.label}
               type="button"
               aria-pressed={(values.type ?? '') === option.value}
-              onClick={() => update({ type: option.value || null })}
+              onClick={() => update({ type: option.value || null, categorie: null })}
             >
               {option.label}
             </button>
@@ -129,7 +131,8 @@ function FilterPanel({ brands, values }: FilterPanelProps) {
         </div>
       </fieldset>
 
-      {brands.length > 0 && (
+      {/* Marque, état, genre et catégorie : propres aux montures (bloc 13). */}
+      {unitFilters && brands.length > 0 && (
         <fieldset className={s.fGroup}>
           <legend className={s.label}>{fc.brand}</legend>
           <label className={`${s.search} ${s.miniSearch}`}>
@@ -173,6 +176,8 @@ function FilterPanel({ brands, values }: FilterPanelProps) {
         </fieldset>
       )}
 
+      {unitFilters && (
+        <>
       <fieldset className={s.fGroup}>
         <legend className={s.label}>{fc.state}</legend>
         <label className={s.checkRow}>
@@ -232,6 +237,8 @@ function FilterPanel({ brands, values }: FilterPanelProps) {
           ))}
         </div>
       </fieldset>
+        </>
+      )}
 
       <fieldset className={s.fGroup}>
         <legend className={s.label}>{fc.price}</legend>
@@ -277,7 +284,7 @@ export function ShopFilters({ brands, values, activeCount, sort }: ShopFiltersPr
   const [open, setOpen] = useState(false)
   const update = useUpdateParams()
   const clearAll = () =>
-    update({ type: null, brand: null, model: null, gender: null, category: null, state: null, minPrice: null, maxPrice: null })
+    update({ type: null, categorie: null, brand: null, model: null, gender: null, category: null, state: null, minPrice: null, maxPrice: null })
 
   return (
     <>

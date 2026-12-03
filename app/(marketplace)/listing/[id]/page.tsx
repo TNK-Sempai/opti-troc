@@ -42,6 +42,17 @@ import {
 } from '@/lib/copy/listing-statuses';
 import { OwnerStatusActions } from '@/components/marketplace/OwnerStatusActions';
 import { notFoundMeta } from '@/lib/copy/notfound';
+import { SHIPPING_LINE, productPageCopy } from '@/lib/copy/produits';
+import {
+  ITEM_CATEGORIES,
+  formatExpiry,
+  isItemCategory,
+  itemState,
+  itemTypeLabel,
+  offerCategoryLabel,
+} from '@/lib/product-categories';
+import { ProductIcon } from '@/components/shop/ProductIcon';
+import { wantedPrefillForItem, wantedPrefillForUnit } from '@/lib/wanted-prefill';
 import s from '@/components/shop/shop.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +63,7 @@ interface PageProps {
 }
 
 function listingTitle(listing: ListingRow, lotBrand: string | null = null) {
+  if (listing.item) return listing.item.title;
   if (listing.unit) return `${listing.unit.brand} ${listing.unit.model}`.trim();
   return listingCopy.lotTitle(lotBrand);
 }
@@ -114,11 +126,13 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const isSold = listing.status === SOLD_STATUS;
   const isReserved = listing.status === RESERVED_STATUS;
   const isUnit = listing.listing_type === 'unit';
-  const { unit, lot } = listing;
+  const { unit, lot, item } = listing;
+  const isItem = !!item;
+  const ps = productPageCopy;
 
   const [seller, lotItems, similar] = await Promise.all([
     getSeller(listing.user_id),
-    isUnit ? Promise.resolve([]) : getLotItems(listing.id),
+    isUnit || isItem ? Promise.resolve([]) : getLotItems(listing.id),
     isSold ? getSimilarListings(listing) : Promise.resolve([]),
   ]);
 
@@ -135,7 +149,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
 
   const lotBrands = new Set(lotItems.map((i) => i.brand));
   const title = listingTitle(listing, lotBrands.size === 1 ? [...lotBrands][0] : null);
-  const price = unit ? unit.price : (lot?.total_price ?? null);
+  const price = unit ? unit.price : item ? item.price : (lot?.total_price ?? null);
   const canContact = !!user && user.id !== listing.user_id && isValidated;
   const isOwnListing = !!user && user.id === listing.user_id;
   const sellerName = seller?.company_name || listingCopy.seller.fallbackName;
@@ -156,7 +170,9 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
         .filter(Boolean)
         .join(' · ')
     : '';
-  const subline = unit
+  const subline = item
+    ? [item.brand, item.model, item.year ? String(item.year) : null, item.reference].filter(Boolean).join(' · ')
+    : unit
     ? [
         unit.reference ? `${listingCopy.ref} ${unit.reference}` : null,
         unit.material,
@@ -167,7 +183,40 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
     : '';
   const lotPieces = lotItems.reduce((sum, i) => sum + (i.quantity ?? 0), 0);
 
-  const specs: { k: string; v: string; mono?: boolean }[] = unit
+  // Produit (bloc 13) : fiche technique de la maquette AnnonceProduit.
+  const state = item ? itemState(item.category, item.condition) : null;
+  const handDelivery = !!(unit?.allow_hand_delivery || item?.allow_hand_delivery || lot?.allow_hand_delivery);
+  const deliveryText = [
+    handDelivery ? ps.specs.deliveryHand(seller?.city ?? null) : null,
+    listing.allow_shipping ? ps.specs.deliveryShipping : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const itemSpecs: { k: string; v: string; mono?: boolean }[] = item
+    ? [
+        {
+          k: ps.specs.categoryType,
+          v: [offerCategoryLabel(item.category), itemTypeLabel(item.category, item.item_type)].filter(Boolean).join(' · '),
+        },
+        ...(item.brand || item.model
+          ? [{ k: ps.specs.brandModel, v: [item.brand, item.model].filter(Boolean).join(' ') }]
+          : []),
+        ...(item.reference ? [{ k: ps.specs.reference, v: item.reference, mono: true }] : []),
+        ...(item.year ? [{ k: ps.specs.year, v: String(item.year), mono: true }] : []),
+        ...(item.color ? [{ k: ps.specs.color, v: item.color }] : []),
+        ...(item.capacity ? [{ k: ps.specs.capacity, v: item.capacity }] : []),
+        ...(item.dimensions ? [{ k: ps.specs.dimensions, v: item.dimensions }] : []),
+        ...(item.compatibility ? [{ k: ps.specs.compatibility, v: item.compatibility }] : []),
+        ...(state ? [{ k: ps.specs.state, v: ps.stateWithDefinition(state.label, state.definition) }] : []),
+        ...(item.last_service ? [{ k: ps.specs.lastService, v: item.last_service }] : []),
+        ...(formatExpiry(item.expiry_date) ? [{ k: ps.specs.expiry, v: formatExpiry(item.expiry_date)!, mono: true }] : []),
+        ...(deliveryText ? [{ k: ps.specs.delivery, v: deliveryText }] : []),
+      ]
+    : [];
+
+  const specs: { k: string; v: string; mono?: boolean }[] = item
+    ? itemSpecs
+    : unit
     ? [
         { k: listingCopy.specs.brandModel, v: `${unit.brand} ${unit.model}`.trim() },
         ...(unit.reference || unit.color_frame
@@ -206,6 +255,12 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
       ];
 
   const { contact } = listingCopy;
+  // Fiche vendue : recherche préremplie (produit ou monture), lot sans préremplissage.
+  const searchHref = item
+    ? wantedPrefillForItem(item)
+    : unit
+      ? wantedPrefillForUnit(unit)
+      : listingCopy.sold.searchCta.href;
   const priceBlock =
     isValidated && price != null ? (
       <div className={s.priceLine}>
@@ -237,10 +292,10 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   if (isSold) {
     action = (
       <Link
-        href={listingCopy.sold.searchCta.href}
+        href={searchHref}
         className={`${s.btn} ${s.btnLine} ${s.btnLg} ${s.btnBlock}`}
       >
-        {listingCopy.sold.searchCta.label}
+        {isItem ? ps.sold.searchCta : listingCopy.sold.searchCta.label}
       </Link>
     );
   } else if (isReserved && !isOwnListing) {
@@ -319,10 +374,11 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
     );
   }
 
-  const crumbExtras = [
-    unit ? listingCategoryLabels[unit.category] : listingTypeLabels.lot,
-    unit?.brand,
-  ].filter(Boolean);
+  const crumbExtras = (
+    item
+      ? [offerCategoryLabel(item.category), itemTypeLabel(item.category, item.item_type)]
+      : [unit ? listingCategoryLabels[unit.category] : listingTypeLabels.lot, unit?.brand]
+  ).filter(Boolean);
 
   return (
     <div className={s.page}>
@@ -344,15 +400,19 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
           <div className={s.soldBanner} role="status">
             <span className={s.soldBannerText}>
               <b>
-                {listing.sold_at
-                  ? listingCopy.sold.banner(formatLongDate(listing.sold_at))
-                  : listingCopy.sold.bannerNoDate}
+                {isItem
+                  ? listing.sold_at
+                    ? ps.sold.banner(formatLongDate(listing.sold_at))
+                    : ps.sold.bannerNoDate
+                  : listing.sold_at
+                    ? listingCopy.sold.banner(formatLongDate(listing.sold_at))
+                    : listingCopy.sold.bannerNoDate}
               </b>
-              <span className={s.soldBannerSub}>{listingCopy.sold.bannerText}</span>
+              <span className={s.soldBannerSub}>{isItem ? ps.sold.bannerText : listingCopy.sold.bannerText}</span>
             </span>
             {similar.length > 0 && (
               <a href="#proches" className={`${s.btn} ${s.btnGold}`}>
-                {listingCopy.sold.bannerCta}
+                {isItem ? ps.sold.bannerCta : listingCopy.sold.bannerCta}
               </a>
             )}
           </div>
@@ -360,7 +420,17 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
 
         <div className={s.product}>
           <div className={s.aMedia}>
-            <ListingGallery title={title} photos={listing.photos} />
+            <ListingGallery
+              title={title}
+              photos={listing.photos}
+              fallback={
+                item ? (
+                  <span className={s.productMedia}>
+                    <ProductIcon category={item.category} />
+                  </span>
+                ) : undefined
+              }
+            />
           </div>
 
           <aside id="achat" className={s.aBuy}>
@@ -369,6 +439,17 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
                 {isReserved && (
                   <span className={`${s.badge} ${s.badgeGold}`}>{listingStatusLabel(RESERVED_STATUS)}</span>
                 )}
+                {state && item && (
+                  <span
+                    className={`${s.badge} ${isItemCategory(item.category) && ITEM_CATEGORIES[item.category].states[0]?.value === state.value ? s.badgeOk : ''}`}
+                  >
+                    {state.label}
+                  </span>
+                )}
+                {item && <span className={s.badge}>{offerCategoryLabel(item.category)}</span>}
+                {item && itemTypeLabel(item.category, item.item_type) && (
+                  <span className={s.badge}>{itemTypeLabel(item.category, item.item_type)}</span>
+                )}
                 {unit && listingStateLabels[unit.state] && (
                   <span
                     className={`${s.badge} ${NEW_STATES.includes(unit.state) ? s.badgeOk : ''}`}
@@ -376,9 +457,11 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
                     {listingStateLabels[unit.state]}
                   </span>
                 )}
-                <span className={s.badge}>
-                  {listingTypeLabels[listing.listing_type] ?? listing.listing_type}
-                </span>
+                {!item && (
+                  <span className={s.badge}>
+                    {listingTypeLabels[listing.listing_type] ?? listing.listing_type}
+                  </span>
+                )}
                 {categoryGender && <span className={s.badge}>{categoryGender}</span>}
               </div>
               <h1 className={`${s.h1} ${s.productTitle}`}>{title}</h1>
@@ -397,6 +480,27 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
               </div>
             )}
 
+            {item && (
+              <div className={`${s.panel} ${s.itemFacts}`}>
+                <div className={s.specRow}>
+                  <span className={s.muted}>{ps.specs.quantity}</span>
+                  <span className={s.mono}>{item.quantity}</span>
+                </div>
+                {item.last_service && (
+                  <div className={s.specRow}>
+                    <span className={s.muted}>{ps.specs.lastService}</span>
+                    <span>{item.last_service}</span>
+                  </div>
+                )}
+                {formatExpiry(item.expiry_date) && (
+                  <div className={s.specRow}>
+                    <span className={s.muted}>{ps.specs.expiry}</span>
+                    <span className={s.mono}>{formatExpiry(item.expiry_date)}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {priceBlock}
 
             <div className={s.actions}>
@@ -404,10 +508,16 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
               {isOwnListing && (
                 <OwnerStatusActions listingId={listing.id} status={listing.status} soldAt={listing.sold_at} />
               )}
-              {unit?.allow_hand_delivery && seller?.city && (
+              {handDelivery && seller?.city && (
                 <span className={`${s.hint} ${s.inlineHint}`}>
                   <Icon name="pin" small />
                   {listingCopy.handDelivery(seller.city)}
+                </span>
+              )}
+              {listing.allow_shipping && (
+                <span className={`${s.hint} ${s.inlineHint}`}>
+                  <Icon name="truck" small />
+                  {SHIPPING_LINE}
                 </span>
               )}
             </div>
@@ -483,12 +593,12 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
               </section>
             )}
 
-            {(unit?.description || lot?.description) && (
+            {(unit?.description || lot?.description || item?.description) && (
               <section className={s.sectionGap} aria-labelledby="description">
                 <h2 id="description" className={`${s.h2} ${s.blockTitle}`}>
                   {listingCopy.descriptionTitle}
                 </h2>
-                <p className={s.description}>{unit?.description || lot?.description}</p>
+                <p className={s.description}>{unit?.description || lot?.description || item?.description}</p>
               </section>
             )}
           </div>
@@ -498,13 +608,15 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
           <section id="proches" className={s.similar} aria-labelledby="proches-titre">
             <div className={s.sectionHead}>
               <h2 id="proches-titre" className={s.h2}>
-                {listingCopy.similarTitle}
+                {isItem ? ps.similarTitle : listingCopy.similarTitle}
               </h2>
               <Link
                 href={
-                  unit?.brand
-                    ? `/shop?brand=${encodeURIComponent(unit.brand)}`
-                    : `/shop?type=${listing.listing_type}`
+                  item
+                    ? `/shop?type=item&categorie=${item.category}`
+                    : unit?.brand
+                      ? `/shop?brand=${encodeURIComponent(unit.brand)}`
+                      : `/shop?type=${listing.listing_type}`
                 }
                 className={`${s.link} ${s.mHide}`}
               >
@@ -533,11 +645,11 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
           {isSold ? (
             similar.length > 0 ? (
               <a href="#proches" className={`${s.btn} ${s.btnGold}`}>
-                {listingCopy.sold.bannerCta}
+                {isItem ? ps.sold.bannerCta : listingCopy.sold.bannerCta}
               </a>
             ) : (
-              <Link href={listingCopy.sold.searchCta.href} className={`${s.btn} ${s.btnGold}`}>
-                {listingCopy.sold.searchCta.label}
+              <Link href={searchHref} className={`${s.btn} ${s.btnGold}`}>
+                {isItem ? ps.sold.searchCta : listingCopy.sold.searchCta.label}
               </Link>
             )
           ) : (

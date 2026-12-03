@@ -8,6 +8,8 @@ import { canAccessApp, isPastDue } from '@/lib/subscription'
 import { logError, logInfo } from '@/lib/logger'
 import { sendWantedMatchAlerts } from '@/lib/wanted-alerts'
 import { vendreCopy } from '@/lib/copy/vendre'
+import { deliveryCopy } from '@/lib/copy/produits'
+import { validateItemInput, type ItemInput } from '@/lib/validations/item'
 
 /**
  * Refus de création d'annonce, ou null si autorisé. canAccessApp accepte
@@ -42,6 +44,8 @@ export async function createUnitListing(data: {
   sizeTemple?: string
   price: number
   allowHandDelivery: boolean
+  /** Envoi possible par transporteur (bloc 13). */
+  allowShipping?: boolean
   description: string
   photosUrls: { url: string; publicId: string }[]
 }, options: { asDraft?: boolean } = {}) {
@@ -69,6 +73,10 @@ export async function createUnitListing(data: {
     const asDraft = options.asDraft === true
     if (asDraft && (!data.brand?.trim() || !data.model?.trim())) {
       return { success: false, error: vendreCopy.draftMissing.model }
+    }
+    // Publication : remise en main propre ou envoi, au moins l'un des deux.
+    if (!asDraft && !data.allowHandDelivery && !data.allowShipping) {
+      return { success: false, error: deliveryCopy.required }
     }
 
     // ========================================
@@ -186,6 +194,7 @@ export async function createUnitListing(data: {
         user_id: user.id,
         listing_type: 'unit',
         status: asDraft ? 'draft' : 'active',
+        allow_shipping: !!data.allowShipping,
       })
       .select()
       .single()
@@ -262,6 +271,9 @@ export async function createUnitListing(data: {
 export async function createLotListing(data: {
   totalPrice: number
   allowPartialSale: boolean
+  /** Remise en main propre et envoi possible (bloc 13). */
+  allowHandDelivery?: boolean
+  allowShipping?: boolean
   description: string
   items: Array<{
     brand: string
@@ -297,6 +309,9 @@ export async function createLotListing(data: {
     if (asDraft && (!data.items || data.items.length === 0)) {
       return { success: false, error: vendreCopy.draftMissing.items }
     }
+    if (!asDraft && !data.allowHandDelivery && !data.allowShipping) {
+      return { success: false, error: deliveryCopy.required }
+    }
 
     // 1. Créer le listing parent
     const { data: listing, error: listingError } = await supabase
@@ -305,6 +320,7 @@ export async function createLotListing(data: {
         user_id: user.id,
         listing_type: 'lot',
         status: asDraft ? 'draft' : 'active',
+        allow_shipping: !!data.allowShipping,
       })
       .select()
       .single()
@@ -318,6 +334,7 @@ export async function createLotListing(data: {
         listing_id: listing.id,
         total_price: data.totalPrice,
         allow_partial_sale: data.allowPartialSale,
+        allow_hand_delivery: !!data.allowHandDelivery,
         description: data.description,
       })
 
@@ -372,6 +389,100 @@ export async function createLotListing(data: {
     return { success: true, listingId: listing.id as string }
   } catch (error) {
     logError('createLotListing', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Erreur lors de la création',
+    }
+  }
+}
+/**
+ * Annonce produit (bloc 13) : accessoire, entretien, pièce détachée ou
+ * matériel. Validation entièrement tirée de lib/product-categories.ts. Après
+ * publication, mêmes alertes de recherche qu'une monture.
+ */
+export async function createItemListing(
+  data: ItemInput & { photosUrls: { url: string; publicId: string }[] },
+  options: { asDraft?: boolean } = {}
+) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { success: false, error: 'Non authentifié' }
+    }
+
+    const { data: profile } = await supabaseAdmin
+      .from('user_profiles')
+      .select('status, role, subscription_status')
+      .eq('id', user.id)
+      .single()
+
+    const listingAccessError = getListingAccessError(profile)
+    if (listingAccessError) {
+      return { success: false, error: listingAccessError }
+    }
+
+    const asDraft = options.asDraft === true
+    const checked = validateItemInput(data, { draft: asDraft })
+    if (!checked.ok) {
+      return { success: false, error: Object.values(checked.errors)[0] ?? vendreCopy.fixErrors }
+    }
+    const { allow_shipping, ...item } = checked.values
+    const photos = (data.photosUrls ?? []).slice(0, 5)
+    if (!asDraft && photos.length === 0) {
+      return { success: false, error: vendreCopy.fieldErrors.photos }
+    }
+
+    const { data: listing, error: listingError } = await supabase
+      .from('listings')
+      .insert({
+        user_id: user.id,
+        listing_type: 'item',
+        status: asDraft ? 'draft' : 'active',
+        allow_shipping,
+      })
+      .select()
+      .single()
+
+    if (listingError) throw listingError
+
+    const { error: itemError } = await supabase
+      .from('item_listings')
+      .insert({ listing_id: listing.id, ...item })
+
+    if (itemError) {
+      await supabase.from('listings').delete().eq('id', listing.id)
+      throw itemError
+    }
+
+    if (photos.length > 0) {
+      const { error: photosError } = await supabase.from('listing_photos').insert(
+        photos.map((photo, index) => ({
+          listing_id: listing.id,
+          photo_url: photo.url,
+          cloudinary_public_id: photo.publicId,
+          is_primary: index === 0,
+          display_order: index,
+        }))
+      )
+      if (photosError) {
+        await supabase.from('listings').delete().eq('id', listing.id)
+        throw photosError
+      }
+    }
+
+    // Correspondances créées par le déclencheur sur item_listings : alertes
+    // e-mail hors de la réponse. Pas d'alerte pour un brouillon.
+    const publishedId = listing.id as string
+    if (!asDraft) after(() => sendWantedMatchAlerts(publishedId, new Date(0)))
+
+    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/listings')
+
+    return { success: true, listingId: publishedId }
+  } catch (error) {
+    logError('createItemListing', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Erreur lors de la création',

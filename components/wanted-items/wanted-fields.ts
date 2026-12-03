@@ -1,4 +1,6 @@
 import { WANTED_SIZE_RANGES, wantedDashboardCopy } from '@/lib/copy/wanted'
+import { productWantedCopy } from '@/lib/copy/produits'
+import { ITEM_CATEGORIES, isItemCategory } from '@/lib/product-categories'
 
 type SizeKey = keyof typeof WANTED_SIZE_RANGES
 
@@ -16,6 +18,34 @@ const LABELS: Record<SizeKey, string> = {
 export function readWantedForm(formData: FormData):
   | { ok: true; values: Record<string, string | number | null> }
   | { ok: false; error: string } {
+  // Produit (bloc 13) : type, titre, marque facultative, budget.
+  const category = String(formData.get('category') ?? 'monture')
+  if (isItemCategory(category)) {
+    const title = String(formData.get('title') ?? '').trim()
+    if (title.length < 3 || title.length > 120) return { ok: false, error: productWantedCopy.errors.title }
+    const itemType = String(formData.get('item_type') ?? '').trim()
+    if (itemType && !ITEM_CATEGORIES[category].types.some((t) => t.value === itemType)) {
+      return { ok: false, error: productWantedCopy.errors.type }
+    }
+    const brand = String(formData.get('brand') ?? '').trim().slice(0, 100)
+    return {
+      ok: true,
+      values: {
+        category,
+        item_type: itemType || null,
+        title,
+        brand: brand || null,
+        model: null,
+        reference: null,
+        description: null,
+        max_price: formData.get('max_price') ? parseFloat(formData.get('max_price') as string) : null,
+        size_lens: null,
+        size_bridge: null,
+        size_temple: null,
+      },
+    }
+  }
+
   const sizes: Record<SizeKey, number | null> = { size_lens: null, size_bridge: null, size_temple: null }
   for (const key of Object.keys(WANTED_SIZE_RANGES) as SizeKey[]) {
     const raw = String(formData.get(key) ?? '').trim()
@@ -33,6 +63,9 @@ export function readWantedForm(formData: FormData):
     values: {
       // Mêmes champs et même conversion qu'avant pour la marque, le modèle,
       // la référence, la description et le budget.
+      category: 'monture',
+      item_type: null,
+      title: null,
       brand: formData.get('brand') as string,
       model: formData.get('model') as string,
       reference: formData.get('reference') as string,

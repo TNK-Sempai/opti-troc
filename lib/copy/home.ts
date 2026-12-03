@@ -31,15 +31,15 @@ function placesText(count: number): string {
 export const homeMeta = {
   title: 'Opti-Troc : marketplace de déstockage pour opticiens',
   description:
-    'Montures, lots et fins de série entre opticiens vérifiés de France et du Benelux. Sans commission, dossier validé à la main avant tout paiement.',
+    'Montures, lots, accessoires et matériel entre opticiens vérifiés de France et du Benelux. Sans commission, dossier validé à la main avant tout paiement.',
 } as const
 
 export const homeHero = {
-  kicker: 'Marketplace B2B de déstockage de montures pour opticiens',
+  kicker: 'Marketplace B2B de déstockage pour opticiens : montures, accessoires et matériel',
   titleLine1: 'Le stock dormant.',
   titleLine2: 'Remis en circulation.',
   lead:
-    'Vendez et achetez montures, lots et fins de série entre opticiens vérifiés de France, Belgique, Pays-Bas et Luxembourg. Sans commission.',
+    'Vendez et achetez montures, lots, accessoires et matériel entre opticiens vérifiés de France, Belgique, Pays-Bas et Luxembourg. Sans commission.',
   ctaLaunch: { href: '/register', label: 'Réserver ma place' },
   ctaActive: { href: '/shop', label: 'Parcourir les annonces' },
   /** Visiteur connecté, quel que soit l'état de la page. */
@@ -52,7 +52,7 @@ export const homeHero = {
 } as const
 
 export const homeSearch = {
-  title1: 'Trouvez la monture',
+  title1: 'Trouvez la monture ou le matériel',
   title2: 'qu’un client attend.',
   action: '/shop',
   param: 'search',
@@ -60,7 +60,7 @@ export const homeSearch = {
   placeholder: 'Marque, modèle, référence ou calibre',
   submit: 'Rechercher',
   launchHint:
-    'Les premières annonces sont en cours de publication. En attendant, publiez une recherche : les confrères qui ont la monture vous écrivent.',
+    'Les premières annonces sont en cours de publication. En attendant, publiez une recherche : les confrères qui l’ont vous écrivent.',
 } as const
 
 export const homeTiles = {

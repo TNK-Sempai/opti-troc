@@ -5,6 +5,8 @@ import { after } from 'next/server'
 import { sendWantedMatchAlerts } from '@/lib/wanted-alerts'
 import { createClient } from '@/lib/supabase/server'
 import { logError, logInfo } from '@/lib/logger'
+import { deliveryCopy } from '@/lib/copy/produits'
+import { validateItemInput, type ItemInput } from '@/lib/validations/item'
 import { v2 as cloudinary } from 'cloudinary'
 
 // Configuration Cloudinary
@@ -30,6 +32,8 @@ export async function updateUnitListing(data: {
   sizeTemple?: string
   price: number
   allowHandDelivery: boolean
+  /** Envoi possible par transporteur (bloc 13). */
+  allowShipping?: boolean
   description: string
   existingPhotoIds: string[]
   newPhotosUrls: { url: string; publicId: string }[]
@@ -45,13 +49,17 @@ export async function updateUnitListing(data: {
     // Vérifier que c'est bien son annonce
     const { data: listing } = await supabase
       .from('listings')
-      .select('id')
+      .select('id, status')
       .eq('id', data.listingId)
       .eq('user_id', user.id)
       .single()
 
     if (!listing) {
       return { success: false, error: 'Annonce non trouvée' }
+    }
+    // Annonce publiée : remise en main propre ou envoi, au moins l'un des deux.
+    if (listing.status !== 'draft' && !data.allowHandDelivery && !data.allowShipping) {
+      return { success: false, error: deliveryCopy.required }
     }
 
     // 1. Mettre à jour unit_listings
@@ -132,10 +140,10 @@ export async function updateUnitListing(data: {
       if (photosError) throw photosError
     }
 
-    // 3. Mettre à jour le timestamp du listing parent
+    // 3. Mettre à jour le listing parent (horodatage, envoi possible)
     await supabase
       .from('listings')
-      .update({ updated_at: new Date().toISOString() })
+      .update({ updated_at: new Date().toISOString(), allow_shipping: !!data.allowShipping })
       .eq('id', data.listingId)
 
     revalidatePath('/dashboard/listings')
@@ -155,6 +163,9 @@ export async function updateLotListing(data: {
   listingId: string
   totalPrice: number
   allowPartialSale: boolean
+  /** Remise en main propre et envoi possible (bloc 13). */
+  allowHandDelivery?: boolean
+  allowShipping?: boolean
   description: string
   items: Array<{
     id?: string
@@ -178,7 +189,7 @@ export async function updateLotListing(data: {
     // Vérifier que c'est bien son annonce
     const { data: listing } = await supabase
       .from('listings')
-      .select('id')
+      .select('id, status')
       .eq('id', data.listingId)
       .eq('user_id', user.id)
       .single()
@@ -186,6 +197,16 @@ export async function updateLotListing(data: {
     if (!listing) {
       return { success: false, error: 'Annonce non trouvée' }
     }
+    if (listing.status !== 'draft' && !data.allowHandDelivery && !data.allowShipping) {
+      return { success: false, error: deliveryCopy.required }
+    }
+
+    // Envoi possible : colonne commune à toutes les annonces (listings).
+    const { error: shippingError } = await supabase
+      .from('listings')
+      .update({ allow_shipping: !!data.allowShipping })
+      .eq('id', data.listingId)
+    if (shippingError) throw shippingError
 
     // 1. Mettre à jour lot_listings
     const { error: updateError } = await supabase
@@ -193,6 +214,7 @@ export async function updateLotListing(data: {
       .update({
         total_price: data.totalPrice,
         allow_partial_sale: data.allowPartialSale,
+        allow_hand_delivery: !!data.allowHandDelivery,
         description: data.description,
         updated_at: new Date().toISOString(),
       })
@@ -316,7 +338,7 @@ export async function publishDraftListing(listingId: string) {
 
     const { data: listing } = await supabase
       .from('listings')
-      .select('id, status, listing_type')
+      .select('id, status, listing_type, allow_shipping')
       .eq('id', listingId)
       .eq('user_id', user.id)
       .maybeSingle()
@@ -328,9 +350,10 @@ export async function publishDraftListing(listingId: string) {
       return { success: false, error: "Cette annonce n'est pas un brouillon." }
     }
 
-    const detailsTable = listing.listing_type === 'unit' ? 'unit_listings' : 'lot_listings'
+    const detailsTable =
+      listing.listing_type === 'unit' ? 'unit_listings' : listing.listing_type === 'item' ? 'item_listings' : 'lot_listings'
     const [{ data: details }, { count: photoCount }] = await Promise.all([
-      supabase.from(detailsTable).select('description').eq('listing_id', listingId).maybeSingle(),
+      supabase.from(detailsTable).select('description, allow_hand_delivery').eq('listing_id', listingId).maybeSingle(),
       supabase.from('listing_photos').select('id', { count: 'exact', head: true }).eq('listing_id', listingId),
     ])
     if (!details || (details.description ?? '').trim().length < 20 || !photoCount) {
@@ -338,6 +361,10 @@ export async function publishDraftListing(listingId: string) {
         success: false,
         error: 'Annonce incomplète : une description de 20 caractères et au moins une photo sont nécessaires pour publier.',
       }
+    }
+
+    if (!details.allow_hand_delivery && !listing.allow_shipping) {
+      return { success: false, error: deliveryCopy.required }
     }
 
     const since = new Date()
@@ -368,6 +395,111 @@ export async function publishDraftListing(listingId: string) {
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Erreur lors de la publication',
+    }
+  }
+}
+
+/**
+ * Modification d'une annonce produit (bloc 13). Brouillon : validation
+ * allégée ; annonce publiée : validation complète (lib/validations/item.ts).
+ */
+export async function updateItemListing(
+  data: ItemInput & {
+    listingId: string
+    existingPhotoIds: string[]
+    newPhotosUrls: { url: string; publicId: string }[]
+  }
+) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return { success: false, error: 'Non authentifié' }
+    }
+
+    const { data: listing } = await supabase
+      .from('listings')
+      .select('id, status, listing_type')
+      .eq('id', data.listingId)
+      .eq('user_id', user.id)
+      .single()
+
+    if (!listing || listing.listing_type !== 'item') {
+      return { success: false, error: 'Annonce non trouvée' }
+    }
+
+    const checked = validateItemInput(data, { draft: listing.status === 'draft' })
+    if (!checked.ok) {
+      return { success: false, error: Object.values(checked.errors)[0] ?? 'Vérifiez les champs signalés.' }
+    }
+    // La catégorie d'une annonce ne change pas après sa création.
+    const { allow_shipping, category, ...item } = checked.values
+
+    const { data: current } = await supabase
+      .from('item_listings')
+      .select('category')
+      .eq('listing_id', data.listingId)
+      .single()
+    if (!current || current.category !== category) {
+      return { success: false, error: 'La catégorie d’une annonce ne se change pas.' }
+    }
+
+    const { error: updateError } = await supabase
+      .from('item_listings')
+      .update(item)
+      .eq('listing_id', data.listingId)
+    if (updateError) throw updateError
+
+    // Photos : même règle que les montures (retirées puis ajoutées).
+    const { data: allPhotos } = await supabase
+      .from('listing_photos')
+      .select('id, cloudinary_public_id')
+      .eq('listing_id', data.listingId)
+    const photosToDelete = allPhotos?.filter((p) => !data.existingPhotoIds.includes(p.id)) || []
+    if (photosToDelete.length > 0) {
+      const { error: deleteError } = await supabase
+        .from('listing_photos')
+        .delete()
+        .in('id', photosToDelete.map((p) => p.id))
+      if (deleteError) throw deleteError
+      const publicIds = photosToDelete.map((p) => p.cloudinary_public_id).filter(Boolean)
+      if (publicIds.length > 0) {
+        try {
+          await cloudinary.api.delete_resources(publicIds)
+        } catch (cloudinaryError) {
+          logError('updateItemListing.cloudinary', cloudinaryError)
+        }
+      }
+    }
+    if (data.newPhotosUrls.length > 0) {
+      const room = Math.max(0, 5 - data.existingPhotoIds.length)
+      const { error: photosError } = await supabase.from('listing_photos').insert(
+        data.newPhotosUrls.slice(0, room).map((photo, index) => ({
+          listing_id: data.listingId,
+          photo_url: photo.url,
+          cloudinary_public_id: photo.publicId,
+          is_primary: data.existingPhotoIds.length === 0 && index === 0,
+          display_order: data.existingPhotoIds.length + index,
+        }))
+      )
+      if (photosError) throw photosError
+    }
+
+    await supabase
+      .from('listings')
+      .update({ updated_at: new Date().toISOString(), allow_shipping })
+      .eq('id', data.listingId)
+
+    revalidatePath('/dashboard/listings')
+    revalidatePath(`/dashboard/listings/${data.listingId}`)
+
+    return { success: true }
+  } catch (error) {
+    logError('updateItemListing', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Erreur lors de la mise à jour',
     }
   }
 }

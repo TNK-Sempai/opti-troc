@@ -5,6 +5,7 @@ import { LoginShell } from '@/components/auth/AuthParts';
 import { LoginAside } from '@/components/auth/LoginAside';
 import a from '@/components/auth/auth.module.css';
 import { LoginForm } from './LoginForm';
+import { safeInternalPath } from '@/lib/safe-redirect';
 
 export const metadata: Metadata = {
   title: loginCopy.metaTitle,
@@ -13,9 +14,11 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reset?: string }>;
+  searchParams: Promise<{ reset?: string; redirect?: string | string[] }>;
 }) {
-  const { reset } = await searchParams;
+  const { reset, redirect } = await searchParams;
+  // Adresse demandée avant la connexion : chemin interne seulement.
+  const next = safeInternalPath(Array.isArray(redirect) ? redirect[0] : redirect);
 
   return (
     <LoginShell
@@ -25,7 +28,7 @@ export default async function LoginPage({
         </Suspense>
       }
     >
-      <LoginForm resetDone={reset === 'ok'} />
+      <LoginForm resetDone={reset === 'ok'} next={next} />
     </LoginShell>
   );
 }

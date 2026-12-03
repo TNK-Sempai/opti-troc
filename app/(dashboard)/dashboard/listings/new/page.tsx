@@ -106,5 +106,6 @@ export default async function NewListingPage({
     )
   }
 
-  return <ListingTypePicker initialType={type === 'lot' ? 'lot' : 'unit'} sellerCity={profile?.city ?? null} />
+  // ?type=lot (lien « Nouveau lot ») ou une catégorie de produit (bloc 13).
+  return <ListingTypePicker initialType={type ?? 'monture'} sellerCity={profile?.city ?? null} />
 }

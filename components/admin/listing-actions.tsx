@@ -1,103 +1,105 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
-import { Ban, Trash2, ShieldAlert, Play } from 'lucide-react'
-import { suspendListing, deleteListing, banListing, reactivateListing } from '@/app/(admin)/admin/listings/[id]/actions'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { banListing, deleteListing, reactivateListing, suspendListing } from '@/app/(admin)/admin/listings/[id]/actions'
+import { adminCommon, listingsCopy } from '@/lib/copy/admin'
+import shop from '@/components/shop/shop.module.css'
+import a from './admin.module.css'
 
-interface ListingActionsProps {
-  listingId: string
-  currentStatus: string
-}
+const t = listingsCopy.actions
+const q = listingsCopy.prompts
 
-export function ListingActions({ listingId, currentStatus }: ListingActionsProps) {
+/** Modération existante d'une annonce : mêmes appels serveur et confirmations qu'avant. */
+function useListingModeration(listingId: string) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
-  async function handleSuspend() {
-    if (!confirm('Suspendre cette annonce temporairement ?')) return
+  async function run(call: () => Promise<{ success: boolean; error?: string }>, after: () => void) {
     setIsLoading(true)
-    const result = await suspendListing(listingId)
-    if (result.success) {
-      router.refresh()
-    } else {
-      alert('Erreur: ' + result.error)
-    }
+    const result = await call()
+    if (result.success) after()
+    else alert(adminCommon.error(result.error ?? ''))
     setIsLoading(false)
   }
 
-  async function handleReactivate() {
-    if (!confirm('Réactiver cette annonce ?')) return
-    setIsLoading(true)
-    const result = await reactivateListing(listingId)
-    if (result.success) {
-      router.refresh()
-    } else {
-      alert('Erreur: ' + result.error)
-    }
-    setIsLoading(false)
+  return {
+    isLoading,
+    suspend() {
+      if (!confirm(q.suspend)) return
+      run(() => suspendListing(listingId), () => router.refresh())
+    },
+    reactivate() {
+      if (!confirm(q.reactivate)) return
+      run(() => reactivateListing(listingId), () => router.refresh())
+    },
+    ban() {
+      const reason = prompt(q.banReason)
+      if (!reason || reason.trim() === '') {
+        alert(q.banReasonRequired)
+        return
+      }
+      if (!confirm(q.banConfirm(reason))) return
+      run(
+        () => banListing(listingId, reason),
+        () => {
+          alert(q.banned)
+          router.refresh()
+        }
+      )
+    },
+    remove() {
+      if (!confirm(q.remove)) return
+      run(() => deleteListing(listingId), () => router.push('/admin/listings'))
+    },
   }
+}
 
-  async function handleBan() {
-    const reason = prompt('⚠️ Raison du bannissement (sera envoyée au vendeur par email) :')
-    if (!reason || reason.trim() === '') {
-      alert('Vous devez fournir une raison')
-      return
-    }
-    
-    if (!confirm(`Confirmer le bannissement pour la raison : "${reason}" ?`)) return
-    
-    setIsLoading(true)
-    const result = await banListing(listingId, reason)
-    if (result.success) {
-      alert('Annonce bannie. (Email désactivé - à configurer avec Resend)')
-      router.refresh()
-    } else {
-      alert('Erreur: ' + result.error)
-    }
-    setIsLoading(false)
-  }
+const btn = (danger = false) => `${shop.btn} ${shop.btnSm} ${danger ? a.btnDanger : shop.btnLine}`
 
-  async function handleDelete() {
-    if (!confirm('🗑️ SUPPRIMER définitivement cette annonce de la base de données ?')) return
-    setIsLoading(true)
-    const result = await deleteListing(listingId)
-    if (result.success) {
-      router.push('/admin/listings')
-    } else {
-      alert('Erreur: ' + result.error)
-    }
-    setIsLoading(false)
-  }
-
+/** Fiche admin d'une annonce : toutes les actions existantes. */
+export function ListingActions({ listingId, currentStatus }: { listingId: string; currentStatus: string }) {
+  const m = useListingModeration(listingId)
   return (
     <>
       {currentStatus === 'active' && (
-        <Button onClick={handleSuspend} disabled={isLoading} variant="outline" size="sm" className="text-yellow-600">
-          <Ban className="w-4 h-4 mr-2" />
-          Suspendre
-        </Button>
+        <button type="button" onClick={m.suspend} disabled={m.isLoading} className={btn()}>
+          {t.suspend}
+        </button>
       )}
-      
       {(currentStatus === 'suspended' || currentStatus === 'paused') && (
-        <Button onClick={handleReactivate} disabled={isLoading} variant="outline" size="sm" className="text-green-600">
-          <Play className="w-4 h-4 mr-2" />
-          Réactiver
-        </Button>
+        <button type="button" onClick={m.reactivate} disabled={m.isLoading} className={btn()}>
+          {t.reactivate}
+        </button>
       )}
-
       {currentStatus !== 'banned' && (
-        <Button onClick={handleBan} disabled={isLoading} variant="outline" size="sm" className="text-orange-600">
-          <ShieldAlert className="w-4 h-4 mr-2" />
-          Bannir
-        </Button>
+        <button type="button" onClick={m.ban} disabled={m.isLoading} className={btn(true)}>
+          {t.ban}
+        </button>
       )}
-      
-      <Button onClick={handleDelete} disabled={isLoading} variant="outline" size="sm" className="text-red-600">
-        <Trash2 className="w-4 h-4 mr-2" />
-        Supprimer
-      </Button>
+      <button type="button" onClick={m.remove} disabled={m.isLoading} className={btn(true)}>
+        {t.remove}
+      </button>
     </>
   )
+}
+
+/** Ligne de la liste : suspendre une annonce en ligne, réactiver une annonce suspendue. */
+export function ListingRowAction({ listingId, currentStatus }: { listingId: string; currentStatus: string }) {
+  const m = useListingModeration(listingId)
+  if (currentStatus === 'active') {
+    return (
+      <button type="button" onClick={m.suspend} disabled={m.isLoading} className={btn()}>
+        {t.suspend}
+      </button>
+    )
+  }
+  if (currentStatus === 'suspended') {
+    return (
+      <button type="button" onClick={m.reactivate} disabled={m.isLoading} className={btn()}>
+        {t.reactivate}
+      </button>
+    )
+  }
+  return null
 }

@@ -48,6 +48,26 @@ export function unitSearchFilter(words: string[]): string | null {
   return `and(${groups.join(',')})`
 }
 
+const ITEM_COLUMNS = ['title', 'brand', 'model'] as const
+
+/**
+ * Filtre logique pour la table item_listings (bloc 13) : chaque mot doit être
+ * trouvé dans le titre, la marque ou le modèle, ou correspondre au type
+ * (libellé du type, sans accents : « etuis » trouve les étuis).
+ * `typeValues` renvoie les identifiants de type dont le libellé contient le mot.
+ */
+export function itemSearchFilter(words: string[], typeValues: (word: string) => string[]): string | null {
+  if (words.length === 0) return null
+  const groups = words.map((word) => {
+    const value = quoteValue(containsPattern(word))
+    const columns = ITEM_COLUMNS.map((col) => `${col}.ilike.${value}`)
+    const types = typeValues(word)
+    if (types.length > 0) columns.push(`item_type.in.(${types.map(quoteValue).join(',')})`)
+    return `or(${columns.join(',')})`
+  })
+  return `and(${groups.join(',')})`
+}
+
 /** Calibre verre reconnu dans la saisie : nombre de 2 chiffres entre ces bornes. */
 const CALIBRE_MIN = 38
 const CALIBRE_MAX = 62

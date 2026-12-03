@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import Image from 'next/image'
 import { listingCopy } from '@/lib/copy/listing'
@@ -8,10 +9,12 @@ import s from '@/components/shop/shop.module.css'
 interface ListingGalleryProps {
   title: string
   photos: { id: string; photo_url: string }[]
+  /** Sans photo : pictogramme d'un produit (bloc 13). */
+  fallback?: ReactNode
 }
 
 /** Grande photo avec compteur, miniatures cliquables au clavier. */
-export function ListingGallery({ title, photos }: ListingGalleryProps) {
+export function ListingGallery({ title, photos, fallback }: ListingGalleryProps) {
   const [current, setCurrent] = useState(0)
   const { gallery } = listingCopy
   const total = photos.length
@@ -29,7 +32,7 @@ export function ListingGallery({ title, photos }: ListingGalleryProps) {
             sizes="(max-width: 1100px) 100vw, 780px"
           />
         ) : (
-          <span className={s.cardEmpty}>{gallery.empty}</span>
+          fallback ?? <span className={s.cardEmpty}>{gallery.empty}</span>
         )}
         {total > 1 && (
           <span className={s.counter} aria-live="polite">

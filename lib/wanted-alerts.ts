@@ -16,6 +16,7 @@ import { logError } from '@/lib/logger'
 import { euros } from '@/lib/copy/home'
 import { formatCalibre } from '@/lib/copy/listing'
 import { wantedAlertCopy } from '@/lib/copy/wanted'
+import { itemTypeLabel, offerCategoryLabel } from '@/lib/product-categories'
 
 interface UnitForAlert {
   brand: string
@@ -26,15 +27,41 @@ interface UnitForAlert {
   size_temple: string | null
 }
 
-function alertHtml(unit: UnitForAlert, listingUrl: string, searchesUrl: string) {
+interface ItemForAlert {
+  category: string
+  item_type: string
+  title: string
+  brand: string | null
+  price: number
+}
+
+function unitRows(unit: UnitForAlert): string[][] {
   const c = wantedAlertCopy
   const calibre = formatCalibre(unit.size_lens, unit.size_bridge, unit.size_temple)
-  const rows = [
+  return [
     [c.brand, unit.brand],
     [c.model, unit.model],
     ...(calibre ? [[c.calibre, calibre]] : []),
     [c.price, euros(Number(unit.price))],
   ]
+}
+
+/** Produit (bloc 13) : catégorie et type, titre, marque, prix. */
+function itemRows(item: ItemForAlert): string[][] {
+  const c = wantedAlertCopy
+  const categoryType = [offerCategoryLabel(item.category), itemTypeLabel(item.category, item.item_type)]
+    .filter(Boolean)
+    .join(' · ')
+  return [
+    ...(categoryType ? [[c.categoryType, categoryType]] : []),
+    [c.itemTitle, item.title],
+    ...(item.brand ? [[c.brand, item.brand]] : []),
+    [c.price, euros(Number(item.price))],
+  ]
+}
+
+function alertHtml(intro: string, rows: string[][], listingUrl: string, searchesUrl: string) {
+  const c = wantedAlertCopy
   return `
     <!DOCTYPE html>
     <html>
@@ -42,7 +69,7 @@ function alertHtml(unit: UnitForAlert, listingUrl: string, searchesUrl: string) 
     <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #1d1d1f;">
       <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
         <h1 style="color: #344e41; font-size: 22px;">${escapeHtml(c.title)}</h1>
-        <p>${escapeHtml(c.intro)}</p>
+        <p>${escapeHtml(intro)}</p>
         <table style="border-collapse: collapse; margin: 16px 0;">
           ${rows
             .map(
@@ -75,7 +102,23 @@ export async function sendWantedMatchAlerts(listingId: string, since: Date): Pro
       .eq('listing_id', listingId)
       .maybeSingle()
     if (unitError) throw unitError
-    if (!unit) return // lot ou annonce absente : pas d'alerte
+
+    let intro: string = wantedAlertCopy.intro
+    let rows: string[][]
+    if (unit) {
+      rows = unitRows(unit as UnitForAlert)
+    } else {
+      // Produit (bloc 13) ; un lot n'a pas de correspondance automatique.
+      const { data: item, error: itemError } = await supabaseAdmin
+        .from('item_listings')
+        .select('category, item_type, title, brand, price')
+        .eq('listing_id', listingId)
+        .maybeSingle()
+      if (itemError) throw itemError
+      if (!item) return
+      intro = wantedAlertCopy.introItem
+      rows = itemRows(item as ItemForAlert)
+    }
 
     const { data: notifications, error } = await supabaseAdmin
       .from('wanted_item_notifications')
@@ -88,7 +131,7 @@ export async function sendWantedMatchAlerts(listingId: string, since: Date): Pro
     if (recipients.length === 0) return
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-    const html = alertHtml(unit as UnitForAlert, `${appUrl}/listing/${listingId}`, `${appUrl}/dashboard/wanted-items`)
+    const html = alertHtml(intro, rows, `${appUrl}/listing/${listingId}`, `${appUrl}/dashboard/wanted-items`)
 
     for (const userId of recipients) {
       const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId)

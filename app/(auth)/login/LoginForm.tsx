@@ -11,8 +11,9 @@ import { AlertBox, FormError } from '@/components/auth/AuthParts';
 import shop from '@/components/shop/shop.module.css';
 import a from '@/components/auth/auth.module.css';
 import { login } from './actions';
+import { safeInternalPath } from '@/lib/safe-redirect';
 
-export function LoginForm({ resetDone = false }: { resetDone?: boolean }) {
+export function LoginForm({ resetDone = false, next = null }: { resetDone?: boolean; next?: string | null }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +50,14 @@ export function LoginForm({ resetDone = false }: { resetDone?: boolean }) {
         destination = '/auth/rejected';
       } else if (result.status === 'suspended') {
         destination = '/auth/suspended';
+      }
+
+      // Retour à la page demandée avant la connexion (adresse interne
+      // contrôlée), pour un membre validé ou un admin. Les autres statuts
+      // gardent leur page : le proxy les y renverrait de toute façon.
+      const target = safeInternalPath(next);
+      if (target && (result.role === 'admin' || result.status === 'validated')) {
+        destination = target;
       }
 
       // refresh() AVANT push() : il invalide le Router Cache client, donc la

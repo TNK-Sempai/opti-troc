@@ -93,13 +93,16 @@ export async function notifyAdminNewUser({
     // accepté en plus pour ne pas casser si le libellé change côté base.
     const { data: documents } = await supabaseAdmin
       .from('user_documents')
-      .select('document_url')
+      .select('*')
       .eq('user_id', userId)
       .in('document_type', ['official', 'company_proof'])
       .order('created_at', { ascending: false })
       .limit(1)
 
-    const documentUrl = documents?.[0]?.document_url
+    // Justificatif privé (bloc 12) : jamais de lien de fichier dans Discord,
+    // seulement un renvoi vers la fiche admin.
+    const privateDocument = !!documents?.[0]?.cloudinary_public_id
+    const documentUrl = privateDocument ? null : documents?.[0]?.document_url
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
     const adminLink = `${appUrl}/admin/users/${userId}`
@@ -165,9 +168,11 @@ export async function notifyAdminNewUser({
               {
                 name: 'Document',
                 // Lien masqué : supporté dans les champs d'embed Discord.
-                value: documentUrl
-                  ? `[Voir le document](${documentUrl})`
-                  : 'Aucun document uploadé',
+                value: privateDocument
+                  ? `Document privé : [à consulter dans l'admin](${adminLink})`
+                  : documentUrl
+                    ? `[Voir le document](${documentUrl})`
+                    : 'Aucun document uploadé',
                 inline: false,
               },
             ],

@@ -20,10 +20,12 @@ import {
 import {
   containsPattern,
   extractLensCalibre,
+  itemSearchFilter,
   lensCalibreValues,
   splitSearchWords,
   unitSearchFilter,
 } from './search-filter'
+import { ITEM_CATEGORIES, ITEM_CATEGORY_KEYS, isItemCategory, type ItemCategoryKey } from '@/lib/product-categories'
 
 export const SHOP_PAGE_SIZE = 12
 /** Au-delà, le bouton "Afficher plus" s'arrête (240 annonces affichées). */
@@ -44,6 +46,8 @@ export interface ShopSearchParams {
   model?: string
   gender?: string
   category?: string
+  /** Catégorie de produit (bloc 13) : accessoire, entretien, piece, materiel. */
+  categorie?: string
   state?: string
   sort?: string
   minPrice?: string
@@ -61,6 +65,8 @@ export interface ShopFilters {
   model: string | null
   gender: string | null
   category: string | null
+  /** Produit (bloc 13) : catégorie choisie par la pastille, avec type = 'item'. */
+  itemCategory: ItemCategoryKey | null
   state: string | null
   minPrice: number | null
   maxPrice: number | null
@@ -87,9 +93,12 @@ function cleanText(value: string | undefined, max = 120): string | null {
 
 export function parseShopParams(params: ShopSearchParams): ShopFilters {
   const page = Math.min(Math.max(parseInt(params.page || '1', 10) || 1, 1), MAX_PAGES)
+  const itemCategory = isItemCategory(params.categorie) ? params.categorie : null
   return {
     search: cleanText(params.search),
-    type: validateListingType(params.type) ?? null,
+    // Une catégorie de produit implique le type « item ».
+    type: itemCategory ? 'item' : validateListingType(params.type) ?? null,
+    itemCategory,
     brand: params.brand && params.brand !== 'all' ? params.brand.slice(0, 80) : null,
     model: params.model && params.model !== 'all' ? params.model.slice(0, 120) : null,
     gender: pick(params.gender, GENDERS),
@@ -134,14 +143,20 @@ export async function loadShopListings(
   const unitOnly =
     f.type === 'unit' || lens !== null || !!(f.brand || f.model || f.gender || f.category || f.state)
   const lotOnly = f.type === 'lot' && !unitOnly
-  const both = !unitOnly && !lotOnly
+  const itemOnly = f.type === 'item' && !unitOnly
+  // « Tout » : montures, lots et produits.
+  const both = !unitOnly && !lotOnly && !itemOnly
+  const withUnits = unitOnly || both
+  const withLots = lotOnly || both
+  const withItems = itemOnly || both
 
   let query = supabaseAdmin
     .from('listings')
-    .select(listingCardColumns({ unit: unitOnly, lot: lotOnly }), { count: 'exact' })
+    .select(listingCardColumns({ unit: unitOnly, lot: lotOnly, item: itemOnly }), { count: 'exact' })
     .in('status', [...PUBLIC_LIST_STATUSES])
 
   if (f.type) query = query.eq('listing_type', f.type)
+  if (itemOnly && f.itemCategory) query = query.eq('item_listings.category', f.itemCategory)
   if (f.brand) query = query.eq('unit_listings.brand', f.brand)
   if (f.model) query = query.eq('unit_listings.model', f.model)
   if (f.gender) query = query.eq('unit_listings.gender', f.gender)
@@ -149,12 +164,14 @@ export async function loadShopListings(
   if (f.state) query = query.eq('unit_listings.state', f.state)
 
   if (f.minPrice !== null) {
-    if (!lotOnly) query = query.gte('unit_listings.price', f.minPrice)
-    if (!unitOnly) query = query.gte('lot_listings.total_price', f.minPrice)
+    if (withUnits) query = query.gte('unit_listings.price', f.minPrice)
+    if (withLots) query = query.gte('lot_listings.total_price', f.minPrice)
+    if (withItems) query = query.gte('item_listings.price', f.minPrice)
   }
   if (f.maxPrice !== null) {
-    if (!lotOnly) query = query.lte('unit_listings.price', f.maxPrice)
-    if (!unitOnly) query = query.lte('lot_listings.total_price', f.maxPrice)
+    if (withUnits) query = query.lte('unit_listings.price', f.maxPrice)
+    if (withLots) query = query.lte('lot_listings.total_price', f.maxPrice)
+    if (withItems) query = query.lte('item_listings.price', f.maxPrice)
   }
 
   // Calibre verre à 1 mm près (size_lens est du texte : liste des valeurs exactes).
@@ -162,27 +179,31 @@ export async function loadShopListings(
 
   // Chaque mot doit être trouvé (marque, modèle ou référence ; description d'un lot).
 
+  // Produit : titre, marque, modèle ou type.
   const unitFilter = unitSearchFilter(words)
   if (unitFilter) {
-    if (!lotOnly) query = query.or(unitFilter, { referencedTable: 'unit_listings' })
-    if (!unitOnly) {
+    if (withUnits) query = query.or(unitFilter, { referencedTable: 'unit_listings' })
+    if (withLots) {
       for (const word of words) query = query.ilike('lot_listings.description', containsPattern(word))
     }
+    const itemFilter = itemSearchFilter(words, (word) => itemTypeValues(word, f.itemCategory))
+    if (withItems && itemFilter) query = query.or(itemFilter, { referencedTable: 'item_listings' })
   }
 
   // Type "Tout" avec un filtre sur les lignes liées : on garde une annonce
-  // si sa monture OU son lot correspond.
+  // si sa monture, son lot OU son produit correspond.
   if (both && (unitFilter || f.minPrice !== null || f.maxPrice !== null)) {
-    query = query.or('unit_listings.not.is.null,lot_listings.not.is.null')
+    query = query.or('unit_listings.not.is.null,lot_listings.not.is.null,item_listings.not.is.null')
   }
 
   if (f.sort === 'views') {
     query = query.order('views_count', { ascending: false, nullsFirst: false })
   } else if (f.sort === 'price_asc' || f.sort === 'price_desc') {
     const ascending = f.sort === 'price_asc'
-    // Prix sur deux tables : avec "Tout", les montures sont triées puis les lots.
-    if (!lotOnly) query = query.order('unit_listings(price)', { ascending, nullsFirst: false })
-    if (!unitOnly) query = query.order('lot_listings(total_price)', { ascending, nullsFirst: false })
+    // Prix sur trois tables : avec "Tout", montures, puis lots, puis produits.
+    if (withUnits) query = query.order('unit_listings(price)', { ascending, nullsFirst: false })
+    if (withLots) query = query.order('lot_listings(total_price)', { ascending, nullsFirst: false })
+    if (withItems) query = query.order('item_listings(price)', { ascending, nullsFirst: false })
   }
   query = query.order('created_at', { ascending: false })
 
@@ -196,6 +217,25 @@ export async function loadShopListings(
     cards: (data ?? []).map(toCard),
     hasMore: (count ?? 0) > end + 1 && f.page < MAX_PAGES,
   }
+}
+
+/** Sans accents ni majuscules. */
+function fold(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+/** Types de produit dont le libellé contient le mot (dans la catégorie choisie, sinon toutes). */
+function itemTypeValues(word: string, category: ItemCategoryKey | null): string[] {
+  const needle = fold(word)
+  if (needle.length < 3) return []
+  const keys = category ? [category] : ITEM_CATEGORY_KEYS
+  const values = new Set<string>()
+  for (const key of keys) {
+    for (const t of ITEM_CATEGORIES[key].types) {
+      if (t.value !== 'autre' && fold(t.label).includes(needle)) values.add(t.value)
+    }
+  }
+  return [...values]
 }
 
 /** État de lancement : les quelques annonces actives, sans filtre. */
