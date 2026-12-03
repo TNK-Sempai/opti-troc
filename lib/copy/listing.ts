@@ -76,7 +76,7 @@ export function formatMonthYear(value: string): string {
 export const listingCopy = {
   back: { href: '/shop', label: 'Retour aux résultats' },
   breadcrumbLabel: 'Fil d’Ariane',
-  metaTitle: (title: string) => `${title} | Opti-Troc`,
+  metaTitle: (title: string) => `${title}`,
   lotTitle: (brand: string | null) => (brand ? `Lot ${brand}` : 'Lot de montures'),
   untitled: 'Annonce',
 

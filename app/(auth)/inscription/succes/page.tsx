@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { PurchaseTracker } from '@/components/auth/PurchaseTracker'
+import { ANNUAL_PRICE_EUROS, EARLY_BIRD_FEE_EUROS, MONTHLY_PRICE_EUROS } from '@/lib/pricing'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { canAccessApp, hasActiveSubscription } from '@/lib/subscription'
 import { authCommon, checkoutReturnCopy } from '@/lib/copy/auth'
@@ -39,7 +41,7 @@ export default async function InscriptionSuccesPage({
 
   const { data: profile } = await supabaseAdmin
     .from('user_profiles')
-    .select('status, role, subscription_status')
+    .select('status, role, subscription_status, subscription_plan, early_bird_fee_waived')
     .eq('id', user.id)
     .single()
 
@@ -73,6 +75,21 @@ export default async function InscriptionSuccesPage({
     )
   }
 
+  // Mesure (bloc 14) : montant réglé à la souscription, d'après la formule
+  // (lib/pricing.ts). Offre de lancement : 3 €, ou 0 € quand ils sont offerts.
+  const plan = profile?.subscription_plan ?? 'inconnu'
+  const paid =
+    plan === 'annuel'
+      ? ANNUAL_PRICE_EUROS
+      : plan === 'mensuel'
+        ? MONTHLY_PRICE_EUROS
+        : plan === 'early_bird'
+          ? profile?.early_bird_fee_waived
+            ? 0
+            : EARLY_BIRD_FEE_EUROS
+          : 0
+  const purchase = <PurchaseTracker transactionId={sessionId} value={paid} plan={plan} />
+
   // Nouveau flow : compte validé, l'accès est ouvert dès maintenant.
   if (canAccessApp(profile)) {
     return (
@@ -80,6 +97,7 @@ export default async function InscriptionSuccesPage({
         <span className={a.returnIcon}>
           <AuthIcon name="check" />
         </span>
+        {purchase}
         <h1 className={a.title}>{c.confirmed.title}</h1>
         <p className={`${a.lead} ${a.leadFlush}`}>{c.confirmed.textOpen}</p>
         <div className={`${shop.panel} ${a.messageItem}`}>
@@ -108,6 +126,7 @@ export default async function InscriptionSuccesPage({
       <span className={a.returnIcon}>
         <AuthIcon name="check" />
       </span>
+      {purchase}
       <h1 className={a.title}>{c.confirmed.title}</h1>
       <p className={`${a.lead} ${a.leadFlush}`}>{c.confirmed.textPending}</p>
       <div className={`${shop.panel} ${a.messageItem}`}>

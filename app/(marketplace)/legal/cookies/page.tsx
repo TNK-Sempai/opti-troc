@@ -1,8 +1,14 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
+import { seoCopy } from '@/lib/copy/seo'
 import { LegalDocument } from '@/components/legal/LegalDocument'
 import { legalCopy, legalDocs } from '@/lib/copy/legal'
 
-export const metadata: Metadata = { title: legalCopy.metaTitle(legalDocs.cookies.title) }
+export const metadata: Metadata = pageMetadata({
+  title: legalCopy.metaTitle(legalDocs.cookies.title),
+  description: seoCopy.legal.cookies,
+  path: legalDocs.cookies.href,
+})
 
 // Texte juridique : mot pour mot, ne pas réécrire.
 export default function CookiesPage() {

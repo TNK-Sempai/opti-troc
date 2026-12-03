@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { aboutCopy, aboutMeta } from '@/lib/copy/about'
 import { PathIcon } from '@/components/pages/PathIcon'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: aboutMeta.title,
   description: aboutMeta.description,
-}
+  path: '/about',
+})
 
 /** Page À propos : aucun compteur de la plateforme, aucune note de satisfaction. */
 export default function AboutPage() {

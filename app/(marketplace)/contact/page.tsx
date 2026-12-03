@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { contactCopy, contactMeta } from '@/lib/copy/contact'
 import { ContactForm } from '@/components/pages/ContactForm'
 import { ContactFaq } from '@/components/pages/ContactFaq'
@@ -6,10 +7,11 @@ import { ICONS, PathIcon } from '@/components/pages/PathIcon'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: contactMeta.title,
   description: contactMeta.description,
-}
+  path: '/contact',
+})
 
 export default function ContactPage() {
   const { email, phone, priority } = contactCopy

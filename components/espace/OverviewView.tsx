@@ -185,7 +185,7 @@ export function OverviewView({ firstName, companyName, isAdmin, canCreate, mineT
                   <ul className={e.list}>
                     {mineList.map((l) => (
                       <li key={l.card.id} className={e.row}>
-                        <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} category={l.card.itemCategory} />
+                        <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} category={l.card.itemCategory} alt={l.title} />
                         <span className={e.rowMain}>
                           <Link href={`/dashboard/listings/${l.card.id}`} className={e.rowTitle}>
                             {l.title}

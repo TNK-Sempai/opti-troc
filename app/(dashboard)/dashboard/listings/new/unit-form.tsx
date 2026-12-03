@@ -36,6 +36,7 @@ import { CatalogFound, CatalogSearch, type CatalogPick } from '@/components/vend
 import { CalibreSection, PriceSection } from '@/components/vendre/ListingSections'
 import { createUnitListing } from './actions'
 import { deliveryCopy } from '@/lib/copy/produits'
+import { track } from '@/lib/analytics'
 
 interface UnitListingFormProps {
   /** Bascule « Une monture / Un lot ». */
@@ -227,6 +228,7 @@ export default function UnitListingForm({ typeSwitch, sellerCity }: UnitListingF
         throw new Error(result.error)
       }
 
+      track('publish_listing', { category: 'monture' })
       router.push('/dashboard/listings')
     } catch (err) {
       setError(err instanceof Error ? err.message : c.error)

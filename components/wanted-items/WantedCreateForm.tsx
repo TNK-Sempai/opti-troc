@@ -9,6 +9,7 @@ import { readWantedForm } from './wanted-fields'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 import w from './wanted.module.css'
+import { track } from '@/lib/analytics'
 
 /** Création d'une recherche : même logique qu'avant (insertion côté client, statut active), calibre en plus. */
 export function WantedCreateForm({ defaults }: { defaults?: WantedDefaults } = {}) {
@@ -53,6 +54,7 @@ export function WantedCreateForm({ defaults }: { defaults?: WantedDefaults } = {
       return
     }
 
+    track('publish_search', { category: String(parsed.values.category ?? 'monture') })
     form.reset()
     setLoading(false)
     router.refresh()

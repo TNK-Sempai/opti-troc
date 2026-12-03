@@ -15,7 +15,7 @@ const annualPerMonth = Math.round((ANNUAL_PRICE_EUROS / 12) * 100) / 100
 const annualSaving = Math.round(MONTHLY_PRICE_EUROS * 12 - ANNUAL_PRICE_EUROS)
 
 export const tarifsMeta = {
-  title: 'Tarifs et conditions | Opti-Troc',
+  title: 'Tarifs et conditions',
   description:
     'Offre de lancement, annuel ou mensuel : les mêmes fonctionnalités, sans commission. Paiement après validation de votre dossier professionnel.',
 } as const

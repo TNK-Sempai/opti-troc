@@ -1,5 +1,7 @@
 'use client'
 
+import { track } from '@/lib/analytics'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -66,6 +68,7 @@ export function ContactSellerButton({
       }
 
       // Rediriger vers la conversation
+      track('contact_seller', { listing_id: listingId })
       router.push(`/dashboard/messages?conversation=${data.conversationId}`)
     } catch (err: any) {
       setError(err.message)

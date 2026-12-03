@@ -27,7 +27,7 @@ import e from '@/components/espace/espace.module.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: `${c.back.label} | Opti-Troc`,
+  title: `${c.back.label}`,
 }
 
 interface UnitDetails {

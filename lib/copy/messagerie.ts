@@ -19,7 +19,7 @@ export function wantedTitleFromSubject(subject: string | null | undefined): stri
 export type ConversationFilter = 'all' | 'unread' | 'sales' | 'purchases'
 
 export const messagerieCopy = {
-  metaTitle: 'Messagerie | Opti-Troc',
+  metaTitle: 'Messagerie',
   list: {
     title: 'Conversations',
     searchLabel: 'Chercher une conversation',

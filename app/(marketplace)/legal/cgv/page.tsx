@@ -1,10 +1,16 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
+import { seoCopy } from '@/lib/copy/seo'
 import { LegalDocument } from '@/components/legal/LegalDocument'
 import { LegalMarkdown } from '@/components/legal/LegalMarkdown'
 import { legalCopy, legalDocs } from '@/lib/copy/legal'
 import { CGV_ABONNEMENT_MARKDOWN, CGV_ABONNEMENT_TITLE } from '@/lib/legal/cgv-abonnement'
 
-export const metadata: Metadata = { title: legalCopy.metaTitle(legalDocs.cgv.title) }
+export const metadata: Metadata = pageMetadata({
+  title: legalCopy.metaTitle(legalDocs.cgv.title),
+  description: seoCopy.legal.cgv,
+  path: legalDocs.cgv.href,
+})
 
 // Texte juridique : mot pour mot, ne pas réécrire.
 export default function CGVPage() {

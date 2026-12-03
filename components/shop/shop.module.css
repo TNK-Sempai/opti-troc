@@ -22,6 +22,8 @@
   --pine-2: var(--color-primary-dark);
   --gold: var(--color-gold);
   --gold-2: var(--color-gold-hover);
+  --gold-text: var(--color-gold-text);
+  --gold-on-dark: var(--color-gold-on-dark);
   --dust: var(--color-dust-grey);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 

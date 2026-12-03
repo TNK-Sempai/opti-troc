@@ -2,7 +2,7 @@
 import { CONTACT_EMAIL } from '@/lib/copy/common'
 
 export const contactMeta = {
-  title: 'Contact | Opti-Troc',
+  title: 'Contact',
   description:
     'Une question sur l’inscription, l’abonnement ou une annonce ? Écrivez à l’équipe Opti-Troc par le formulaire ou à contact@opti-troc.com.',
 } as const

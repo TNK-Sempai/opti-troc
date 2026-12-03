@@ -90,7 +90,7 @@ export function ShopCard({ card, showPrices, sold = false, variant = 'grid', fro
       <Link href={href} className={s.row}>
         <span className={s.rowMedia}>
           {card.photoUrl ? (
-            <Image src={card.photoUrl} alt="" fill sizes="112px" />
+            <Image src={card.photoUrl} alt={title} fill sizes="112px" />
           ) : (
             card.type === 'item' && (
               <span className={s.productMedia}>

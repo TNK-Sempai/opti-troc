@@ -1,10 +1,16 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
+import { seoCopy } from '@/lib/copy/seo'
 import { LegalDocument } from '@/components/legal/LegalDocument'
 import { legalCopy, legalDocs } from '@/lib/copy/legal'
 import { contactCopy } from '@/lib/copy/contact'
 import { VAT_MENTION } from '@/lib/pricing'
 
-export const metadata: Metadata = { title: legalCopy.metaTitle(legalDocs.mentions.title) }
+export const metadata: Metadata = pageMetadata({
+  title: legalCopy.metaTitle(legalDocs.mentions.title),
+  description: seoCopy.legal.mentions,
+  path: legalDocs.mentions.href,
+})
 
 // Texte juridique : mot pour mot, ne pas réécrire.
 export default function MentionsPage() {

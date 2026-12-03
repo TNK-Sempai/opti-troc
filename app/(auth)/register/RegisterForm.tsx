@@ -11,6 +11,7 @@ import shop from '@/components/shop/shop.module.css';
 import a from '@/components/auth/auth.module.css';
 import { registerSimple } from './simple-actions';
 import { readSignupRef } from '@/components/SignupRefCapture';
+import { readUtm, track } from '@/lib/analytics';
 
 export function RegisterForm() {
   const router = useRouter();
@@ -34,6 +35,9 @@ export function RegisterForm() {
       if (!result.success) {
         throw new Error(result.error);
       }
+
+      // Mesure (si consentement) : compte créé, avec la source et les utm.
+      track('sign_up', { method: 'email', signup_ref: readSignupRef() ?? undefined, ...readUtm() });
 
       // Redirection vers l'onboarding
       router.push('/onboarding');

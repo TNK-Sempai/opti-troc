@@ -1,0 +1,56 @@
+import { SITE_URL, jsonLd } from '@/lib/seo'
+import { seoCopy } from '@/lib/copy/seo'
+
+/** Données structurées (bloc 14), rendues dans le HTML du serveur. */
+export function JsonLd({ data }: { data: unknown }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
+}
+
+/** Accueil : l'organisation (éditeur Tanuki Corporation) et le site. */
+export function OrganizationJsonLd() {
+  const o = seoCopy.organization
+  return (
+    <JsonLd
+      data={[
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          '@id': `${SITE_URL}/#organization`,
+          name: o.name,
+          url: SITE_URL,
+          logo: `${SITE_URL}${o.logoPath}`,
+          email: o.email,
+          parentOrganization: { '@type': 'Organization', name: o.publisher },
+          contactPoint: { '@type': 'ContactPoint', email: o.email, contactType: 'customer support', availableLanguage: ['fr'] },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          '@id': `${SITE_URL}/#website`,
+          name: seoCopy.siteName,
+          url: SITE_URL,
+          inLanguage: 'fr',
+          publisher: { '@id': `${SITE_URL}/#organization` },
+        },
+      ]}
+    />
+  )
+}
+
+/** Fil d'Ariane : liste de [libellé, chemin] ; le dernier élément peut ne pas avoir de lien. */
+export function BreadcrumbJsonLd({ items }: { items: { name: string; path?: string }[] }) {
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.name,
+          ...(item.path ? { item: `${SITE_URL}${item.path}` } : {}),
+        })),
+      }}
+    />
+  )
+}

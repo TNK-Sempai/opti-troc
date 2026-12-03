@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { getValidatedUser } from '@/lib/auth-helpers'
 import { wantedMeta, wantedPublicCopy as c } from '@/lib/copy/wanted'
@@ -16,10 +17,11 @@ import w from '@/components/wanted-items/wanted.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: wantedMeta.title,
   description: wantedMeta.description,
-}
+  path: '/want-to-buy',
+})
 
 const PLUS = 'M12 5v14M5 12h14'
 

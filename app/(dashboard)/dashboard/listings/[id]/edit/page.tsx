@@ -11,7 +11,7 @@ import { formatExpiry, isItemCategory } from '@/lib/product-categories'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: `${vendreCopy.editTitle} | Opti-Troc`,
+  title: `${vendreCopy.editTitle}`,
 }
 
 export default async function EditListingPage({ params }: { params: Promise<{ id: string }> }) {

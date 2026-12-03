@@ -1,7 +1,7 @@
 /** Textes de la page À propos. Aucun compteur, aucune note de satisfaction. */
 
 export const aboutMeta = {
-  title: 'À propos | Opti-Troc',
+  title: 'À propos',
   description:
     'Opti-Troc, édité par Tanuki Corporation : une marketplace où les opticiens vérifiés revendent leur stock dormant entre eux, sans commission.',
 } as const

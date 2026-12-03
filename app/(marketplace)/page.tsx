@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { OrganizationJsonLd } from '@/components/seo/JsonLd'
+import { pageMetadata } from '@/lib/seo'
 import { getValidatedUser } from '@/lib/auth-helpers'
 import { homeListings, homeMeta } from '@/lib/copy/home'
 import {
@@ -19,10 +21,12 @@ import s from '@/components/homepage/home.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: homeMeta.title,
   description: homeMeta.description,
-}
+  path: '/',
+  absoluteTitle: true,
+})
 
 export default async function HomePage() {
   const [validatedUser, data] = await Promise.all([getValidatedUser(), loadHomeData()])
@@ -34,6 +38,7 @@ export default async function HomePage() {
 
   return (
     <div className={s.home}>
+      <OrganizationJsonLd />
       <HomeHero launch={launch} placesLeft={data.placesLeft} signedIn={validatedUser !== null} />
       <HomeSearch launch={launch} />
       <HomeTiles launch={launch} wanted={showWanted ? data.wanted : []} />

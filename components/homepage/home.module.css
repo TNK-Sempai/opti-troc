@@ -9,7 +9,8 @@
   --white: #fff;
   --ink: #1d1d1f;
   --ink2: #6e6e73;
-  --ink3: #86868b;
+  /* Bloc 14 : #86868b passait sous 4,5:1 ; >= 4,8:1 sur #f5f4f0. */
+  --ink3: #6b6b70;
   --line: rgba(0, 0, 0, 0.08);
   --link: #2f6a45;
   --on-dark: #f5f5f7;
@@ -19,6 +20,7 @@
   --pine2: var(--color-pine-dark);
   --gold: var(--color-gold);
   --gold2: var(--color-gold-hover);
+  --gold-text: var(--color-gold-text);
   --dust: var(--color-dust-grey);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -111,7 +113,7 @@
 .kick {
   font-size: 17px;
   font-weight: 600;
-  color: var(--gold2);
+  color: var(--gold-text);
   letter-spacing: -0.01em;
   margin: 0;
 }

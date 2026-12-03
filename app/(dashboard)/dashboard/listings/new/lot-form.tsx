@@ -25,6 +25,7 @@ import {
 import { LotItemsSection, PriceSection, lotPreview } from '@/components/vendre/ListingSections'
 import { createLotListing } from './actions'
 import { deliveryCopy } from '@/lib/copy/produits'
+import { track } from '@/lib/analytics'
 
 interface LotListingFormProps {
   typeSwitch: ReactNode
@@ -86,6 +87,7 @@ export default function LotListingForm({ typeSwitch, sellerCity }: LotListingFor
         throw new Error(result.error)
       }
 
+      track('publish_listing', { category: 'lot' })
       router.push('/dashboard/listings')
     } catch (err) {
       setError(err instanceof Error ? err.message : c.error)

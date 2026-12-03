@@ -1,4 +1,7 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
+import { seoCopy } from '@/lib/copy/seo'
 import Link from 'next/link'
 import { getValidatedUser } from '@/lib/auth-helpers'
 import { shopCopy, shopMeta } from '@/lib/copy/shop'
@@ -31,9 +34,20 @@ import s from '@/components/shop/shop.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: shopMeta.title,
-  description: shopMeta.description,
+/**
+ * /shop : titre et canonique propres à la catégorie (pastilles). Recherche,
+ * filtres, tri, page et paramètres de suivi ne changent pas la canonique.
+ */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<ShopSearchParams> }): Promise<Metadata> {
+  const f = parseShopParams(await searchParams)
+  const cats = seoCopy.shopCategories
+  if (f.itemCategory) {
+    return pageMetadata({ ...cats[f.itemCategory], path: `/shop?type=item&categorie=${f.itemCategory}` })
+  }
+  if (f.type === 'unit' || f.type === 'lot') {
+    return pageMetadata({ ...cats[f.type], path: `/shop?type=${f.type}` })
+  }
+  return pageMetadata({ title: shopMeta.title, description: shopMeta.description, path: '/shop' })
 }
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<ShopSearchParams> }) {
@@ -45,6 +59,16 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   // Même seuil que l'accueil : sous 6 annonces actives, état de lancement.
   const launch = totalActive < SHOP_LISTINGS_THRESHOLD
   const title = shopCopy.title(filters.category, filters.type, offerCategoryLabel(filters.itemCategory))
+  // Fil d'Ariane structuré : Accueil > Annonces (> catégorie choisie).
+  const breadcrumb = (
+    <BreadcrumbJsonLd
+      items={[
+        { name: seoCopy.breadcrumbs.home, path: '/' },
+        { name: seoCopy.breadcrumbs.shop, path: '/shop' },
+        ...(filters.type ? [{ name: title }] : []),
+      ]}
+    />
+  )
 
   const crumbs = (
     <nav aria-label={shopCopy.breadcrumbLabel} className={`${s.crumbs} ${s.mHide}`}>
@@ -58,6 +82,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     const cards = await loadLaunchListings()
     return (
       <div className={s.page}>
+        {breadcrumb}
         <div className={s.wrap}>
           {crumbs}
           <div className={s.head}>
@@ -94,6 +119,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   return (
     <div className={s.page}>
+      {breadcrumb}
       <div className={s.wrap}>
         {crumbs}
         <div className={s.head}>

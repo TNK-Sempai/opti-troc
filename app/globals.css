@@ -26,6 +26,11 @@
   /* Gold accent */
   --color-gold: #c8a96e;
   --color-gold-hover: #b8964f;
+  /* Texte doré (bloc 14, contrastes) : sur fond clair, >= 4,5:1 même sur
+     #dad7cd ; sur fond vert sombre, >= 4,5:1 sur #344e41. Le doré
+     --color-gold reste pour les aplats, boutons et filets. */
+  --color-gold-text: #725a2d;
+  --color-gold-on-dark: #d4b885;
   --color-gold-light: rgba(200, 169, 110, 0.1);
 
   /* Neutrals */

@@ -25,6 +25,7 @@ import {
 import { LotItemsSection, PriceSection, lotPreview } from '@/components/vendre/ListingSections'
 import { publishDraftListing, updateLotListing } from './actions'
 import { deliveryCopy } from '@/lib/copy/produits'
+import { track } from '@/lib/analytics'
 
 const editLotSchema = z.object({
   totalPrice: z.number().positive().max(999999.99),
@@ -136,6 +137,7 @@ export default function EditLotListingForm({ listing, details, items, photos, se
         setProgress(c.publishing)
         const published = await publishDraftListing(listing.id)
         if (!published.success) throw new Error(published.error)
+        track('publish_listing', { category: 'lot' })
         router.push('/dashboard/listings')
       } else {
         router.push(`/dashboard/listings/${listing.id}`)

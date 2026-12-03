@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { submitContactMessage } from '@/app/actions/contact'
-import { event as gtagEvent } from '@/lib/gtag'
+import { track } from '@/lib/analytics'
 import { contactCopy } from '@/lib/copy/contact'
 import s from '@/components/shop/shop.module.css'
 import p from './pages.module.css'
@@ -32,10 +32,9 @@ export function ContactForm() {
     if (result.success) {
       setSubmitStatus({ success: true, message: form.success })
       formElement.reset()
-      gtagEvent({
-        action: 'contact_click',
-        category: 'contact_form',
-        label: formData.get('subject')?.toString() || form.noSubject,
+      track('contact_click', {
+        event_category: 'contact_form',
+        event_label: formData.get('subject')?.toString() || form.noSubject,
       })
     } else {
       setSubmitStatus({ success: false, message: result.error || form.errorFallback })

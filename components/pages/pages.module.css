@@ -188,6 +188,10 @@
   text-align: center;
   margin-top: 16px;
 }
+/* Bloc 14 : >= 4,5:1 sur le fond #dad7cd (prime sur la classe hint). */
+.notes.notes {
+  color: #5c5b55;
+}
 
 /* Tableau Visiteur / Abonné */
 .matrix {
@@ -351,7 +355,7 @@
   top: 72px;
 }
 .sanctionsTitle {
-  color: var(--gold);
+  color: var(--color-gold-on-dark);
   margin: 0;
 }
 .sanction {
@@ -364,7 +368,7 @@
   height: 28px;
   border-radius: 50%;
   border: 1.5px solid var(--gold);
-  color: var(--gold);
+  color: var(--color-gold-on-dark);
   display: flex;
   align-items: center;
   justify-content: center;

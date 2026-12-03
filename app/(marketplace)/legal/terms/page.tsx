@@ -1,8 +1,14 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
+import { seoCopy } from '@/lib/copy/seo'
 import { LegalDocument } from '@/components/legal/LegalDocument'
 import { legalCopy, legalDocs } from '@/lib/copy/legal'
 
-export const metadata: Metadata = { title: legalCopy.metaTitle(legalDocs.terms.title) }
+export const metadata: Metadata = pageMetadata({
+  title: legalCopy.metaTitle(legalDocs.terms.title),
+  description: seoCopy.legal.terms,
+  path: legalDocs.terms.href,
+})
 
 // Texte juridique : mot pour mot, ne pas réécrire.
 export default function TermsPage() {

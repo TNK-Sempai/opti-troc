@@ -14,7 +14,7 @@ import {
 } from '@/lib/validations/auth'
 import { uploadFileToCloudinary, uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
 import { uploadOfficialDocument } from '@/lib/cloudinary/private-upload'
-import { event as gtagEvent } from '@/lib/gtag' // <-- import GA4 helper
+import { track } from '@/lib/analytics'
 import { authCommon, companyIdByCountry, onboardingCopy, onboardingCountries } from '@/lib/copy/auth'
 import { AlertBox, AuthIcon, FormError, SignupShell } from '@/components/auth/AuthParts'
 import { AuthFileDrop } from '@/components/auth/AuthFileDrop'
@@ -141,12 +141,8 @@ export function OnboardingForm() {
         throw new Error(result.error)
       }
 
-      // ✅ 6. Envoyer l'event GA4 sign_up
-      gtagEvent({
-        action: 'sign_up',
-        category: 'user',
-        label: 'Onboarding terminé',
-      })
+      // 6. Mesure (si consentement) : dossier envoyé.
+      track('generate_lead', { lead_type: 'dossier' })
 
       // 7. Dossier envoyé : attente de la validation admin (le paiement
       // vient après la validation).

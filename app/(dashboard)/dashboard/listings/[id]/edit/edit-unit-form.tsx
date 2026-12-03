@@ -30,6 +30,7 @@ import {
 import { CalibreSection, PriceSection } from '@/components/vendre/ListingSections'
 import { deliveryCopy } from '@/lib/copy/produits'
 import { publishDraftListing, updateUnitListing } from './actions'
+import { track } from '@/lib/analytics'
 
 const editUnitSchema = z.object({
   brand: z.string().min(1).max(100),
@@ -168,6 +169,7 @@ export default function EditUnitListingForm({ listing, details, photos, sellerCi
         setProgress(c.publishing)
         const published = await publishDraftListing(listing.id)
         if (!published.success) throw new Error(published.error)
+        track('publish_listing', { category: 'monture' })
         router.push('/dashboard/listings')
       } else {
         router.push(`/dashboard/listings/${listing.id}`)

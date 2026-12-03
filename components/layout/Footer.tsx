@@ -1,4 +1,5 @@
 'use client'
+import { CONSENT_EVENT } from "@/lib/analytics";
 
 import { useId, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -34,11 +35,10 @@ export default function Footer() {
   const [openIndex, setOpenIndex] = useState(-1);
   const baseId = useId();
 
-  // Le bandeau CookieConsent ne lit son choix qu'au chargement : on efface le
-  // choix puis on recharge pour qu'il réapparaisse (et que GA soit retiré).
+  // Rouvre le bandeau sans recharger la page (bloc 14) : un refus coupe GA4
+  // tout de suite et supprime ses cookies (lib/analytics.ts).
   const resetConsent = () => {
-    localStorage.removeItem("cookie_consent");
-    window.location.reload();
+    window.dispatchEvent(new Event(CONSENT_EVENT));
   };
 
   const socials = SOCIAL_KEYS.filter((key) => SOCIAL_URLS[key] !== "");

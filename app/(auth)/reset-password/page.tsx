@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { NO_INDEX } from '@/lib/seo'
 import { Suspense } from 'react'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
@@ -11,7 +12,7 @@ import { ResetLinkExpired, ResetPasswordForm } from './ResetPasswordForm'
 
 export const metadata: Metadata = {
   title: resetPasswordCopy.metaTitle,
-  robots: { index: false },
+  robots: NO_INDEX,
 }
 
 export default async function ResetPasswordPage({

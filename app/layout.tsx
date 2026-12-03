@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Inter_Tight, IBM_Plex_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+import { SITE_URL } from "@/lib/seo";
+import { seoCopy } from "@/lib/copy/seo";
 import CookieConsent from "@/components/CookieConsent";
 import { SignupRefCapture } from "@/components/SignupRefCapture";
 
@@ -29,9 +31,22 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+// Référencement (bloc 14) : adresse de base, modèle de titre, partage par
+// défaut (sans image pour l'instant). Vérification Bing facultative.
+const bingVerification = process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim()
+
 export const metadata: Metadata = {
-  title: "Opti-Troc",
-  description: "Marketplace B2B pour professionnels de l'optique",
+  metadataBase: new URL(SITE_URL),
+  title: { default: seoCopy.defaultTitle, template: seoCopy.titleTemplate },
+  description: seoCopy.defaultDescription,
+  applicationName: seoCopy.siteName,
+  openGraph: {
+    siteName: seoCopy.siteName,
+    locale: "fr_BE",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+  ...(bingVerification ? { verification: { other: { "msvalidate.01": bingVerification } } } : {}),
 };
 
 export default function RootLayout({

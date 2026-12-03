@@ -63,7 +63,7 @@ export const adminCommon = {
 }
 
 export const dossiersCopy = {
-  metaTitle: 'Dossiers à valider | Administration Opti-Troc',
+  metaTitle: 'Dossiers à valider · Administration',
   title: 'Dossiers à valider',
   sub: 'Les plus anciens en premier.',
   listLabel: 'Comptes en attente de validation',
@@ -156,7 +156,7 @@ export const userStatusLabels: Record<string, string> = {
 }
 
 export const usersCopy = {
-  metaTitle: 'Utilisateurs | Administration Opti-Troc',
+  metaTitle: 'Utilisateurs · Administration',
   title: 'Utilisateurs',
   count: (n: number) => `${n} ${plural(n, 'utilisateur')}`,
   searchPlaceholder: 'Nom, entreprise',
@@ -243,7 +243,7 @@ export const adminListingStatusLabels: Record<string, string> = {
 }
 
 export const listingsCopy = {
-  metaTitle: 'Annonces | Administration Opti-Troc',
+  metaTitle: 'Annonces · Administration',
   title: 'Annonces',
   count: (n: number) => `${n} ${plural(n, 'annonce')}`,
   searchPlaceholder: 'Marque, modèle, vendeur',
@@ -305,7 +305,7 @@ export const messageStatusLabels: Record<string, string> = {
 }
 
 export const messagesCopy = {
-  metaTitle: 'Messages de contact | Administration Opti-Troc',
+  metaTitle: 'Messages de contact · Administration',
   title: 'Messages de contact',
   count: (n: number) => `${n} ${plural(n, 'message')}`,
   searchPlaceholder: 'Nom, e-mail, sujet',

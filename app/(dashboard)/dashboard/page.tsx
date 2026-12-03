@@ -11,7 +11,7 @@ import { OverviewView } from '@/components/espace/OverviewView'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: `${c.metaTitle} | Opti-Troc`,
+  title: `${c.metaTitle}`,
 }
 
 export default async function DashboardPage({

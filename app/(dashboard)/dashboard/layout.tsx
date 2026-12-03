@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { NO_INDEX } from '@/lib/seo'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
@@ -6,6 +8,9 @@ import Header from '@/components/layout/HeaderWrapper'
 import Footer from '@/components/layout/Footer'
 import { EspaceTabs } from '@/components/espace/EspaceTabs'
 import { loadTabCounts } from '@/components/espace/espace-data'
+
+// Espace privé : jamais indexé ni suivi (bloc 14).
+export const metadata: Metadata = { robots: NO_INDEX }
 
 export default async function DashboardLayout({
   children,

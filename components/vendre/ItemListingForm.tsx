@@ -1,5 +1,7 @@
 'use client'
 
+import { track } from '@/lib/analytics'
+
 import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
@@ -146,6 +148,7 @@ export function ItemListingForm({ category, tiles, sellerCity, listing, initial,
           setProgress(c.publishing)
           const published = await publishDraftListing(listing.id)
           if (!published.success) throw new Error(published.error)
+          track('publish_listing', { category })
           router.push('/dashboard/listings')
         } else if (isDraft) {
           router.push('/dashboard/listings?status=draft')
@@ -157,6 +160,7 @@ export function ItemListingForm({ category, tiles, sellerCity, listing, initial,
       setProgress(asDraft ? c.savingDraft : c.creating)
       const result = await createItemListing({ ...current, photosUrls }, { asDraft })
       if (!result.success) throw new Error(result.error)
+      if (!asDraft) track('publish_listing', { category })
       router.push(asDraft ? '/dashboard/listings?status=draft' : '/dashboard/listings')
     } catch (err) {
       setError(err instanceof Error ? err.message : c.error)

@@ -208,7 +208,7 @@ export function MyListingsView({ all, params, type, subscriptionActive, paymentP
                   const spec = listingSpec(l.card)
                   return (
                     <li key={l.card.id} className={e.tr}>
-                      <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} category={l.card.itemCategory} />
+                      <ListingThumb photoUrl={l.card.photoUrl} dim={listingStatusOf(l.status)?.dim} category={l.card.itemCategory} alt={l.title} />
                       <span className={e.cMain}>
                         <Link href={`/dashboard/listings/${l.card.id}`} className={e.rowTitle}>
                           {l.title}

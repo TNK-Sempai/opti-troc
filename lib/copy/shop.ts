@@ -4,7 +4,7 @@
  */
 
 export const shopMeta = {
-  title: 'Montures, accessoires et matériel en déstockage pour opticiens | Opti-Troc',
+  title: 'Montures, accessoires et matériel en déstockage pour opticiens',
   description:
     'Montures, lots, accessoires et matériel vendus entre opticiens vérifiés de France et du Benelux. Sans commission.',
 } as const

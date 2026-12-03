@@ -1,7 +1,7 @@
 /** Textes de la page 404 (toutes les pages introuvables, annonces comprises). */
 
 export const notFoundMeta = {
-  title: 'Page introuvable | Opti-Troc',
+  title: 'Page introuvable',
 } as const
 
 export const notFoundCopy = {

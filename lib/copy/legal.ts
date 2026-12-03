@@ -59,7 +59,7 @@ export const legalCopy = {
   summaryLead: 'En résumé : ',
   /** Affichée seulement si le texte porte une date réelle. */
   updated: (date: string) => `Dernière mise à jour : ${date}`,
-  metaTitle: (title: string) => `${title} | Opti-Troc`,
+  metaTitle: (title: string) => `${title}`,
 } as const
 
 /** Numéro de section : 01, 02... */

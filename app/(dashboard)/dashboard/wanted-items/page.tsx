@@ -20,7 +20,7 @@ import w from '@/components/wanted-items/wanted.module.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Mes recherches | Opti-Troc',
+  title: 'Mes recherches',
 }
 
 const PLUS = 'M12 5v14M5 12h14'

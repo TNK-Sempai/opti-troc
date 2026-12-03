@@ -2,25 +2,31 @@
 
 import { useEffect, useState } from 'react'
 import Script from 'next/script'
-
-const GA_ID = 'G-35NBENEDXF'
+import { CONSENT_EVENT, CONSENT_KEY, GA_ID, revokeAnalytics, setAnalyticsEnabled } from '@/lib/analytics'
 
 export default function CookieConsent() {
   const [consent, setConsent] = useState<boolean | null>(null)
 
   useEffect(() => {
-    const stored = localStorage.getItem('cookie_consent')
+    const stored = localStorage.getItem(CONSENT_KEY)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setConsent(stored === 'accepted')
+    // « Modifier mes préférences cookies » : le bandeau réapparaît sans rechargement.
+    const reopen = () => setConsent(null)
+    window.addEventListener(CONSENT_EVENT, reopen)
+    return () => window.removeEventListener(CONSENT_EVENT, reopen)
   }, [])
 
   const acceptCookies = () => {
-    localStorage.setItem('cookie_consent', 'accepted')
+    localStorage.setItem(CONSENT_KEY, 'accepted')
+    setAnalyticsEnabled(true)
     setConsent(true)
   }
 
   const refuseCookies = () => {
-    localStorage.setItem('cookie_consent', 'refused')
+    localStorage.setItem(CONSENT_KEY, 'refused')
+    // Retrait après acceptation : GA4 coupé, cookies _ga supprimés, utm effacés.
+    revokeAnalytics()
     setConsent(false)
   }
 
@@ -38,9 +44,7 @@ export default function CookieConsent() {
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', '${GA_ID}', {
-                anonymize_ip: true
-              });
+              gtag('config', '${GA_ID}');
             `}
           </Script>
         </>

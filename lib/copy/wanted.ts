@@ -5,7 +5,7 @@
  */
 
 export const wantedMeta = {
-  title: 'Recherches de confrères | Opti-Troc',
+  title: 'Recherches de confrères',
   description:
     'Les montures et produits recherchés par des opticiens vérifiés. Vous l’avez en stock ? Répondez au confrère depuis la messagerie.',
 } as const

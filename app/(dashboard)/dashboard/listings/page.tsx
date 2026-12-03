@@ -13,7 +13,7 @@ import e from '@/components/espace/espace.module.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: `${c.metaTitle} | Opti-Troc`,
+  title: `${c.metaTitle}`,
 }
 
 interface SearchParams {

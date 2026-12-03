@@ -15,7 +15,7 @@ import { SubscriptionSection } from './subscription-section'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: `${c.metaTitle} | Opti-Troc`,
+  title: `${c.metaTitle}`,
 }
 
 const SECTIONS: ProfileSection[] = ['entreprise', 'boutique', 'abonnement', 'securite']

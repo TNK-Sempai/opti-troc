@@ -60,16 +60,19 @@ export function ListingThumb({
   photoUrl,
   dim = false,
   category = null,
+  alt = '',
 }: {
   photoUrl: string | null
   dim?: boolean
+  /** Titre de l'annonce, pour le texte alternatif de la photo. */
+  alt?: string
   /** Produit (bloc 13) : catégorie, pour le pictogramme sans photo. */
   category?: string | null
 }) {
   return (
     <span className={`${e.thumb} ${dim ? e.thumbDim : ''}`}>
       {photoUrl ? (
-        <Image src={photoUrl} alt="" fill sizes="88px" />
+        <Image src={photoUrl} alt={alt} fill sizes="88px" />
       ) : category ? (
         <span className={shop.productMedia}>
           <ProductIcon category={category} />

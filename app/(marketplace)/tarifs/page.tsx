@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { getLaunchOfferCounts } from '@/lib/launch-offer'
@@ -9,10 +10,11 @@ import p from '@/components/pages/pages.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: tarifsMeta.title,
   description: tarifsMeta.description,
-}
+  path: '/tarifs',
+})
 
 function CheckList({ items, children }: { items: readonly string[]; children?: ReactNode }) {
   return (

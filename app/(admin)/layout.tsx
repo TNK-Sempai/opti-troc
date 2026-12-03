@@ -1,9 +1,14 @@
+import type { Metadata } from 'next'
+import { NO_INDEX } from '@/lib/seo'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 import { AdminNav } from '@/components/admin/nav'
 import shop from '@/components/shop/shop.module.css'
 import a from '@/components/admin/admin.module.css'
+
+// Espace privé : jamais indexé ni suivi (bloc 14).
+export const metadata: Metadata = { robots: NO_INDEX }
 
 export default async function AdminLayout({
   children,

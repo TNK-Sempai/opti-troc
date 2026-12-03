@@ -47,11 +47,15 @@ import {
   ITEM_CATEGORIES,
   formatExpiry,
   isItemCategory,
+  itemSpecLine,
   itemState,
   itemTypeLabel,
   offerCategoryLabel,
 } from '@/lib/product-categories';
 import { ProductIcon } from '@/components/shop/ProductIcon';
+import { NO_INDEX, pageMetadata } from '@/lib/seo';
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { seoCopy } from '@/lib/copy/seo';
 import { wantedPrefillForItem, wantedPrefillForUnit } from '@/lib/wanted-prefill';
 import s from '@/components/shop/shop.module.css';
 
@@ -88,12 +92,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const listing = await getPublicListing(id);
   // Annonce introuvable : même titre que la page 404.
-  if (!listing) return { title: notFoundMeta.title };
-  return {
+  if (!listing) return { title: notFoundMeta.title, robots: NO_INDEX };
+  const seller = await getSeller(listing.user_id);
+  const { unit, item } = listing;
+  // Description : état, calibre ou ligne d'info, ville. Jamais le prix.
+  const description = seoCopy.listingDescription(
+    item
+      ? [itemState(item.category, item.condition)?.label, itemSpecLine(item), seller?.city]
+      : unit
+        ? [
+            listingStateLabels[unit.state],
+            formatCalibre(unit.size_lens, unit.size_bridge, unit.size_temple),
+            seller?.city,
+          ]
+        : [listingTypeLabels.lot, seller?.city]
+  );
+  return pageMetadata({
     title: listingCopy.metaTitle(listingTitle(listing)),
+    description,
+    path: `/listing/${listing.id}`,
     // Une annonce vendue reste accessible par son lien mais n'est pas indexée.
-    robots: listing.status === 'sold' ? { index: false, follow: true } : undefined,
-  };
+    robots: listing.status === 'sold' ? NO_INDEX : undefined,
+  });
 }
 
 export default async function ListingDetailPage({ params, searchParams }: PageProps) {
@@ -380,8 +400,23 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
       : [unit ? listingCategoryLabels[unit.category] : listingTypeLabels.lot, unit?.brand]
   ).filter(Boolean);
 
+  // Fil d'Ariane structuré : Accueil > Annonces > catégorie > annonce.
+  const crumbCategory = item
+    ? { name: offerCategoryLabel(item.category) ?? '', path: `/shop?type=item&categorie=${item.category}` }
+    : unit
+      ? { name: offerCategoryLabel('monture') ?? '', path: '/shop?type=unit' }
+      : { name: offerCategoryLabel('lot') ?? '', path: '/shop?type=lot' };
+
   return (
     <div className={s.page}>
+      <BreadcrumbJsonLd
+        items={[
+          { name: seoCopy.breadcrumbs.home, path: '/' },
+          { name: seoCopy.breadcrumbs.shop, path: '/shop' },
+          crumbCategory,
+          { name: title },
+        ]}
+      />
       <div className={s.wrap}>
         <nav aria-label={listingCopy.breadcrumbLabel} className={s.crumbs}>
           <Link href={backHref} className={s.back}>
