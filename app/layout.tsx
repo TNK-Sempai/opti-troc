@@ -48,6 +48,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", images: [ogImage("defaut")] },
   ...(bingVerification ? { verification: { other: { "msvalidate.01": bingVerification } } } : {}),
+  // Vérification du domaine dans Meta Business.
+  other: { "facebook-domain-verification": "yln3nryky3st368l0vsjo8hbsiiks0" },
 };
 
 export default function RootLayout({
