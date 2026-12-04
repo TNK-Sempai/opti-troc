@@ -4,7 +4,8 @@ import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { rateLimit, getClientIp, tooManyRequestsMessage } from '@/lib/rate-limit'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
+import { errorCode } from '@/i18n/error-text'
 import type { SimpleRegistrationForm } from '@/lib/validations/auth'
 import { isSignupRef } from '@/lib/signup-ref'
 import { metaRequestContext, safeEventId, sendMetaEvent } from '@/lib/meta-capi'
@@ -26,7 +27,7 @@ export async function registerSimple(data: SimpleRegistrationForm, signupRef?: s
     if (!limit.success) {
       return {
         success: false,
-        error: tooManyRequestsMessage(limit.retryAfterSeconds),
+        error: errorCode('tooManyRequests', limit.retryAfterSeconds),
       }
     }
 
@@ -38,7 +39,7 @@ export async function registerSimple(data: SimpleRegistrationForm, signupRef?: s
     })
 
     if (authError) throw authError
-    if (!authData.user) throw new Error('Erreur lors de la création du compte')
+    if (!authData.user) throw new Error('accountCreateFailed')
 
     const userId = authData.user.id
 
@@ -102,7 +103,7 @@ export async function registerSimple(data: SimpleRegistrationForm, signupRef?: s
         )
       }
 
-      throw new Error('Erreur lors de la création du profil')
+      throw new Error('profileCreateFailed')
     }
 
     // 3. Auto-sign-in seulement s'il n'y a pas de session active (ex: admin qui teste)
@@ -163,7 +164,7 @@ export async function registerSimple(data: SimpleRegistrationForm, signupRef?: s
 
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Une erreur est survenue',
+      error: error instanceof Error ? error.message : 'generic',
     }
   }
 }

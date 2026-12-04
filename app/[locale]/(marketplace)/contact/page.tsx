@@ -1,23 +1,30 @@
 import type { Metadata } from 'next'
 import { pageMetadataForRequest } from '@/lib/seo-request'
-import { contactCopy, contactMeta } from '@/lib/copy/contact'
+import { getCopy } from '@/i18n/server'
+import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/site'
+import { ClientMessages } from '@/components/i18n/ClientMessages'
 import { ContactForm } from '@/components/pages/ContactForm'
 import { ContactFaq } from '@/components/pages/ContactFaq'
 import { ICONS, PathIcon } from '@/components/pages/PathIcon'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 
-export const generateMetadata = (): Promise<Metadata> => pageMetadataForRequest({
-  title: contactMeta.title,
-  description: contactMeta.description,
-  path: '/contact',
-  image: 'contact',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const { contactMeta } = await getCopy('contact')
+  return pageMetadataForRequest({
+    title: contactMeta.title,
+    description: contactMeta.description,
+    path: '/contact',
+    image: 'contact',
+  })
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { contactCopy } = await getCopy('contact')
   const { email, phone, priority } = contactCopy
 
   return (
+    <ClientMessages namespaces={['contact']}>
     <div className={s.page}>
       <div className={`${p.wrap} ${p.contactWrap}`}>
         <div className={p.half}>
@@ -34,8 +41,8 @@ export default function ContactPage() {
               </span>
               <span>
                 <span className={s.hint}>{email.label}</span>
-                <a href={`mailto:${email.value}`} className={p.infoValue}>
-                  {email.value}
+                <a href={`mailto:${CONTACT_EMAIL}`} className={p.infoValue}>
+                  {CONTACT_EMAIL}
                 </a>
               </span>
             </div>
@@ -45,8 +52,8 @@ export default function ContactPage() {
               </span>
               <span>
                 <span className={s.hint}>{phone.label}</span>
-                <a href={phone.href} className={p.infoValue}>
-                  {phone.value}
+                <a href={CONTACT_PHONE.href} className={p.infoValue}>
+                  {CONTACT_PHONE.value}
                 </a>
               </span>
             </div>
@@ -60,5 +67,6 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
+    </ClientMessages>
   )
 }

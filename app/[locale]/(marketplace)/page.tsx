@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { OrganizationJsonLd } from '@/components/seo/JsonLd'
 import { pageMetadataForRequest } from '@/lib/seo-request'
 import { getValidatedUser } from '@/lib/auth-helpers'
-import { homeListings, homeMeta } from '@/lib/copy/home'
+import { getCopy } from '@/i18n/server'
 import {
   HOME_LISTINGS_THRESHOLD,
   HOME_WANTED_THRESHOLD,
@@ -21,16 +21,19 @@ import s from '@/components/homepage/home.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Promise<Metadata> => pageMetadataForRequest({
-  title: homeMeta.title,
-  description: homeMeta.description,
-  path: '/',
-  image: 'accueil',
-  absoluteTitle: true,
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const { homeMeta } = await getCopy('home')
+  return pageMetadataForRequest({
+    title: homeMeta.title,
+    description: homeMeta.description,
+    path: '/',
+    image: 'accueil',
+    absoluteTitle: true,
+  })
+}
 
 export default async function HomePage() {
-  const [validatedUser, data] = await Promise.all([getValidatedUser(), loadHomeData()])
+  const [validatedUser, data, { homeListings }] = await Promise.all([getValidatedUser(), loadHomeData(), getCopy('home')])
 
   // État de lancement tant que le seuil des annonces actives n'est pas atteint.
   const launch = data.activeListings < HOME_LISTINGS_THRESHOLD

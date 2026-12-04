@@ -7,7 +7,7 @@
  * seul le premier est gardé. La validation reste celle du schéma zod.
  */
 import { useEffect, useId, useMemo, useState, type DragEvent } from 'react'
-import { onboardingCopy } from '@/lib/copy/auth'
+import { useTranslations } from 'next-intl'
 import shop from '@/components/shop/shop.module.css'
 import { AuthIcon, FormError } from './AuthParts'
 import a from './auth.module.css'
@@ -60,6 +60,7 @@ export function AuthFileDrop({
   label,
 }: AuthFileDropProps) {
   const id = useId()
+  const t = useTranslations('auth')
   const [dragActive, setDragActive] = useState(false)
 
   const handleFiles = (newFiles: File[]) => {
@@ -122,7 +123,7 @@ export function AuthFileDrop({
               <button
                 type="button"
                 className={a.iconBtn}
-                aria-label={onboardingCopy.document.remove(file.name)}
+                aria-label={t('onboardingCopy.document.remove', { name: file.name })}
                 onClick={() => onFilesChange(value.filter((_, i) => i !== index))}
               >
                 <AuthIcon name="trash" />

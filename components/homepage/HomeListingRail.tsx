@@ -1,15 +1,16 @@
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
-import { countryLabels, euros, homeListings } from '@/lib/copy/home'
-import { listingStateLabels } from '@/lib/copy/listing'
-import { RESERVED_STATUS, listingStatusLabel } from '@/lib/copy/listing-statuses'
+import { euros } from '@/lib/format'
+import { RESERVED_STATUS } from '@/lib/copy/listing-statuses'
+import { useCopy } from '@/i18n/use-copy'
+import { useLabels, type Labels } from '@/lib/i18n/labels'
+import type { Messages } from '@/i18n/messages'
 import type { HomeListingCard } from './home-data'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
 import shop from '@/components/shop/shop.module.css'
 import { ProductIcon } from '@/components/shop/ProductIcon'
-import { itemState } from '@/lib/product-categories'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { AppLocale } from '@/lib/i18n/locales'
 
 interface HomeListingRailProps {
@@ -22,36 +23,48 @@ interface HomeListingRailProps {
   link?: { href: string; label: string }
 }
 
-function cardTitle(card: HomeListingCard) {
+/** Textes et libellés de la langue de la page, passés aux aides ci-dessous. */
+interface CardText {
+  homeListings: Messages['home']['homeListings']
+  stateLabels: Record<string, string>
+  t: (key: 'homeListings.lotTitle' | 'homeListings.lotSpec', values: Record<string, string | number>) => string
+  L: Labels
+}
+
+function cardTitle(card: HomeListingCard, x: CardText) {
   if (card.type === 'item') return card.itemTitle ?? ''
-  if (card.type === 'lot') return homeListings.lotTitle(card.brand)
+  if (card.type === 'lot') return x.t('homeListings.lotTitle', { hasBrand: card.brand ? 'yes' : 'no', brand: card.brand ?? '' })
   return [card.brand, card.model].filter(Boolean).join(' ')
 }
 
-function cardSpec(card: HomeListingCard) {
+function cardSpec(card: HomeListingCard, x: CardText) {
   if (card.type === 'item') return card.itemSpec
   if (card.type === 'lot') {
-    return card.lotRefs > 0 ? homeListings.lotSpec(card.lotPieces, card.lotRefs) : null
+    return card.lotRefs > 0 ? x.t('homeListings.lotSpec', { pieces: card.lotPieces, refs: card.lotRefs }) : null
   }
   return card.calibre
 }
 
-function cardBadge(card: HomeListingCard, sold: boolean) {
-  if (sold) return homeListings.soldBadge
-  if (card.status === RESERVED_STATUS) return listingStatusLabel(RESERVED_STATUS)
-  if (card.type === 'item') return itemState(card.itemCategory, card.state)?.label ?? null
+function cardBadge(card: HomeListingCard, sold: boolean, x: CardText) {
+  if (sold) return x.homeListings.soldBadge
+  if (card.status === RESERVED_STATUS) return x.L.statusLabel(RESERVED_STATUS)
+  if (card.type === 'item') return x.L.itemState(card.itemCategory, card.state)?.label ?? null
   if (card.type === 'lot') {
-    return card.lotPieces > 0 ? `${homeListings.lotBadge} · ${card.lotPieces}` : homeListings.lotBadge
+    return card.lotPieces > 0 ? `${x.homeListings.lotBadge} · ${card.lotPieces}` : x.homeListings.lotBadge
   }
-  return card.state ? listingStateLabels[card.state] ?? null : null
+  return card.state ? x.stateLabels[card.state] ?? null : null
 }
 
 function CardBody({ card, showPrices, sold }: { card: HomeListingCard; showPrices: boolean; sold: boolean }) {
   const locale = useLocale() as AppLocale
-  const title = cardTitle(card)
-  const spec = cardSpec(card)
-  const badge = cardBadge(card, sold)
-  const where = card.city || (card.country ? countryLabels[card.country] ?? card.country : '')
+  const { homeListings, countryLabels } = useCopy('home')
+  const { listingStateLabels } = useCopy('listing')
+  const t = useTranslations('home')
+  const x: CardText = { homeListings, stateLabels: listingStateLabels, t: t as unknown as CardText['t'], L: useLabels() }
+  const title = cardTitle(card, x)
+  const spec = cardSpec(card, x)
+  const badge = cardBadge(card, sold, x)
+  const where = card.city || (card.country ? (countryLabels as Record<string, string>)[card.country] ?? card.country : '')
 
   return (
     <>

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint && node scripts/i18n-export-copy.mjs --check && node scripts/i18n-check-keys.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -43,6 +43,7 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

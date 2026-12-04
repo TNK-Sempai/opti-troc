@@ -20,46 +20,31 @@ import {
 import { ShopCard } from '@/components/shop/ShopCard';
 import { safeShopReturn } from '@/components/shop/return-link';
 import { Icon } from '@/components/shop/ShopIcons';
-import { countryLabels, euros } from '@/lib/copy/home';
+import { euros } from '@/lib/format'
 import {
   formatCalibre,
   formatLongDate,
   formatMonthYear,
   formatShortDate,
-  listingCategoryLabels,
-  listingCopy,
-  listingGenderLabels,
-  listingStateLabels,
-  listingTypeLabels,
   NEW_STATES,
 } from '@/lib/copy/listing';
-import { shopCopy } from '@/lib/copy/shop'
 import {
   PUBLIC_PAGE_STATUSES,
   RESERVED_STATUS,
   SOLD_STATUS,
-  listingStatusLabel,
 } from '@/lib/copy/listing-statuses';
 import { OwnerStatusActions } from '@/components/marketplace/OwnerStatusActions';
-import { notFoundMeta } from '@/lib/copy/notfound';
-import { SHIPPING_LINE, productPageCopy } from '@/lib/copy/produits';
-import {
-  ITEM_CATEGORIES,
-  formatExpiry,
-  isItemCategory,
-  itemSpecLine,
-  itemState,
-  itemTypeLabel,
-  offerCategoryLabel,
-} from '@/lib/product-categories';
+import { ITEM_CATEGORIES, formatExpiry, isItemCategory } from '@/lib/product-categories';
 import { ProductIcon } from '@/components/shop/ProductIcon';
 import { NO_INDEX } from '@/lib/seo';
 import { pageMetadataForRequest } from '@/lib/seo-request';
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
-import { seoCopy } from '@/lib/copy/seo';
 import { wantedPrefillForItem, wantedPrefillForUnit } from '@/lib/wanted-prefill';
 import s from '@/components/shop/shop.module.css';
-import { currentLocale } from '@/i18n/server'
+import { currentLocale, getCopy } from '@/i18n/server'
+import { getTranslations } from 'next-intl/server'
+import { getLabels } from '@/lib/i18n/labels'
+import { ClientMessages } from '@/components/i18n/ClientMessages'
 
 export const dynamic = 'force-dynamic';
 
@@ -68,10 +53,12 @@ interface PageProps {
   searchParams: Promise<{ from?: string | string[] }>;
 }
 
-function listingTitle(listing: ListingRow, lotBrand: string | null = null) {
+type ListingT = Awaited<ReturnType<typeof getTranslations<'listing'>>>;
+
+function listingTitle(t: ListingT, listing: ListingRow, lotBrand: string | null = null) {
   if (listing.item) return listing.item.title;
   if (listing.unit) return `${listing.unit.brand} ${listing.unit.model}`.trim();
-  return listingCopy.lotTitle(lotBrand);
+  return t('listingCopy.lotTitle', { hasBrand: lotBrand ? 'yes' : 'other', brand: lotBrand ?? '' });
 }
 
 /** Nombre entier positif pour le dessin du calibre, sinon null. */
@@ -94,23 +81,35 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const listing = await getPublicListing(id);
   // Annonce introuvable : même titre que la page 404.
-  if (!listing) return { title: notFoundMeta.title, robots: NO_INDEX };
-  const seller = await getSeller(listing.user_id);
+  if (!listing) {
+    const { notFoundMeta } = await getCopy('notfound');
+    return { title: notFoundMeta.title, robots: NO_INDEX };
+  }
+  const [seller, { seoCopy }, { listingStateLabels, listingTypeLabels }, L, t] = await Promise.all([
+    getSeller(listing.user_id),
+    getCopy('seo'),
+    getCopy('listing'),
+    getLabels(),
+    getTranslations('listing'),
+  ]);
+  const stateLabels = listingStateLabels as Record<string, string>;
   const { unit, item } = listing;
   // Description : état, calibre ou ligne d'info, ville. Jamais le prix.
-  const description = seoCopy.listingDescription(
-    item
-      ? [itemState(item.category, item.condition)?.label, itemSpecLine(item), seller?.city]
+  const description =
+    (item
+      ? [L.itemState(item.category, item.condition)?.label, L.itemSpecLine(item), seller?.city]
       : unit
         ? [
-            listingStateLabels[unit.state],
+            stateLabels[unit.state],
             formatCalibre(unit.size_lens, unit.size_bridge, unit.size_temple),
             seller?.city,
           ]
         : [listingTypeLabels.lot, seller?.city]
-  );
+    )
+      .filter(Boolean)
+      .join(' · ') || seoCopy.listingDescriptionEmpty;
   return pageMetadataForRequest({
-    title: listingCopy.metaTitle(listingTitle(listing)),
+    title: t('listingCopy.metaTitle', { title: listingTitle(t, listing) }),
     description,
     path: `/listing/${listing.id}`,
     // Une annonce vendue reste accessible par son lien mais n'est pas indexée.
@@ -118,8 +117,35 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-export default async function ListingDetailPage({ params, searchParams }: PageProps) {
+export default function ListingDetailPage(props: PageProps) {
+  // Composants client de la fiche : galerie, actions du vendeur (statuts, libellés).
+  return (
+    <ClientMessages namespaces={['listing', 'listing-statuses', 'product-categories']}>
+      <ListingDetailContent {...props} />
+    </ClientMessages>
+  );
+}
+
+async function ListingDetailContent({ params, searchParams }: PageProps) {
   const locale = await currentLocale()
+  const [listingNs, { productPageCopy: ps, SHIPPING_LINE }, { seoCopy }, { countryLabels }, L, t, tp, tShop] =
+    await Promise.all([
+      getCopy('listing'),
+      getCopy('produits'),
+      getCopy('seo'),
+      getCopy('home'),
+      getLabels(),
+      getTranslations('listing'),
+      getTranslations('produits'),
+      getTranslations('shop'),
+    ]);
+  const { listingCopy } = listingNs;
+  const listingStateLabels = listingNs.listingStateLabels as Record<string, string>;
+  const listingTypeLabels = listingNs.listingTypeLabels as Record<string, string>;
+  const listingCategoryLabels = listingNs.listingCategoryLabels as Record<string, string>;
+  const listingGenderLabels = listingNs.listingGenderLabels as Record<string, string>;
+  const countries = countryLabels as Record<string, string>;
+  const { itemState, itemTypeLabel, offerCategoryLabel } = L;
   const { id } = await params;
   const { from } = await searchParams;
   // Retour à la liste d'origine (filtres, pagination) si elle vient bien de /shop.
@@ -151,7 +177,6 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const isUnit = listing.listing_type === 'unit';
   const { unit, lot, item } = listing;
   const isItem = !!item;
-  const ps = productPageCopy;
 
   const [seller, lotItems, similar] = await Promise.all([
     getSeller(listing.user_id),
@@ -171,14 +196,14 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   }
 
   const lotBrands = new Set(lotItems.map((i) => i.brand));
-  const title = listingTitle(listing, lotBrands.size === 1 ? [...lotBrands][0] : null);
+  const title = listingTitle(t, listing, lotBrands.size === 1 ? [...lotBrands][0] : null);
   const price = unit ? unit.price : item ? item.price : (lot?.total_price ?? null);
   const canContact = !!user && user.id !== listing.user_id && isValidated;
   const isOwnListing = !!user && user.id === listing.user_id;
   const sellerName = seller?.company_name || listingCopy.seller.fallbackName;
   const sellerPlace = [
     seller?.city,
-    seller?.country ? (countryLabels[seller.country] ?? seller.country) : null,
+    seller?.country ? (countries[seller.country] ?? seller.country) : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -210,7 +235,9 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
   const state = item ? itemState(item.category, item.condition) : null;
   const handDelivery = !!(unit?.allow_hand_delivery || item?.allow_hand_delivery || lot?.allow_hand_delivery);
   const deliveryText = [
-    handDelivery ? ps.specs.deliveryHand(seller?.city ?? null) : null,
+    handDelivery
+      ? tp('productPageCopy.specs.deliveryHand', { hasCity: seller?.city ? 'yes' : 'other', city: seller?.city ?? '' })
+      : null,
     listing.allow_shipping ? ps.specs.deliveryShipping : null,
   ]
     .filter(Boolean)
@@ -230,7 +257,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
         ...(item.capacity ? [{ k: ps.specs.capacity, v: item.capacity }] : []),
         ...(item.dimensions ? [{ k: ps.specs.dimensions, v: item.dimensions }] : []),
         ...(item.compatibility ? [{ k: ps.specs.compatibility, v: item.compatibility }] : []),
-        ...(state ? [{ k: ps.specs.state, v: ps.stateWithDefinition(state.label, state.definition) }] : []),
+        ...(state ? [{ k: ps.specs.state, v: tp('productPageCopy.stateWithDefinition', { label: state.label, definition: state.definition }) }] : []),
         ...(item.last_service ? [{ k: ps.specs.lastService, v: item.last_service }] : []),
         ...(formatExpiry(item.expiry_date) ? [{ k: ps.specs.expiry, v: formatExpiry(item.expiry_date)!, mono: true }] : []),
         ...(deliveryText ? [{ k: ps.specs.delivery, v: deliveryText }] : []),
@@ -269,7 +296,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
     : [
         { k: listingCopy.specs.type, v: listingTypeLabels.lot },
         ...(lotItems.length > 0
-          ? [{ k: listingCopy.specs.content, v: shopCopy.card.lotSpec(lotPieces, lotItems.length) }]
+          ? [{ k: listingCopy.specs.content, v: tShop('shopCopy.card.lotSpec', { pieces: lotPieces, refs: lotItems.length }) }]
           : []),
         {
           k: listingCopy.specs.partial,
@@ -440,10 +467,10 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
               <b>
                 {isItem
                   ? listing.sold_at
-                    ? ps.sold.banner(formatLongDate(listing.sold_at, locale))
+                    ? tp('productPageCopy.sold.banner', { date: formatLongDate(listing.sold_at, locale) })
                     : ps.sold.bannerNoDate
                   : listing.sold_at
-                    ? listingCopy.sold.banner(formatLongDate(listing.sold_at, locale))
+                    ? t('listingCopy.sold.banner', { date: formatLongDate(listing.sold_at, locale) })
                     : listingCopy.sold.bannerNoDate}
               </b>
               <span className={s.soldBannerSub}>{isItem ? ps.sold.bannerText : listingCopy.sold.bannerText}</span>
@@ -475,7 +502,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
             <div>
               <div className={s.badges}>
                 {isReserved && (
-                  <span className={`${s.badge} ${s.badgeGold}`}>{listingStatusLabel(RESERVED_STATUS)}</span>
+                  <span className={`${s.badge} ${s.badgeGold}`}>{L.statusLabel(RESERVED_STATUS)}</span>
                 )}
                 {state && item && (
                   <span
@@ -549,7 +576,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
               {handDelivery && seller?.city && (
                 <span className={`${s.hint} ${s.inlineHint}`}>
                   <Icon name="pin" small />
-                  {listingCopy.handDelivery(seller.city)}
+                  {t('listingCopy.handDelivery', { city: seller.city })}
                 </span>
               )}
               {listing.allow_shipping && (
@@ -578,7 +605,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
                 {memberSince && (
                   <span className={`${s.fact} ${s.muted}`}>
                     <Icon name="calendar" small />
-                    {listingCopy.seller.memberSince(formatMonthYear(memberSince, locale))}
+                    {t('listingCopy.seller.memberSince', { monthYear: formatMonthYear(memberSince, locale) })}
                   </span>
                 )}
               </div>
@@ -586,7 +613,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
 
             {listing.created_at && (
               <span className={s.hint}>
-                {listingCopy.publishedOn(formatShortDate(listing.created_at, locale))}
+                {t('listingCopy.publishedOn', { date: formatShortDate(listing.created_at, locale) })}
               </span>
             )}
           </aside>
@@ -623,7 +650,7 @@ export default async function ListingDetailPage({ params, searchParams }: PagePr
                               .join(' · ')}
                           </span>
                         </span>
-                        <span className={s.mono}>{listingCopy.lotItemQty(item.quantity)}</span>
+                        <span className={s.mono}>{t('listingCopy.lotItemQty', { quantity: item.quantity })}</span>
                       </div>
                     </li>
                   ))}

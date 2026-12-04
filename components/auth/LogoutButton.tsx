@@ -2,9 +2,10 @@
 
 import { LogOut } from "lucide-react"
 import { logout } from "@/app/[locale]/(auth)/login/actions"
-import { headerCopy } from "@/lib/copy/common"
+import { useCopy } from "@/i18n/use-copy"
 
 export function LogoutButton() {
+  const { headerCopy } = useCopy("common")
   const handleLogout = async () => {
     await logout()
   }

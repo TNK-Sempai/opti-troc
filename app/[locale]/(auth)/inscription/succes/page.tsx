@@ -5,12 +5,10 @@ import { PurchaseTracker } from '@/components/auth/PurchaseTracker'
 import { ANNUAL_PRICE_EUROS, EARLY_BIRD_FEE_EUROS, MONTHLY_PRICE_EUROS } from '@/lib/pricing'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { canAccessApp, hasActiveSubscription } from '@/lib/subscription'
-import { authCommon, checkoutReturnCopy } from '@/lib/copy/auth'
+import { getCopy } from '@/i18n/server'
 import { AuthIcon, ReturnShell } from '@/components/auth/AuthParts'
 import shop from '@/components/shop/shop.module.css'
 import a from '@/components/auth/auth.module.css'
-
-const c = checkoutReturnCopy
 
 export const dynamic = 'force-dynamic'
 
@@ -24,6 +22,7 @@ export default async function InscriptionSuccesPage({
   searchParams: Promise<{ session_id?: string; attempt?: string }>
 }) {
   const { session_id: sessionId, attempt: attemptParam } = await searchParams
+  const { authCommon, checkoutReturnCopy: c } = await getCopy('auth')
 
   // Sans session_id, la page n'a pas été atteinte depuis un retour Stripe :
   // on ne confirme rien. L'activation réelle du compte reste faite par le

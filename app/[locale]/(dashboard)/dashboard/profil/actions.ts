@@ -8,6 +8,7 @@ import { logError } from '@/lib/logger'
 import { rateLimit, tooManyRequestsMessage } from '@/lib/rate-limit'
 import { editableProfileSchema, type EditableProfileValues } from '@/lib/validations/profile'
 import { resetPasswordSchema } from '@/lib/validations/auth'
+import { getErrorText } from '@/i18n/server'
 import { profileCopy } from '@/lib/copy/espace'
 
 export async function updateProfile(data: EditableProfileValues) {
@@ -94,7 +95,8 @@ export async function changePassword(
   }
   const parsed = resetPasswordSchema.safeParse({ password, confirmPassword })
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? s.error }
+    // Les messages du schéma sont des codes (validation.<code>) : traduits ici.
+    return { success: false, error: (await getErrorText(parsed.error.issues[0]?.message)) || s.error }
   }
 
   const supabase = await createClient()

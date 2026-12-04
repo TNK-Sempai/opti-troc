@@ -1,13 +1,14 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { contactCopy } from '@/lib/copy/contact'
+import { useCopy } from '@/i18n/use-copy'
 import { ICONS, PathIcon } from './PathIcon'
 import s from '@/components/shop/shop.module.css'
 import p from './pages.module.css'
 
 /** Questions fréquentes en accordéon : une réponse ouverte à la fois, la première par défaut. */
 export function ContactFaq() {
+  const { contactCopy } = useCopy('contact')
   const [open, setOpen] = useState(0)
   const baseId = useId()
 

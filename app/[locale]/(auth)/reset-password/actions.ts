@@ -5,7 +5,6 @@ import { localeRedirect } from '@/i18n/server'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { resetPasswordSchema } from '@/lib/validations/auth'
-import { resetPasswordCopy } from '@/lib/copy/auth'
 import { PASSWORD_RESET_COOKIE } from '@/lib/password-reset'
 
 /**
@@ -19,7 +18,7 @@ export async function updatePassword(
 ): Promise<{ success: false; error: string; expired?: boolean }> {
   const parsed = resetPasswordSchema.safeParse({ password, confirmPassword })
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? resetPasswordCopy.error }
+    return { success: false, error: parsed.error.issues[0]?.message ?? 'resetFailed' }
   }
 
   const cookieStore = await cookies()
@@ -29,7 +28,7 @@ export async function updatePassword(
   } = await supabase.auth.getUser()
 
   if (!user || cookieStore.get(PASSWORD_RESET_COOKIE)?.value !== '1') {
-    return { success: false, error: resetPasswordCopy.expiredTitle, expired: true }
+    return { success: false, error: 'linkExpired', expired: true }
   }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
@@ -43,7 +42,7 @@ export async function updatePassword(
     // Supabase refuse par exemple un mot de passe identique à l'ancien.
     return {
       success: false,
-      error: error.code === 'same_password' ? resetPasswordCopy.samePassword : resetPasswordCopy.error,
+      error: error.code === 'same_password' ? 'samePassword' : 'resetFailed',
     }
   }
 

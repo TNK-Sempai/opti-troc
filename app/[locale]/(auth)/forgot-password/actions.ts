@@ -2,7 +2,8 @@
 
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { rateLimit, getClientIp, tooManyRequestsMessage } from '@/lib/rate-limit'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
+import { errorCode } from '@/i18n/error-text'
 import { forgotPasswordSchema } from '@/lib/validations/auth'
 import { PASSWORD_RESET_CALLBACK_PATH } from '@/lib/password-reset'
 
@@ -15,14 +16,14 @@ export async function requestPasswordReset(
 ): Promise<{ success: true } | { success: false; error: string }> {
   const parsed = forgotPasswordSchema.safeParse({ email })
   if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? 'Email invalide' }
+    return { success: false, error: parsed.error.issues[0]?.message ?? 'emailInvalid' }
   }
 
   // 5 demandes / 10 min par IP (Supabase limite aussi l'envoi de son côté).
   const ip = getClientIp(await headers())
   const limit = rateLimit(`forgot-password:${ip}`, 5, 10 * 60 * 1000)
   if (!limit.success) {
-    return { success: false, error: tooManyRequestsMessage(limit.retryAfterSeconds) }
+    return { success: false, error: errorCode('tooManyRequests', limit.retryAfterSeconds) }
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'

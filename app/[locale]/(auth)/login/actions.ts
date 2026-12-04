@@ -20,7 +20,7 @@ export async function login(email: string, password: string) {
         success: false,
         error:
           error.message === 'Invalid login credentials'
-            ? 'Email ou mot de passe incorrect'
+            ? 'invalidCredentials'
             : error.message,
       };
     }
@@ -28,7 +28,7 @@ export async function login(email: string, password: string) {
     if (!data.user) {
       return {
         success: false,
-        error: 'Erreur de connexion',
+        error: 'loginFailed',
       };
     }
 
@@ -53,7 +53,7 @@ export async function login(email: string, password: string) {
     logError('login', error);
     return {
       success: false,
-      error: 'Une erreur est survenue',
+      error: 'generic',
     };
   }
 }

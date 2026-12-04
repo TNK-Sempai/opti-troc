@@ -3,19 +3,47 @@ import { pageMetadataForRequest } from '@/lib/seo-request'
 import type { ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import { getLaunchOfferCounts } from '@/lib/launch-offer'
-import { tarifsCopy, tarifsMeta } from '@/lib/copy/tarifs'
+import { getTranslations } from 'next-intl/server'
+import { currentLocale, getCopy } from '@/i18n/server'
+import { formatPrice } from '@/lib/format'
+import { CONTACT_EMAIL } from '@/lib/site'
+import { EARLY_BIRD_TRIAL_DAYS } from '@/lib/launch-offer'
+import {
+  ANNUAL_PRICE_EUROS,
+  ANNUAL_PRICE_PER_MONTH_EUROS,
+  ANNUAL_SAVING_EUROS,
+  EARLY_BIRD_FEE_EUROS,
+  LAUNCH_FREE_PLACES,
+  LAUNCH_TOTAL_PLACES,
+  MONTHLY_PRICE_EUROS,
+} from '@/lib/pricing'
 import { ICONS, PathIcon } from '@/components/pages/PathIcon'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Promise<Metadata> => pageMetadataForRequest({
-  title: tarifsMeta.title,
-  description: tarifsMeta.description,
-  path: '/tarifs',
-  image: 'tarifs',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const { tarifsMeta } = await getCopy('tarifs')
+  return pageMetadataForRequest({
+    title: tarifsMeta.title,
+    description: tarifsMeta.description,
+    path: '/tarifs',
+    image: 'tarifs',
+  })
+}
+
+/** Icônes à trait fin des conditions (chemins SVG 24 x 24), par nom. */
+const ICON: Record<string, string> = {
+  building: 'M4 21V5h10v16M14 9h6v12',
+  shield: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z',
+  card: 'M3 6h18v13H3zM3 10h18',
+  clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  cross: 'M6 6l12 12M18 6 6 18',
+  swap: 'M7 7h11l-3-3M17 17H6l3 3',
+  message: 'M4 5h16v11H9l-5 4z',
+  alert: 'M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+}
 
 function CheckList({ items, children }: { items: readonly string[]; children?: ReactNode }) {
   return (
@@ -34,7 +62,54 @@ function CheckList({ items, children }: { items: readonly string[]; children?: R
 export default async function TarifsPage() {
   // Places réelles, jamais écrites en dur. 0 = complet ou lecture impossible : ligne masquée.
   const { placesLeft, freeLeft } = await getLaunchOfferCounts()
-  const { hero, plans, matrix, conditions, rules, final } = tarifsCopy
+  const [locale, { tarifsCopy }, { vatMention }, tAll] = await Promise.all([
+    currentLocale(),
+    getCopy('tarifs'),
+    getCopy('common'),
+    getTranslations('tarifs'),
+  ])
+  const t = (key: string, values?: Record<string, string | number>) =>
+    (tAll as unknown as (k: string, v?: Record<string, string | number>) => string)(`tarifsCopy.${key}`, values)
+  const price = (amount: number) => formatPrice(amount, locale)
+  const { hero, matrix, rules, final } = tarifsCopy
+  const plans = {
+    launch: {
+      ...tarifsCopy.plans.launch,
+      badge: t('plans.launch.badge', { total: LAUNCH_TOTAL_PLACES }),
+      price: t('plans.launch.price', { price: price(EARLY_BIRD_FEE_EUROS) }),
+      unit: t('plans.launch.unit', { days: EARLY_BIRD_TRIAL_DAYS }),
+      free: t('plans.launch.free', { fee: price(EARLY_BIRD_FEE_EUROS), free: LAUNCH_FREE_PLACES }),
+      items: [t('plans.launch.annualLine', { annual: price(ANNUAL_PRICE_EUROS) }), ...tarifsCopy.plans.launch.items],
+      places: (count: number) => t('plans.launch.places', { count, total: LAUNCH_TOTAL_PLACES }),
+    },
+    annual: {
+      ...tarifsCopy.plans.annual,
+      price: t('plans.annual.price', { price: price(ANNUAL_PRICE_EUROS) }),
+      items: [
+        t('plans.annual.perMonth', { perMonth: price(ANNUAL_PRICE_PER_MONTH_EUROS) }),
+        t('plans.annual.saving', { saving: price(ANNUAL_SAVING_EUROS) }),
+        ...tarifsCopy.plans.annual.items,
+      ],
+    },
+    monthly: { ...tarifsCopy.plans.monthly, price: t('plans.monthly.price', { price: price(MONTHLY_PRICE_EUROS) }) },
+    notes: t('plans.notes', { vat: vatMention }),
+  }
+  const conditions = {
+    ...tarifsCopy.conditions,
+    items: tarifsCopy.conditions.items.map((item, index) => ({
+      ...item,
+      icon: ICON[item.icon] ?? '',
+      // Seule la condition « Offre de lancement » porte des chiffres.
+      d: item.d.includes('{')
+        ? t(`conditions.items.${index}.d`, {
+            total: LAUNCH_TOTAL_PLACES,
+            free: LAUNCH_FREE_PLACES,
+            fee: price(EARLY_BIRD_FEE_EUROS),
+            days: EARLY_BIRD_TRIAL_DAYS,
+          })
+        : item.d,
+    })),
+  }
 
   return (
     <div className={s.page}>
@@ -221,8 +296,8 @@ export default async function TarifsPage() {
           </h2>
           <p className={p.finalText}>
             {final.textBefore}
-            <a href={`mailto:${final.email}`} className={s.link}>
-              {final.email}
+            <a href={`mailto:${CONTACT_EMAIL}`} className={s.link}>
+              {CONTACT_EMAIL}
             </a>
           </p>
         </div>

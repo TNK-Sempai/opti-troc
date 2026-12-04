@@ -3,7 +3,7 @@ import { pageMetadataForRequest } from '@/lib/seo-request'
 import { seoCopy } from '@/lib/copy/seo'
 import { LegalDocument } from '@/components/legal/LegalDocument'
 import { legalCopy, legalDocs } from '@/lib/copy/legal'
-import { contactCopy } from '@/lib/copy/contact'
+import { CONTACT_PHONE } from '@/lib/site'
 import { VAT_MENTION } from '@/lib/pricing'
 
 export const generateMetadata = (): Promise<Metadata> => pageMetadataForRequest({
@@ -34,7 +34,7 @@ export default function MentionsPage() {
               </li>
               <li><strong>E-mail :</strong> contact@opti-troc.com</li>
               <li>
-                <strong>Téléphone :</strong> <a href={contactCopy.phone.href}>{contactCopy.phone.value}</a>
+                <strong>Téléphone :</strong> <a href={CONTACT_PHONE.href}>{CONTACT_PHONE.value}</a>
               </li>
               <li><strong>TVA :</strong> {VAT_MENTION}</li>
             </ul>

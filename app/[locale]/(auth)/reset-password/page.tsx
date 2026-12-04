@@ -3,16 +3,16 @@ import { NO_INDEX } from '@/lib/seo'
 import { Suspense } from 'react'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { resetPasswordCopy } from '@/lib/copy/auth'
+import { getCopy } from '@/i18n/server'
 import { PASSWORD_RESET_COOKIE } from '@/lib/password-reset'
 import { LoginShell } from '@/components/auth/AuthParts'
 import { LoginAside } from '@/components/auth/LoginAside'
 import a from '@/components/auth/auth.module.css'
 import { ResetLinkExpired, ResetPasswordForm } from './ResetPasswordForm'
 
-export const metadata: Metadata = {
-  title: resetPasswordCopy.metaTitle,
-  robots: NO_INDEX,
+export async function generateMetadata(): Promise<Metadata> {
+  const { resetPasswordCopy } = await getCopy('auth')
+  return { title: resetPasswordCopy.metaTitle, robots: NO_INDEX }
 }
 
 export default async function ResetPasswordPage({

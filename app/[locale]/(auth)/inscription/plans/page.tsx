@@ -1,16 +1,16 @@
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { localeRedirect } from '@/i18n/server'
+import { currentLocale, getCopy, localeRedirect } from '@/i18n/server'
 import { PlanSelectionClient } from './PlanSelectionClient'
 import { hasActiveSubscription } from '@/lib/subscription'
 import { getLaunchOfferStatus, getEarlyBirdChargeDateLabel } from '@/lib/launch-offer'
-import { plansCopy } from '@/lib/copy/auth'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: plansCopy.metaTitle,
+export async function generateMetadata(): Promise<Metadata> {
+  const { plansCopy } = await getCopy('auth')
+  return { title: plansCopy.metaTitle }
 }
 
 export default async function PlansPage() {
@@ -53,7 +53,7 @@ export default async function PlansPage() {
         freeLeft: offer.freeLeft,
       }}
       // Calculée côté serveur : même date que le message de la page Stripe.
-      chargeDateLabel={getEarlyBirdChargeDateLabel()}
+      chargeDateLabel={getEarlyBirdChargeDateLabel(new Date(), await currentLocale())}
       // Pastille "Dossier validé" : seulement pour un dossier réellement validé
       // (les comptes de l'ancien parcours arrivent ici avant la validation).
       validated={profile.status === 'validated'}

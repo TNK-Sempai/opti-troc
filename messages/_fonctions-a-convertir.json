@@ -1,138 +1,654 @@
 [
-  "auth.onboardingCopy.document.intro",
-  "auth.onboardingCopy.document.remove",
-  "auth.onboardingCopy.progress.photos",
-  "auth.pendingCopy.hello",
-  "auth.plansCopy.launch.places",
-  "auth.plansCopy.launch.after",
-  "auth.plansCopy.annual.promoAfter",
-  "auth.plansCopy.promo.applied",
-  "auth.signupCopy.stepOf",
-  "common.footerCopy.socialAria",
-  "common.headerCopy.messagesWithUnread",
-  "common.headerCopy.accountMenu",
-  "common.isLinkAvailable",
-  "contact.contactSubjectLabel",
-  "contact.isContactSubject",
-  "espace.daysSince",
-  "espace.espaceCommon.views",
-  "espace.espaceCommon.contacts",
-  "espace.espaceCommon.actions.menu",
-  "espace.espaceCommon.published",
-  "espace.espaceCommon.messageWhen",
-  "espace.espaceTabs.withCount",
-  "espace.listingDetailCopy.lotItems",
-  "espace.listingDetailCopy.quantity",
-  "espace.longDate",
-  "espace.mailto",
-  "espace.myListingsCopy.count",
-  "espace.myListingsCopy.pagination.range",
-  "espace.overviewCopy.hello",
-  "espace.overviewCopy.attention",
-  "espace.overviewCopy.todo.unreadTitle",
-  "espace.overviewCopy.todo.unreadSub",
-  "espace.overviewCopy.todo.wantedTitle",
-  "espace.overviewCopy.todo.staleTitle",
-  "espace.overviewCopy.mine.onlineTab",
-  "espace.overviewCopy.mine.soldTab",
-  "espace.overviewCopy.wanted.matches",
-  "espace.profileCopy.memberSince",
-  "espace.profileCopy.company.mailBody",
-  "espace.profileCopy.shop.photosHint",
-  "espace.profileCopy.shop.photoAlt",
-  "espace.profileCopy.shop.photoRemove",
-  "espace.profileCopy.shop.photosTooMany",
-  "espace.profileCopy.uploadPhotos",
-  "espace.profileCopy.maxPhotosError",
-  "espace.shortDate",
-  "espace.subscriptionCopy.day",
-  "espace.subscriptionCopy.dayOf",
-  "espace.subscriptionCopy.start",
-  "espace.subscriptionCopy.annualOn",
-  "espace.subscriptionCopy.launchNext",
-  "espace.subscriptionCopy.launchLine",
-  "espace.subscriptionCopy.trialText",
-  "home.euros",
-  "home.homeHero.placesAfter",
-  "home.homeListings.lotTitle",
-  "home.homeListings.lotSpec",
-  "home.homePricing.launch.places",
-  "legal.legalCopy.version",
-  "legal.legalCopy.metaTitle",
-  "legal.sectionAnchor",
-  "legal.sectionNumber",
-  "legal.stripNumbering",
-  "listing-statuses.RESUME_DRAFT.href",
-  "listing-statuses.availableStatusActions",
-  "listing-statuses.listingStatusFilters",
-  "listing-statuses.listingStatusLabel",
-  "listing-statuses.listingStatusOf",
-  "listing-statuses.parseListingStatusFilter",
-  "listing.formatCalibre",
-  "listing.formatLongDate",
-  "listing.formatMonthYear",
-  "listing.formatShortDate",
-  "listing.listingCopy.metaTitle",
-  "listing.listingCopy.lotTitle",
-  "listing.listingCopy.sold.banner",
-  "listing.listingCopy.owner.status",
-  "listing.listingCopy.gallery.thumb",
-  "listing.listingCopy.gallery.counter",
-  "listing.listingCopy.gallery.photoAlt",
-  "listing.listingCopy.handDelivery",
-  "listing.listingCopy.seller.memberSince",
-  "listing.listingCopy.publishedOn",
-  "listing.listingCopy.lotItemQty",
-  "messagerie.messagerieCopy.list.filters.unread",
-  "messagerie.messagerieCopy.list.wantedAbout",
-  "messagerie.messagerieCopy.thread.verified",
-  "messagerie.messagerieCopy.thread.listingLink",
-  "messagerie.messagerieCopy.report.counter",
-  "messagerie.messagerieCopy.report.errors.tooMany",
-  "messagerie.wantedTitleFromSubject",
-  "produits.isProductWanted",
-  "produits.productFormCopy.errors.required",
-  "produits.productPageCopy.specs.deliveryHand",
-  "produits.productPageCopy.stateWithDefinition",
-  "produits.productPageCopy.sold.banner",
-  "produits.productWantedCopy.pieces",
-  "produits.wantedProductLine",
-  "produits.wantedTitle",
-  "seo.seoCopy.listingDescription",
-  "shop.shopCopy.title",
-  "shop.shopCopy.filters.open",
-  "shop.shopCopy.chips.remove",
-  "shop.shopCopy.chips.search",
-  "shop.shopCopy.chips.price",
-  "shop.shopCopy.sold.today",
-  "shop.shopCopy.sold.yesterday",
-  "shop.shopCopy.card.lotSpec",
-  "tarifs.tarifsCopy.plans.launch.places",
-  "vendre.vendreCopy.model.catalogCount",
-  "vendre.vendreCopy.model.free",
-  "vendre.vendreCopy.calibre.dec",
-  "vendre.vendreCopy.calibre.inc",
-  "vendre.vendreCopy.photos.count",
-  "vendre.vendreCopy.photos.remove",
-  "vendre.vendreCopy.photos.alt",
-  "vendre.vendreCopy.price.counter",
-  "vendre.vendreCopy.lot.item",
-  "vendre.vendreCopy.lot.removeItem",
-  "vendre.vendreCopy.lot.pieces",
-  "vendre.vendreCopy.ready.short",
-  "wanted.relativeDay",
-  "wanted.wantedCalibre",
-  "wanted.wantedDashboardCopy.matches",
-  "wanted.wantedDashboardCopy.form.sizeRange",
-  "wanted.wantedPublicCopy.buyerLabel",
-  "product-categories.formatExpiry",
-  "product-categories.isItemCategory",
-  "product-categories.isOfferCategory",
-  "product-categories.isValidItemState",
-  "product-categories.isValidItemType",
-  "product-categories.itemSpecLine",
-  "product-categories.itemState",
-  "product-categories.itemTypeLabel",
-  "product-categories.offerCategoryLabel",
-  "product-categories.parseExpiry"
+  {
+    "fonction": "auth.onboardingCopy.document.intro",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.onboardingCopy.document.intro"
+  },
+  {
+    "fonction": "auth.onboardingCopy.document.remove",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.onboardingCopy.document.remove"
+  },
+  {
+    "fonction": "auth.onboardingCopy.progress.photos",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.onboardingCopy.progress.photos"
+  },
+  {
+    "fonction": "auth.pendingCopy.hello",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.pendingCopy.hello"
+  },
+  {
+    "fonction": "auth.plansCopy.launch.places",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.plansCopy.launch.places (prix et pourcentage formatés selon la langue)"
+  },
+  {
+    "fonction": "auth.plansCopy.launch.after",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.plansCopy.launch.after (prix et pourcentage formatés selon la langue)"
+  },
+  {
+    "fonction": "auth.plansCopy.annual.promoAfter",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.plansCopy.annual.promoAfter (prix et pourcentage formatés selon la langue)"
+  },
+  {
+    "fonction": "auth.plansCopy.promo.applied",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.plansCopy.promo.applied (prix et pourcentage formatés selon la langue)"
+  },
+  {
+    "fonction": "auth.signupCopy.stepOf",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU auth.signupCopy.stepOf"
+  },
+  {
+    "fonction": "common.footerCopy.socialAria",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "common.headerCopy.messagesWithUnread",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "common.headerCopy.accountMenu",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "common.isLinkAvailable",
+    "etat": "déplacé",
+    "session": "étape 4, session 1",
+    "remplacement": "lib/site.ts (logique, pas un texte)"
+  },
+  {
+    "fonction": "contact.contactSubjectLabel",
+    "etat": "déplacé",
+    "session": "étape 4, session 1",
+    "remplacement": "lib/copy/admin.ts (admin et e-mail à l'équipe, en français) ; le formulaire lit contact.contactCopy.form.subjects"
+  },
+  {
+    "fonction": "contact.isContactSubject",
+    "etat": "déplacé",
+    "session": "étape 4, session 1",
+    "remplacement": "lib/contact.ts (validation, pas un texte)"
+  },
+  {
+    "fonction": "espace.daysSince",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.espaceCommon.views",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.espaceCommon.contacts",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.espaceCommon.actions.menu",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.espaceCommon.published",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.espaceCommon.messageWhen",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.espaceTabs.withCount",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.listingDetailCopy.lotItems",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.listingDetailCopy.quantity",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.longDate",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.mailto",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.myListingsCopy.count",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.myListingsCopy.pagination.range",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.hello",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.attention",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.todo.unreadTitle",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.todo.unreadSub",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.todo.wantedTitle",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.todo.staleTitle",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.mine.onlineTab",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.mine.soldTab",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.overviewCopy.wanted.matches",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.memberSince",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.company.mailBody",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.shop.photosHint",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.shop.photoAlt",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.shop.photoRemove",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.shop.photosTooMany",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.uploadPhotos",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.profileCopy.maxPhotosError",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.shortDate",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.subscriptionCopy.day",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.subscriptionCopy.dayOf",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.subscriptionCopy.start",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.subscriptionCopy.annualOn",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.subscriptionCopy.launchNext",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.subscriptionCopy.launchLine",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "espace.subscriptionCopy.trialText",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "home.euros",
+    "etat": "déplacé",
+    "session": "étape 4, session 1",
+    "remplacement": "lib/format.ts, euros() (format, pas un texte)"
+  },
+  {
+    "fonction": "home.homeHero.placesAfter",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "home.homeListings.lotTitle",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "home.homeListings.lotSpec",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "home.homePricing.launch.places",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "legal.legalCopy.version",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "legal.legalCopy.metaTitle",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "legal.sectionAnchor",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "legal.sectionNumber",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "legal.stripNumbering",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "listing-statuses.RESUME_DRAFT.href",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "listing-statuses.availableStatusActions",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "listing-statuses.listingStatusFilters",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "listing-statuses.listingStatusLabel",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "getLabels()/useLabels().statusLabel (lib/i18n/labels.ts), lit listing-statuses dans les messages"
+  },
+  {
+    "fonction": "listing-statuses.listingStatusOf",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "listing-statuses.parseListingStatusFilter",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "listing.formatCalibre",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "listing.formatLongDate",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "format de date selon la langue (paramètre locale, lib/format.ts formatDate)"
+  },
+  {
+    "fonction": "listing.formatMonthYear",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "format de date selon la langue (paramètre locale, lib/format.ts formatDate)"
+  },
+  {
+    "fonction": "listing.formatShortDate",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "format de date selon la langue (paramètre locale, lib/format.ts formatDate)"
+  },
+  {
+    "fonction": "listing.listingCopy.metaTitle",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.metaTitle"
+  },
+  {
+    "fonction": "listing.listingCopy.lotTitle",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "listing.listingCopy.sold.banner",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.sold.banner"
+  },
+  {
+    "fonction": "listing.listingCopy.owner.status",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.owner.status"
+  },
+  {
+    "fonction": "listing.listingCopy.gallery.thumb",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.gallery.thumb"
+  },
+  {
+    "fonction": "listing.listingCopy.gallery.counter",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.gallery.counter"
+  },
+  {
+    "fonction": "listing.listingCopy.gallery.photoAlt",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.gallery.photoAlt"
+  },
+  {
+    "fonction": "listing.listingCopy.handDelivery",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.handDelivery"
+  },
+  {
+    "fonction": "listing.listingCopy.seller.memberSince",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.seller.memberSince"
+  },
+  {
+    "fonction": "listing.listingCopy.publishedOn",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.publishedOn"
+  },
+  {
+    "fonction": "listing.listingCopy.lotItemQty",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU listing.listingCopy.lotItemQty"
+  },
+  {
+    "fonction": "messagerie.messagerieCopy.list.filters.unread",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "messagerie.messagerieCopy.list.wantedAbout",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "messagerie.messagerieCopy.thread.verified",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "messagerie.messagerieCopy.thread.listingLink",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "messagerie.messagerieCopy.report.counter",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "messagerie.messagerieCopy.report.errors.tooMany",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "messagerie.wantedTitleFromSubject",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "produits.isProductWanted",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "produits.productFormCopy.errors.required",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "produits.productPageCopy.specs.deliveryHand",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU produits.productPageCopy.specs.deliveryHand"
+  },
+  {
+    "fonction": "produits.productPageCopy.stateWithDefinition",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU produits.productPageCopy.stateWithDefinition"
+  },
+  {
+    "fonction": "produits.productPageCopy.sold.banner",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU produits.productPageCopy.sold.banner"
+  },
+  {
+    "fonction": "produits.productWantedCopy.pieces",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "produits.wantedProductLine",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "lib/i18n/labels.ts (libellés traduits ; quantité et péremption en ICU sous product-categories.itemSpec) ; version française gardée pour l’espace membre (session 2)"
+  },
+  {
+    "fonction": "produits.wantedTitle",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "lib/i18n/labels.ts (libellés traduits ; quantité et péremption en ICU sous product-categories.itemSpec) ; version française gardée pour l’espace membre (session 2)"
+  },
+  {
+    "fonction": "seo.seoCopy.listingDescription",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "assemblage dans le code, texte de repli sous seo.seoCopy.listingDescriptionEmpty"
+  },
+  {
+    "fonction": "shop.shopCopy.title",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "choix dans le code (shopTitle, app/[locale]/(marketplace)/shop/page.tsx), intitulés sous shop.shopCopy.titles"
+  },
+  {
+    "fonction": "shop.shopCopy.filters.open",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "shop.shopCopy.chips.remove",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "shop.shopCopy.chips.search",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "shop.shopCopy.chips.price",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "shop.shopCopy.sold.today",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "shop.shopCopy.sold.yesterday",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU (même clé)"
+  },
+  {
+    "fonction": "shop.shopCopy.card.lotSpec",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU shop.shopCopy.card.lotSpec ; fonction française gardée dans lib/copy/shop.ts pour l’espace membre (session 2)"
+  },
+  {
+    "fonction": "tarifs.tarifsCopy.plans.launch.places",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU tarifs.tarifsCopy.plans.launch.places (prix et chiffres passés en paramètres)"
+  },
+  {
+    "fonction": "vendre.vendreCopy.model.catalogCount",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.model.free",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.calibre.dec",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.calibre.inc",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.photos.count",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.photos.remove",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.photos.alt",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.price.counter",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.lot.item",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.lot.removeItem",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.lot.pieces",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "vendre.vendreCopy.ready.short",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "wanted.relativeDay",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "relativeDayIn (components/wanted-items/wanted-text.ts), messages wanted.wantedPublicCopy.relative.*; l'ancienne fonction reste pour /dashboard (session 2)"
+  },
+  {
+    "fonction": "wanted.wantedCalibre",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "wantedCalibreIn (components/wanted-items/wanted-text.ts), messages wanted.wantedPublicCopy.calibre.*; l'ancienne fonction reste pour /dashboard (session 2)"
+  },
+  {
+    "fonction": "wanted.wantedDashboardCopy.matches",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "wanted.wantedDashboardCopy.form.sizeRange",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "wanted.wantedPublicCopy.buyerLabel",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "message ICU wanted.wantedPublicCopy.buyerLabel"
+  },
+  {
+    "fonction": "product-categories.formatExpiry",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.isItemCategory",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.isOfferCategory",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.isValidItemState",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.isValidItemType",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.itemSpecLine",
+    "etat": "converti",
+    "session": "étape 4, session 1",
+    "remplacement": "lib/i18n/labels.ts (libellés traduits ; quantité et péremption en ICU sous product-categories.itemSpec) ; version française gardée pour l’espace membre (session 2)"
+  },
+  {
+    "fonction": "product-categories.itemState",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.itemTypeLabel",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.offerCategoryLabel",
+    "etat": "à convertir"
+  },
+  {
+    "fonction": "product-categories.parseExpiry",
+    "etat": "à convertir"
+  }
 ]

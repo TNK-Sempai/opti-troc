@@ -1,8 +1,9 @@
 import { CalibreDrawing } from '@/components/brand/CalibreDrawing'
-import { homeCalibre } from '@/lib/copy/home'
+import { useCopy } from '@/i18n/use-copy'
 import s from './home.module.css'
 
 export function HomeCalibre() {
+  const { homeCalibre } = useCopy('home')
   return (
     <section className={`${s.bgD} ${s.sec} ${s.c} ${s.calibreSec}`}>
       <div className={s.w}>

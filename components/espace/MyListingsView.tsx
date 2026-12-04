@@ -3,7 +3,7 @@
  * seul : filtres, recherche et pagination sur les annonces chargées par la page.
  */
 import { Link } from '@/i18n/navigation'
-import { euros } from '@/lib/copy/home'
+import { euros } from '@/lib/format'
 import { espaceCommon, myListingsCopy as c } from '@/lib/copy/espace'
 import {
   ALL_FILTER_LABEL,

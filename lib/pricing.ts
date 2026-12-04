@@ -25,6 +25,10 @@ export function computeFirstYearPrice(percentOff: number): number {
   return Math.round(discounted * 100) / 100
 }
 
+/** Offre de lancement : nombre de places annoncé, et de places à 0 € (affichage). */
+export const LAUNCH_TOTAL_PLACES = 500
+export const LAUNCH_FREE_PLACES = 50
+
 /** Formule annuelle ramenée au mois, arrondie au centime (10,75). */
 export const ANNUAL_PRICE_PER_MONTH_EUROS = Math.round((ANNUAL_PRICE_EUROS / 12) * 100) / 100
 

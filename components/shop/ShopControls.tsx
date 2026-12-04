@@ -4,13 +4,12 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { usePathname, useRouter } from '@/i18n/navigation'
 import { Sheet, SheetContent, SheetTitle, SheetClose } from '@/components/ui/sheet'
-import { listingCategoryLabels, listingGenderLabels, listingStateLabels } from '@/lib/copy/listing'
-import { shopCopy } from '@/lib/copy/shop'
+import { useTranslations } from 'next-intl'
+import { useCopy } from '@/i18n/use-copy'
 import { Icon } from './ShopIcons'
 import s from './shop.module.css'
 
 const BRANDS_VISIBLE = 8
-const { filters: fc } = shopCopy
 
 /** Met à jour un ou plusieurs paramètres d'URL et revient à la première page. */
 function useUpdateParams() {
@@ -31,6 +30,7 @@ function useUpdateParams() {
 }
 
 export function SortSelect({ value, className }: { value: string; className?: string }) {
+  const { shopCopy } = useCopy('shop')
   const update = useUpdateParams()
   return (
     <label className={`${s.sortLabel} ${className ?? ''}`}>
@@ -51,6 +51,7 @@ export function SortSelect({ value, className }: { value: string; className?: st
 }
 
 export function ViewToggle({ view }: { view: 'grid' | 'list' }) {
+  const { shopCopy } = useCopy('shop')
   const update = useUpdateParams()
   return (
     <div className={s.seg} role="group" aria-label={shopCopy.view.label}>
@@ -90,6 +91,9 @@ interface FilterPanelProps {
 }
 
 function FilterPanel({ brands, values }: FilterPanelProps) {
+  const { shopCopy } = useCopy('shop')
+  const fc = shopCopy.filters
+  const { listingCategoryLabels, listingGenderLabels, listingStateLabels } = useCopy('listing')
   const update = useUpdateParams()
   const [brandQuery, setBrandQuery] = useState('')
   const [showAllBrands, setShowAllBrands] = useState(false)
@@ -282,6 +286,9 @@ interface ShopFiltersProps extends FilterPanelProps {
 
 /** Colonne de filtres (bureau) et feuille de filtres (sous 1100 px). */
 export function ShopFilters({ brands, values, activeCount, sort }: ShopFiltersProps) {
+  const { shopCopy } = useCopy('shop')
+  const fc = shopCopy.filters
+  const t = useTranslations('shop.shopCopy.filters')
   const [open, setOpen] = useState(false)
   const update = useUpdateParams()
   const clearAll = () =>
@@ -292,7 +299,7 @@ export function ShopFilters({ brands, values, activeCount, sort }: ShopFiltersPr
       <div className={s.toolbar}>
         <button type="button" className={`${s.btn} ${s.btnGold}`} onClick={() => setOpen(true)}>
           <Icon name="filter" />
-          {fc.open(activeCount)}
+          {t('open', { count: activeCount })}
         </button>
         <SortSelect value={sort} className={s.mobileSort} />
       </div>
@@ -325,6 +332,8 @@ export function ShopFilters({ brands, values, activeCount, sort }: ShopFiltersPr
 
 /** Colonne de filtres, affichée en bureau seulement. */
 export function ShopFilterAside({ brands, values }: FilterPanelProps) {
+  const { shopCopy } = useCopy('shop')
+  const fc = shopCopy.filters
   return (
     <aside className={`${s.aside} ${s.tHide}`} aria-label={fc.asideLabel}>
       <FilterPanel brands={brands} values={values} />

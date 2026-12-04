@@ -1,18 +1,22 @@
 import { Link } from '@/i18n/navigation'
 import { logout } from '@/app/[locale]/(auth)/login/actions'
 import { AuthLogo, authRootClass } from '@/components/auth/AuthParts'
-import { CONTACT_EMAIL, accountStatusCopy } from '@/lib/copy/espace'
+import { useCopy } from '@/i18n/use-copy'
+import { CONTACT_EMAIL } from '@/lib/site'
 import shop from '@/components/shop/shop.module.css'
 import e from './espace.module.css'
 import { EspaceIcon, type EspaceIconName } from './EspaceParts'
 
 interface AccountStatusProps {
   icon: EspaceIconName
-  copy: (typeof accountStatusCopy)['rejected']
+  /** Compte refusé ou suspendu : textes espace.accountStatusCopy.<status>. */
+  status: 'rejected' | 'suspended'
 }
 
 /** Compte refusé ou suspendu : mise en page de design-ref/espace/Statuts.dc.html. */
-export function AccountStatus({ icon, copy }: AccountStatusProps) {
+export function AccountStatus({ icon, status }: AccountStatusProps) {
+  const { accountStatusCopy } = useCopy('espace')
+  const copy = accountStatusCopy[status]
   return (
     <div className={authRootClass()}>
       <header className={e.statusHeader}>

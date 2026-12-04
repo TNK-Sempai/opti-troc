@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { metaContextToMetadata, metaRequestContext, safeEventId } from '@/lib/meta-capi'
 import { stripe } from '@/lib/stripe'
-import { rateLimit, getClientIp, tooManyRequestsMessage } from '@/lib/rate-limit'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
 import { hasActiveSubscription } from '@/lib/subscription'
 import { EARLY_BIRD_TRIAL_DAYS, getEarlyBirdChargeDateLabel } from '@/lib/launch-offer'
 import {
@@ -44,31 +44,28 @@ const LOG_CONTEXT = '[POST /api/stripe/create-checkout-session]'
 
 type OfferKind = 'early_bird' | 'promo'
 
-/** Erreurs levées par reserve_early_bird et leur réponse HTTP. */
-const EARLY_BIRD_ERRORS: Record<string, { status: number; message: string }> = {
-  OFFER_FULL: { status: 409, message: "L'offre de lancement n'est plus disponible" },
-  EARLY_BIRD_ALREADY_USED: {
-    status: 409,
-    message: "Votre compte a déjà bénéficié de l'offre de lancement",
-  },
-  VAT_ALREADY_USED: { status: 409, message: "Ce numéro de TVA a déjà bénéficié d'une offre" },
-  VAT_REQUIRED: {
-    status: 400,
-    message: "Un numéro de TVA est nécessaire pour l'offre de lancement",
-  },
+/*
+ * Réponses d'erreur : { code } seulement, code stable traduit par la page
+ * des formules (messages/<langue>.json, errors.checkout.<CODE>).
+ */
+
+/** Erreurs levées par reserve_early_bird : réponse HTTP et code renvoyé. */
+const EARLY_BIRD_ERRORS: Record<string, { status: number; code: string }> = {
+  OFFER_FULL: { status: 409, code: 'OFFER_FULL' },
+  EARLY_BIRD_ALREADY_USED: { status: 409, code: 'EARLY_BIRD_ALREADY_USED' },
+  VAT_ALREADY_USED: { status: 409, code: 'VAT_ALREADY_USED' },
+  VAT_REQUIRED: { status: 400, code: 'VAT_REQUIRED' },
 }
 
-/** Erreurs levées par reserve_promo_code et leur réponse HTTP. */
-const PROMO_ERRORS: Record<string, { status: number; message: string }> = {
-  PROMO_INVALID: { status: 400, message: 'Code invalide ou indisponible' },
-  VAT_ALREADY_USED: { status: 409, message: "Ce numéro de TVA a déjà bénéficié d'une offre" },
-  VAT_REQUIRED: {
-    status: 400,
-    message: 'Un numéro de TVA est nécessaire pour utiliser un code promo',
-  },
+/** Erreurs levées par reserve_promo_code : réponse HTTP et code renvoyé. */
+const PROMO_ERRORS: Record<string, { status: number; code: string }> = {
+  PROMO_INVALID: { status: 400, code: 'PROMO_INVALID' },
+  VAT_ALREADY_USED: { status: 409, code: 'VAT_ALREADY_USED' },
+  // Message propre au code promo (« pour utiliser un code promo »).
+  VAT_REQUIRED: { status: 400, code: 'PROMO_VAT_REQUIRED' },
 }
 
-const ERRORS_BY_KIND: Record<OfferKind, Record<string, { status: number; message: string }>> = {
+const ERRORS_BY_KIND: Record<OfferKind, Record<string, { status: number; code: string }>> = {
   early_bird: EARLY_BIRD_ERRORS,
   promo: PROMO_ERRORS,
 }
@@ -350,10 +347,7 @@ async function reserveOffer(
       logRejection(409, 'paiement_deja_enregistre', ctx)
       return {
         response: NextResponse.json(
-          {
-            error: 'Votre paiement est déjà enregistré. Il sera confirmé dans quelques instants.',
-            code: 'PAYMENT_IN_PROGRESS',
-          },
+          { code: 'PAYMENT_IN_PROGRESS' },
           { status: 409 }
         ),
       }
@@ -363,10 +357,7 @@ async function reserveOffer(
       logRejection(409, 'reservation_en_cours', ctx)
       return {
         response: NextResponse.json(
-          {
-            error: 'Une demande est déjà en cours, réessayez dans un instant',
-            code: 'REQUEST_IN_PROGRESS',
-          },
+          { code: 'REQUEST_IN_PROGRESS' },
           { status: 409 }
         ),
       }
@@ -384,7 +375,7 @@ async function reserveOffer(
     logRejection(known.status, `reservation_${kind}:${result.code}`, ctx)
     return {
       response: NextResponse.json(
-        { error: known.message, code: result.code },
+        { code: known.code },
         { status: known.status }
       ),
     }
@@ -396,7 +387,7 @@ async function reserveOffer(
   })
   return {
     response: NextResponse.json(
-      { error: 'Erreur lors de la réservation de votre offre. Réessayez.', code: 'RESERVATION_ERROR' },
+      { code: 'RESERVATION_ERROR' },
       { status: 500 }
     ),
   }
@@ -416,7 +407,7 @@ export async function POST(req: NextRequest) {
     if (!limit.success) {
       logRejection(429, 'rate_limit', { ip })
       return NextResponse.json(
-        { error: tooManyRequestsMessage(limit.retryAfterSeconds) },
+        { code: 'TOO_MANY_REQUESTS', retryAfter: limit.retryAfterSeconds },
         { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
       )
     }
@@ -428,7 +419,7 @@ export async function POST(req: NextRequest) {
 
     if (!user) {
       logRejection(401, 'non_authentifie', { ip })
-      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+      return NextResponse.json({ code: 'NOT_AUTHENTICATED' }, { status: 401 })
     }
 
     userId = user.id
@@ -441,17 +432,14 @@ export async function POST(req: NextRequest) {
 
     if (!plan || !['early_bird', 'mensuel', 'annuel'].includes(plan)) {
       logRejection(400, 'plan_invalide', { userId, plan })
-      return NextResponse.json({ error: 'Plan invalide' }, { status: 400 })
+      return NextResponse.json({ code: 'INVALID_PLAN' }, { status: 400 })
     }
 
     // Un code ne s'applique qu'à l'annuel, et jamais avec l'offre de lancement.
     if (promoCode && plan === 'early_bird') {
       logRejection(400, 'promo_non_cumulable', { userId, plan })
       return NextResponse.json(
-        {
-          error: "Un code promo ne se cumule pas avec l'offre de lancement",
-          code: 'PROMO_NOT_COMBINABLE',
-        },
+        { code: 'PROMO_NOT_COMBINABLE' },
         { status: 400 }
       )
     }
@@ -459,10 +447,7 @@ export async function POST(req: NextRequest) {
     if (promoCode && plan === 'mensuel') {
       logRejection(400, 'promo_annuel_seulement', { userId, plan })
       return NextResponse.json(
-        {
-          error: "Ce code s'applique uniquement à la formule annuelle",
-          code: 'PROMO_ANNUAL_ONLY',
-        },
+        { code: 'PROMO_ANNUAL_ONLY' },
         { status: 400 }
       )
     }
@@ -471,7 +456,7 @@ export async function POST(req: NextRequest) {
     if (!priceIds.every(isConfiguredPrice)) {
       logRejection(500, 'price_id_manquant', { userId, plan })
       return NextResponse.json(
-        { error: 'Configuration du plan manquante. Contactez le support.' },
+        { code: 'PLAN_CONFIG_MISSING' },
         { status: 500 }
       )
     }
@@ -498,7 +483,7 @@ export async function POST(req: NextRequest) {
         })
       }
       return NextResponse.json(
-        { error: 'Statut invalide pour le paiement' },
+        { code: 'INVALID_STATUS' },
         { status: 403 }
       )
     }
@@ -511,7 +496,7 @@ export async function POST(req: NextRequest) {
     if (hasActiveSubscription(profile.subscription_status)) {
       logRejection(400, 'abonnement_deja_actif', { userId, plan })
       return NextResponse.json(
-        { error: 'Vous avez déjà un abonnement actif.' },
+        { code: 'ALREADY_SUBSCRIBED' },
         { status: 400 }
       )
     }
@@ -519,10 +504,7 @@ export async function POST(req: NextRequest) {
     if (profile.subscription_status === 'past_due') {
       logRejection(400, 'abonnement_past_due', { userId, plan })
       return NextResponse.json(
-        {
-          error:
-            'Un problème de paiement existe sur votre abonnement. Gérez-le depuis votre profil.',
-        },
+        { code: 'PAYMENT_ISSUE' },
         { status: 400 }
       )
     }
@@ -574,10 +556,7 @@ export async function POST(req: NextRequest) {
         await releaseRedemption(reservation.redemptionId, user.id, 'free_gone')
         logRejection(409, 'free_gone', { userId, plan })
         return NextResponse.json(
-          {
-            error: "Les 50 gratuités viennent d'être attribuées. L'offre reste à 3 euros.",
-            code: 'FREE_GONE',
-          },
+          { code: 'FREE_GONE' },
           { status: 409 }
         )
       }
@@ -586,7 +565,7 @@ export async function POST(req: NextRequest) {
         await releaseRedemption(reservation.redemptionId, user.id, 'coupon_manquant')
         console.error(`${LOG_CONTEXT} STRIPE_COUPON_EARLY_BIRD_FREE non définie`, { userId, plan })
         return NextResponse.json(
-          { error: 'Configuration de l\'offre manquante. Contactez le support.', code: 'CONFIG_ERROR' },
+          { code: 'CONFIG_ERROR' },
           { status: 500 }
         )
       }
@@ -705,7 +684,7 @@ export async function POST(req: NextRequest) {
         await releaseRedemption(reservation.redemptionId, user.id, 'attach_echoue')
 
         return NextResponse.json(
-          { error: 'Une erreur est survenue, veuillez réessayer', code: 'ATTACH_FAILED' },
+          { code: 'ATTACH_FAILED' },
           { status: 500 }
         )
       }
@@ -726,7 +705,7 @@ export async function POST(req: NextRequest) {
       message: err?.message ?? String(error),
     })
     return NextResponse.json(
-      { error: 'Erreur lors de la création de la session de paiement' },
+      { code: 'SESSION_FAILED' },
       { status: 500 }
     )
   }

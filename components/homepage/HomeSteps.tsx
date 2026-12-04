@@ -1,8 +1,9 @@
-import { homeSteps } from '@/lib/copy/home'
+import { useCopy } from '@/i18n/use-copy'
 import s from './home.module.css'
 
 /** Parcours en 3 étapes, affiché tant que le seuil des annonces n'est pas atteint. */
 export function HomeSteps() {
+  const { homeSteps } = useCopy('home')
   return (
     <section className={`${s.bgW} ${s.sec}`}>
       <div className={s.wl}>

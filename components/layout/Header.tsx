@@ -22,7 +22,9 @@ import {
 } from "@/components/ui/sheet"
 import { LayoutDashboard, Package, Search, Mail, Home, PlusCircle, User } from "lucide-react"
 import { LogoutButton } from "@/components/auth/LogoutButton"
-import { brandCopy, headerCopy, isLinkAvailable } from "@/lib/copy/common"
+import { useTranslations } from "next-intl"
+import { useCopy } from "@/i18n/use-copy"
+import { isLinkAvailable } from "@/lib/site"
 
 interface HeaderClientProps {
   user: any
@@ -60,6 +62,8 @@ function companyInitials(companyName: string | null | undefined): string {
 }
 
 export function HeaderClient({ user, profile }: HeaderClientProps) {
+  const { brandCopy, headerCopy } = useCopy("common")
+  const t = useTranslations("common")
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
   const pathname = usePathname()
@@ -93,7 +97,7 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
     '?'
 
   // Les routes pas encore créées (Tarifs) sont filtrées : voir PENDING_ROUTES
-  // dans lib/copy/common.ts pour les réactiver.
+  // dans lib/site.ts pour les réactiver.
   const navLinks = (user ? headerCopy.memberLinks : headerCopy.publicLinks).filter(isLinkAvailable)
   const closeMenu = () => setMobileMenuOpen(false)
   // Espace membre : le rond aux initiales porte l'état actif (anneau doré).
@@ -144,7 +148,7 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
               <Link
                 href={headerCopy.messages.href}
                 className="ot-nb-icon"
-                aria-label={headerCopy.messagesWithUnread(unreadCount)}
+                aria-label={t("headerCopy.messagesWithUnread", { count: unreadCount })}
               >
                 <span className="ot-nb-icon-inner">
                   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -169,7 +173,7 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
                   <button
                     type="button"
                     className={`ot-nb-avatar ot-nb-wide ${inSpace ? 'ot-nb-avatar-on' : ''}`}
-                    aria-label={headerCopy.accountMenu(displayName ?? '')}
+                    aria-label={t("headerCopy.accountMenu", { name: displayName ?? '' })}
                     data-active={inSpace ? 'true' : undefined}
                   >
                     <span>{initials}</span>

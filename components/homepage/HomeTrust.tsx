@@ -1,8 +1,9 @@
-import { homeTrust } from '@/lib/copy/home'
+import { useCopy } from '@/i18n/use-copy'
 import { StrokeIcon } from './HomeIcons'
 import s from './home.module.css'
 
 export function HomeTrust() {
+  const { homeTrust } = useCopy('home')
   return (
     <section className={`${s.bgB} ${s.sec} ${s.c}`}>
       <div className={s.w}>

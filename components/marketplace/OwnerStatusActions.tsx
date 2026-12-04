@@ -1,13 +1,10 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
-import { listingCopy } from '@/lib/copy/listing'
-import {
-  LISTING_STATUS_ACTIONS,
-  availableStatusActions,
-  listingStatusLabel,
-  statusActionMessages,
-} from '@/lib/copy/listing-statuses'
+import { useTranslations } from 'next-intl'
+import { useCopy } from '@/i18n/use-copy'
+import { useLabels } from '@/lib/i18n/labels'
+import { availableStatusActions } from '@/lib/copy/listing-statuses'
 import { useStatusAction } from '@/components/espace/useStatusAction'
 import s from '@/components/shop/shop.module.css'
 
@@ -23,12 +20,16 @@ export function OwnerStatusActions({
 }) {
   const { run, pending, error } = useStatusAction(listingId)
   const actions = availableStatusActions(status, soldAt)
+  const { listingCopy } = useCopy('listing')
+  const { LISTING_STATUS_ACTIONS, statusActionMessages } = useCopy('listing-statuses')
+  const { statusLabel } = useLabels()
+  const t = useTranslations('listing')
 
   return (
     <div className={`${s.panel} ${s.ownerPanel}`}>
       <span className={s.ownerHead}>
         <b>{listingCopy.owner.title}</b>
-        <span className={s.hint}>{listingCopy.owner.status(listingStatusLabel(status))}</span>
+        <span className={s.hint}>{t('listingCopy.owner.status', { label: statusLabel(status) })}</span>
       </span>
       {actions.length > 0 && (
         <div className={s.ownerActions} role="group" aria-label={statusActionMessages.menuLabel}>

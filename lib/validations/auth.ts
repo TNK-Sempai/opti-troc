@@ -1,20 +1,26 @@
 import { z } from 'zod'
 
+/*
+ * Les messages des schémas sont des codes stables (validation.<code> dans
+ * messages/<langue>.json), traduits à l'affichage : FormError et
+ * useErrorText côté interface, getErrorText côté serveur.
+ */
+
 // Schéma d'inscription simple
 export const simpleRegistrationSchema = z.object({
-  email: z.string().email('Email invalide'),
+  email: z.string().email('emailInvalid'),
   password: z.string()
-    .min(8, 'Le mot de passe doit contenir au moins 8 caractères')
-    .regex(/[A-Z]/, 'Le mot de passe doit contenir au moins une majuscule')
-    .regex(/[0-9]/, 'Le mot de passe doit contenir au moins un chiffre'),
+    .min(8, 'passwordMin')
+    .regex(/[A-Z]/, 'passwordUppercase')
+    .regex(/[0-9]/, 'passwordDigit'),
   confirmPassword: z.string(),
   civility: z.enum(['mr', 'mrs'], {
-    required_error: 'Veuillez sélectionner votre civilité',
+    required_error: 'civilityRequired',
   }),
-  firstName: z.string().min(2, 'Prénom requis'),
-  lastName: z.string().min(2, 'Nom requis'),
+  firstName: z.string().min(2, 'firstNameRequired'),
+  lastName: z.string().min(2, 'lastNameRequired'),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: 'Les mots de passe ne correspondent pas',
+  message: 'passwordMismatch',
   path: ['confirmPassword'],
 })
 
@@ -24,59 +30,59 @@ export type SimpleRegistrationForm = z.infer<typeof simpleRegistrationSchema>
 
 // Étape 1 : Informations entreprise
 export const onboardingCompanySchema = z.object({
-  companyName: z.string().min(2, 'Le nom de société doit contenir au moins 2 caractères'),
+  companyName: z.string().min(2, 'companyNameMin'),
   country: z.enum(['BE', 'NL', 'LU', 'FR'], {
-    required_error: 'Veuillez sélectionner un pays',
+    required_error: 'countryRequired',
   }),
-  companyNumber: z.string().min(5, 'Numéro d\'entreprise invalide'),
+  companyNumber: z.string().min(5, 'companyNumberInvalid'),
   vatNumber: z.string()
-    .min(5, 'Numéro de TVA invalide')
-    .regex(/^[A-Z]{2}/, 'Le numéro de TVA doit commencer par le code pays (ex: BE, FR)'),
+    .min(5, 'vatInvalid')
+    .regex(/^[A-Z]{2}/, 'vatCountryPrefix'),
   phone: z.string()
-    .min(10, 'Numéro de téléphone invalide')
-    .regex(/^[+]?[0-9\s-]+$/, 'Format de téléphone invalide'),
+    .min(10, 'phoneInvalid')
+    .regex(/^[+]?[0-9\s-]+$/, 'phoneFormat'),
   officialDocument: z.instanceof(File, {
-    message: 'Veuillez télécharger le document officiel',
-  }).refine((file) => file.size <= 5000000, 'Le fichier doit faire moins de 5MB')
+    message: 'documentRequired',
+  }).refine((file) => file.size <= 5000000, 'fileTooLarge')
     .refine(
       (file) => ['application/pdf', 'image/jpeg', 'image/png'].includes(file.type),
-      'Format accepté : PDF, JPG, PNG'
+      'documentFormat'
     ),
 })
 
 // Étape 2 : Informations boutique
 export const onboardingShopSchema = z.object({
-  shopAddress: z.string().min(5, 'Adresse complète requise'),
-  city: z.string().min(2, 'Ville requise'),
-  postalCode: z.string().min(4, 'Code postal requis'),
+  shopAddress: z.string().min(5, 'addressRequired'),
+  city: z.string().min(2, 'cityRequired'),
+  postalCode: z.string().min(4, 'postalCodeRequired'),
   openingHours: z.array(z.object({
-    day: z.string().min(1, 'Jour requis'),
-    hours: z.string().min(1, 'Horaires requis'),
+    day: z.string().min(1, 'dayRequired'),
+    hours: z.string().min(1, 'hoursRequired'),
   })).optional(),
   logo: z.instanceof(File, {
-    message: 'Veuillez télécharger votre logo',
-  }).refine((file) => file.size <= 5000000, 'Le fichier doit faire moins de 5MB')
+    message: 'logoRequired',
+  }).refine((file) => file.size <= 5000000, 'fileTooLarge')
     .refine(
       (file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type),
-      'Format accepté : JPG, PNG, WEBP'
+      'imageFormat'
     ),
   shopPhotos: z.array(z.instanceof(File))
-    .max(3, 'Maximum 3 photos')
+    .max(3, 'photosMax')
     .optional()
     .refine(
       (files) => !files || files.every((file) => file.size <= 5000000),
-      'Chaque photo doit faire moins de 5MB'
+      'photoTooLarge'
     )
     .refine(
       (files) => !files || files.every((file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)),
-      'Format accepté : JPG, PNG, WEBP'
+      'imageFormat'
     ),
 })
 
 // Schéma de connexion
 export const loginSchema = z.object({
-  email: z.string().email('Email invalide'),
-  password: z.string().min(1, 'Mot de passe requis'),
+  email: z.string().email('emailInvalid'),
+  password: z.string().min(1, 'passwordRequired'),
 })
 
 export type LoginForm = z.infer<typeof loginSchema>
@@ -86,7 +92,7 @@ export type OnboardingShopForm = z.infer<typeof onboardingShopSchema>
 
 // Mot de passe oublié : e-mail seul (même règle que la connexion).
 export const forgotPasswordSchema = z.object({
-  email: z.string().email('Email invalide'),
+  email: z.string().email('emailInvalid'),
 })
 
 export type ForgotPasswordForm = z.infer<typeof forgotPasswordSchema>
@@ -94,12 +100,12 @@ export type ForgotPasswordForm = z.infer<typeof forgotPasswordSchema>
 // Nouveau mot de passe : mêmes règles que l'inscription.
 export const resetPasswordSchema = z.object({
   password: z.string()
-    .min(8, 'Le mot de passe doit contenir au moins 8 caractères')
-    .regex(/[A-Z]/, 'Le mot de passe doit contenir au moins une majuscule')
-    .regex(/[0-9]/, 'Le mot de passe doit contenir au moins un chiffre'),
+    .min(8, 'passwordMin')
+    .regex(/[A-Z]/, 'passwordUppercase')
+    .regex(/[0-9]/, 'passwordDigit'),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: 'Les mots de passe ne correspondent pas',
+  message: 'passwordMismatch',
   path: ['confirmPassword'],
 })
 

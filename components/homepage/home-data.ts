@@ -10,7 +10,8 @@ import { getLaunchOfferCounts } from '@/lib/launch-offer'
 import { logError } from '@/lib/logger'
 import { formatCalibre } from '@/lib/copy/listing'
 import { PUBLIC_LIST_STATUSES } from '@/lib/copy/listing-statuses'
-import { itemSpecLine } from '@/lib/product-categories'
+import { itemSpecLine, type ItemSpecInput } from '@/lib/product-categories'
+import { getLabels } from '@/lib/i18n/labels'
 
 /** En dessous, l'accueil reste en état de lancement (pas de rangée d'annonces). */
 export const HOME_LISTINGS_THRESHOLD = 6
@@ -102,9 +103,14 @@ function one<T>(value: T | T[] | null | undefined): T | null {
   return value ?? null
 }
 
+/**
+ * specLine : ligne d'information d'un produit, dans la langue de la page
+ * (getLabels().itemSpecLine) ; française par défaut pour les appelants hors
+ * des pages traduites (API, espace membre, en attente d'extraction).
+ */
 // Les jointures imbriquées ne sont pas typées finement par le client Supabase.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function toCard(row: any): HomeListingCard {
+export function toCard(row: any, specLine: (item: ItemSpecInput) => string | null = itemSpecLine): HomeListingCard {
   const unit = one(row.unit_listings)
   const lot = one(row.lot_listings)
   const seller = one(row.user_profiles)
@@ -137,7 +143,7 @@ export function toCard(row: any): HomeListingCard {
       status: row.status ?? null,
       itemCategory: item?.category ?? null,
       itemTitle: item?.title ?? null,
-      itemSpec: item ? itemSpecLine(item) : null,
+      itemSpec: item ? specLine(item) : null,
     }
   }
 
@@ -178,6 +184,7 @@ async function countRows(table: 'listings' | 'wanted_items'): Promise<number> {
 }
 
 async function loadLatest(): Promise<HomeListingCard[]> {
+  const labels = await getLabels()
   const { data, error } = await supabaseAdmin
     .from('listings')
     .select(LISTING_COLUMNS)
@@ -188,11 +195,12 @@ async function loadLatest(): Promise<HomeListingCard[]> {
     logError('home.latest', error)
     return []
   }
-  return (data ?? []).map(toCard)
+  return (data ?? []).map((row) => toCard(row, labels.itemSpecLine))
 }
 
 /** Annonces vendues depuis moins de 48 h, 4 au plus (accueil et /shop). */
 export async function loadSold(): Promise<HomeListingCard[]> {
+  const labels = await getLabels()
   const since = new Date(Date.now() - SOLD_WINDOW_MS).toISOString()
   const { data, error } = await supabaseAdmin
     .from('listings')
@@ -205,7 +213,7 @@ export async function loadSold(): Promise<HomeListingCard[]> {
     logError('home.sold', error)
     return []
   }
-  return (data ?? []).map(toCard)
+  return (data ?? []).map((row) => toCard(row, labels.itemSpecLine))
 }
 
 async function loadWanted(): Promise<HomeWantedItem[]> {

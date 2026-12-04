@@ -5,12 +5,9 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Facebook, Instagram, Linkedin } from "lucide-react";
-import {
-  brandCopy,
-  footerCopy,
-  isLinkAvailable,
-  SOCIAL_URLS,
-} from "@/lib/copy/common";
+import { useTranslations } from "next-intl";
+import { useCopy } from "@/i18n/use-copy";
+import { isLinkAvailable, SOCIAL_URLS } from "@/lib/site";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 
 /** Même seuil que l'accordéon dans globals.css (.ot-fx, 640 px). */
@@ -37,6 +34,8 @@ const SOCIAL_KEYS = ["linkedin", "instagram", "facebook"] as const;
 const SOCIAL_ICONS = { linkedin: Linkedin, instagram: Instagram, facebook: Facebook } as const;
 
 export default function Footer() {
+  const { brandCopy, footerCopy } = useCopy("common");
+  const t = useTranslations("common");
   const isAccordion = useIsAccordion();
   const [openIndex, setOpenIndex] = useState(-1);
   const baseId = useId();
@@ -71,7 +70,7 @@ export default function Footer() {
                       href={SOCIAL_URLS[key]}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={footerCopy.socialAria(footerCopy.social[key])}
+                      aria-label={t("footerCopy.socialAria", { network: footerCopy.social[key] })}
                     >
                       <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
                       {footerCopy.social[key]}

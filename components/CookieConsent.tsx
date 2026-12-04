@@ -13,7 +13,7 @@ import {
   trackPageView,
   type ConsentChoice,
 } from '@/lib/analytics'
-import { cookieBannerCopy as c } from '@/lib/copy/cookies'
+import { useCopy } from '@/i18n/use-copy'
 import s from './cookie-consent.module.css'
 
 /** page_view à chaque changement de page côté client (le premier part au chargement de GTM). */
@@ -32,6 +32,7 @@ function PageViewTracker() {
  * visuel. Aucun outil n'est chargé avant l'accord (lib/analytics.ts).
  */
 export default function CookieConsent() {
+  const { cookieBannerCopy: c } = useCopy('cookies')
   // open : bandeau affiché ; custom : panneau Personnaliser.
   const [open, setOpen] = useState(false)
   const [custom, setCustom] = useState(false)

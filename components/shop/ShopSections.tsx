@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
-import { listingCategoryLabels, listingGenderLabels, listingStateLabels, listingTypeLabels } from '@/lib/copy/listing'
-import { shopCopy } from '@/lib/copy/shop'
-import { OFFER_CATEGORIES, isItemCategory, offerCategoryLabel, type OfferCategoryKey } from '@/lib/product-categories'
+import { isItemCategory, type OfferCategoryKey } from '@/lib/product-categories'
 import type { HomeListingCard } from '@/components/homepage/home-data'
 import type { ShopFilters } from './shop-data'
 import { ShopCard } from './ShopCard'
 import { Icon } from './ShopIcons'
 import s from './shop.module.css'
+import { useTranslations } from 'next-intl'
+import { useCopy } from '@/i18n/use-copy'
+import { useLabels } from '@/lib/i18n/labels'
 
 /** Lien /shop avec les filtres courants, moins les clés retirées. */
 export function shopHref(f: ShopFilters, overrides: Record<string, string | null> = {}) {
@@ -55,6 +56,8 @@ function categoryParams(key: OfferCategoryKey | null): Record<string, string | n
 
 /** Pastilles Tout, Montures, Lots, Accessoires, Entretien, Pièces détachées, Matériel. */
 export function CategoryPills({ filters }: { filters: ShopFilters | null }) {
+  const { OFFER_CATEGORIES } = useCopy('product-categories')
+  const { shopCopy } = useCopy('shop')
   const current = currentOfferCategory(filters)
   const href = (key: OfferCategoryKey | null) =>
     filters ? shopHref(filters, { ...categoryParams(key), page: null }) : shopHref(EMPTY_FILTERS, categoryParams(key))
@@ -66,7 +69,7 @@ export function CategoryPills({ filters }: { filters: ShopFilters | null }) {
       {OFFER_CATEGORIES.map((c) => (
         <Link
           key={c.key}
-          href={href(c.key)}
+          href={href(c.key as OfferCategoryKey)}
           className={s.chip}
           aria-current={current === c.key ? 'page' : undefined}
           scroll={false}
@@ -95,6 +98,7 @@ const EMPTY_FILTERS: ShopFilters = {
 }
 
 export function ShopSearchForm({ filters }: { filters: ShopFilters | null }) {
+  const { shopCopy } = useCopy('shop')
   // Les autres filtres sont gardés en champs cachés : la recherche s'y ajoute.
   const keep: [string, string | null][] = filters
     ? [
@@ -129,12 +133,17 @@ export function ShopSearchForm({ filters }: { filters: ShopFilters | null }) {
 }
 
 export function ActiveChips({ filters }: { filters: ShopFilters }) {
+  const labels = useCopy('listing') as unknown as Record<'listingCategoryLabels' | 'listingGenderLabels' | 'listingStateLabels' | 'listingTypeLabels', Record<string, string>>
+  const { listingCategoryLabels, listingGenderLabels, listingStateLabels, listingTypeLabels } = labels
+  const { shopCopy } = useCopy('shop')
   const { chips } = shopCopy
+  const t = useTranslations('shop.shopCopy.chips')
+  const L = useLabels()
   const items: { key: string; label: string; remove: Record<string, null> }[] = []
-  if (filters.search) items.push({ key: 'search', label: chips.search(filters.search), remove: { search: null } })
+  if (filters.search) items.push({ key: 'search', label: t('search', { value: filters.search }), remove: { search: null } })
   if (filters.type) {
     // Produit : la catégorie (Accessoires...) plutôt que « Produit ».
-    const label = (filters.itemCategory && offerCategoryLabel(filters.itemCategory)) || listingTypeLabels[filters.type]
+    const label = (filters.itemCategory && L.offerCategoryLabel(filters.itemCategory)) || listingTypeLabels[filters.type]
     items.push({ key: 'type', label, remove: { type: null, categorie: null } })
   }
   if (filters.brand) items.push({ key: 'brand', label: filters.brand, remove: { brand: null, model: null } })
@@ -147,7 +156,11 @@ export function ActiveChips({ filters }: { filters: ShopFilters }) {
   if (filters.minPrice !== null || filters.maxPrice !== null) {
     items.push({
       key: 'price',
-      label: chips.price(filters.minPrice?.toString(), filters.maxPrice?.toString()),
+      label: t('price', {
+        mode: filters.minPrice !== null && filters.maxPrice !== null ? 'both' : filters.minPrice !== null ? 'min' : 'max',
+        min: filters.minPrice?.toString() ?? '',
+        max: filters.maxPrice?.toString() ?? '',
+      }),
       remove: { minPrice: null, maxPrice: null },
     })
   }
@@ -157,7 +170,7 @@ export function ActiveChips({ filters }: { filters: ShopFilters }) {
     <ul className={s.chips} aria-label={chips.label}>
       {items.map((item) => (
         <li key={item.key}>
-          <Link href={shopHref(filters, item.remove)} className={s.chipX} aria-label={chips.remove(item.label)} scroll={false}>
+          <Link href={shopHref(filters, item.remove)} className={s.chipX} aria-label={t('remove', { label: item.label })} scroll={false}>
             {item.label}
             <Icon name="close" small />
           </Link>
@@ -173,6 +186,7 @@ export function ActiveChips({ filters }: { filters: ShopFilters }) {
 }
 
 export function LaunchBox() {
+  const { shopCopy } = useCopy('shop')
   const { launch } = shopCopy
   return (
     <div className={s.empty}>
@@ -194,6 +208,7 @@ export function LaunchBox() {
 }
 
 export function NoResults() {
+  const { shopCopy } = useCopy('shop')
   const { empty } = shopCopy
   return (
     <div className={s.empty}>
@@ -212,6 +227,7 @@ export function NoResults() {
 }
 
 export function PromoBand() {
+  const { shopCopy } = useCopy('shop')
   const { promo } = shopCopy
   return (
     <li className={s.promo}>
@@ -276,6 +292,7 @@ export function CardRows({ cards, showPrices, from = null }: { cards: HomeListin
 }
 
 export function SoldSection({ cards, showPrices, from = null }: { cards: HomeListingCard[]; showPrices: boolean; from?: string | null }) {
+  const { shopCopy } = useCopy('shop')
   if (cards.length === 0) return null
   return (
     <section className={s.section} aria-labelledby="vendues-recemment">

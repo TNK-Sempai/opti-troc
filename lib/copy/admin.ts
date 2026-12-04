@@ -7,6 +7,31 @@
 import { formatDate } from '@/lib/format'
 import { EARLY_BIRD_FEE_EUROS } from '@/lib/pricing'
 
+/** Pays d'un membre (admin : en français seulement). */
+/**
+ * Sujets du formulaire de contact, en français (admin, e-mail à l'équipe).
+ * Avant la migration 20261205120000_contact_subject_keys.sql, la base
+ * contenait les libellés : une ancienne valeur est rendue telle quelle.
+ */
+export const contactSubjectLabels: Record<string, string> = {
+  signup: 'Inscription',
+  subscription: 'Abonnement',
+  listing: 'Une annonce',
+  other: 'Autre',
+}
+
+export function contactSubjectLabel(value: string | null | undefined): string {
+  return (value && contactSubjectLabels[value]) ?? value ?? ''
+}
+
+export const countryLabels: Record<string, string> = {
+  FR: 'France',
+  BE: 'Belgique',
+  NL: 'Pays-Bas',
+  LU: 'Luxembourg',
+  CH: 'Suisse',
+}
+
 const plural = (n: number, word: string, many = `${word}s`) => (n > 1 ? many : word)
 // Admin : en français seulement (hors du routage des langues).
 /** "12 nov. 2026" */

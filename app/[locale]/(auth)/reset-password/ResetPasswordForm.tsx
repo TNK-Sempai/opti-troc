@@ -5,13 +5,16 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@/i18n/navigation'
 import { resetPasswordSchema, type ResetPasswordForm as ResetValues } from '@/lib/validations/auth'
-import { resetPasswordCopy as c } from '@/lib/copy/auth'
+import { useCopy } from '@/i18n/use-copy'
+import { useErrorText } from '@/i18n/use-error-text'
 import { AlertBox, FormError } from '@/components/auth/AuthParts'
 import shop from '@/components/shop/shop.module.css'
 import a from '@/components/auth/auth.module.css'
 import { updatePassword } from './actions'
 
 export function ResetPasswordForm() {
+  const { resetPasswordCopy: c } = useCopy('auth')
+  const errorText = useErrorText()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
@@ -28,7 +31,7 @@ export function ResetPasswordForm() {
       if (result?.expired) setExpired(true)
       else if (result && !result.success) setError(result.error)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError(err instanceof Error ? err.message : 'generic')
     } finally {
       setIsSubmitting(false)
     }
@@ -41,7 +44,7 @@ export function ResetPasswordForm() {
       <h1 className={a.title}>{c.title}</h1>
       <p className={a.lead}>{c.lead}</p>
       <form onSubmit={form.handleSubmit(onSubmit)} className={a.form} noValidate>
-        {error && <AlertBox>{error}</AlertBox>}
+        {error && <AlertBox>{errorText(error)}</AlertBox>}
         <div className={a.field}>
           <label htmlFor="password" className={a.label}>
             {c.password}
@@ -88,6 +91,7 @@ export function ResetPasswordForm() {
 }
 
 export function ResetLinkExpired() {
+  const { resetPasswordCopy: c } = useCopy('auth')
   return (
     <>
       <h1 className={a.title}>{c.expiredTitle}</h1>

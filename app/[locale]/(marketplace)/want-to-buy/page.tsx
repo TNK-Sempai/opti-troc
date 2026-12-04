@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { pageMetadataForRequest } from '@/lib/seo-request'
 import { Link } from '@/i18n/navigation'
 import { getValidatedUser } from '@/lib/auth-helpers'
-import { wantedMeta, wantedPublicCopy as c } from '@/lib/copy/wanted'
+import { getCopy } from '@/i18n/server'
 import { HOME_WANTED_THRESHOLD } from '@/components/homepage/home-data'
 import {
   countActiveWanted,
@@ -17,12 +17,15 @@ import w from '@/components/wanted-items/wanted.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Promise<Metadata> => pageMetadataForRequest({
-  title: wantedMeta.title,
-  description: wantedMeta.description,
-  path: '/want-to-buy',
-  image: 'recherches',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const { wantedMeta } = await getCopy('wanted')
+  return pageMetadataForRequest({
+    title: wantedMeta.title,
+    description: wantedMeta.description,
+    path: '/want-to-buy',
+    image: 'recherches',
+  })
+}
 
 const PLUS = 'M12 5v14M5 12h14'
 
@@ -33,6 +36,7 @@ export default async function WantToBuyPage({ searchParams }: { searchParams: Pr
   const { items, hasMore } = await loadPublicWanted(page, viewer?.userId ?? null)
   // Même seuil que l'accueil : sous 3 recherches actives, état de lancement.
   const launch = activeCount < HOME_WANTED_THRESHOLD
+  const { wantedPublicCopy: c } = await getCopy('wanted')
 
   return (
     <div className={s.page}>

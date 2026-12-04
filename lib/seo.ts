@@ -7,7 +7,7 @@
  * page n'a pas la sienne.
  */
 import type { Metadata } from 'next'
-import { seoCopy } from '@/lib/copy/seo'
+import type { Messages } from '@/i18n/messages'
 import { DEFAULT_LOCALE, INDEXED_LOCALES, OG_LOCALES, isIndexedLocale, localizePath, type AppLocale } from '@/lib/i18n/locales'
 
 /** Adresse publique de référence (www), utilisée pour toutes les canoniques. */
@@ -28,8 +28,11 @@ const OG_FILES = {
 export type OgImageKey = keyof typeof OG_FILES
 
 /** Image de partage : adresse (relative à metadataBase), taille et texte alternatif. */
-export function ogImage(key: OgImageKey) {
-  return { url: OG_FILES[key], width: 1200, height: 630, alt: seoCopy.ogAlt[key], type: 'image/jpeg' }
+/** Textes du référencement dans la langue de la page (messages : seo.seoCopy). */
+export type SeoCopy = Messages['seo']['seoCopy']
+
+export function ogImage(key: OgImageKey, seo: SeoCopy) {
+  return { url: OG_FILES[key], width: 1200, height: 630, alt: seo.ogAlt[key], type: 'image/jpeg' }
 }
 
 /** Pages jamais indexées ni suivies (espace, admin, parcours de compte). */
@@ -77,6 +80,7 @@ export function pageMetadata({
   robots,
   image = 'defaut',
   locale = DEFAULT_LOCALE,
+  seo,
 }: {
   title: string
   description: string
@@ -89,9 +93,11 @@ export function pageMetadata({
   image?: OgImageKey
   /** Langue de la page (français par défaut). */
   locale?: AppLocale
+  /** Textes du référencement dans cette langue (suffixe de titre, nom du site, image). */
+  seo: SeoCopy
 }): Metadata {
-  const og = ogImage(image)
-  const fullTitle = absoluteTitle ? title : `${title}${seoCopy.titleSuffix}`
+  const og = ogImage(image, seo)
+  const fullTitle = absoluteTitle ? title : `${title}${seo.titleSuffix}`
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -100,7 +106,7 @@ export function pageMetadata({
       ...(languageAlternates(path) ? { languages: languageAlternates(path) } : {}),
     },
     openGraph: {
-      siteName: seoCopy.siteName,
+      siteName: seo.siteName,
       locale: OG_LOCALES[locale],
       type: 'website',
       title: fullTitle,

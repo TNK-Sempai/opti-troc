@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { loginCopy } from '@/lib/copy/auth';
+import { getCopy } from '@/i18n/server';
 import { LoginShell } from '@/components/auth/AuthParts';
 import { LoginAside } from '@/components/auth/LoginAside';
 import a from '@/components/auth/auth.module.css';
 import { LoginForm } from './LoginForm';
 import { safeInternalPath } from '@/lib/safe-redirect';
 
-export const metadata: Metadata = {
-  title: loginCopy.metaTitle,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { loginCopy } = await getCopy('auth');
+  return { title: loginCopy.metaTitle };
+}
 
 export default async function LoginPage({
   searchParams,

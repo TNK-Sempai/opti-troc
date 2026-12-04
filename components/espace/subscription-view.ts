@@ -5,7 +5,7 @@
 import { hasActiveSubscription } from '@/lib/subscription'
 import { EARLY_BIRD_TRIAL_DAYS } from '@/lib/launch-offer'
 import { EARLY_BIRD_FEE_EUROS } from '@/lib/pricing'
-import { euros } from '@/lib/copy/home'
+import { euros } from '@/lib/format'
 import { subscriptionCopy as c } from '@/lib/copy/espace'
 
 export interface SubscriptionFields {

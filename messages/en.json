@@ -9,17 +9,17 @@
       "lead": "Fins de collection, modèles arrêtés, retours fournisseurs impossibles. Opti-Troc existe pour que ce stock trouve le confrère qui en a besoin, sans intermédiaire ni commission.",
       "pillars": [
         {
-          "icon": "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5",
+          "icon": "shieldCheck",
           "title": "Entre professionnels seulement",
           "text": "Chaque compte est vérifié à la main à partir du numéro d’entreprise et d’un justificatif officiel."
         },
         {
-          "icon": "M7 7h11l-3-3M17 17H6l3 3",
+          "icon": "swap",
           "title": "Vous traitez en direct",
           "text": "Opti-Troc met en relation. Le prix, le paiement et la remise se règlent entre vous."
         },
         {
-          "icon": "M3 12h18M3 8v8M21 8v8",
+          "icon": "calibre",
           "title": "Pensé pour le métier",
           "text": "Calibre, état normalisé, lots et recherches : le vocabulaire d’un opticien, pas d’un site de petites annonces."
         }
@@ -169,7 +169,9 @@
         "title": "Votre justificatif",
         "defaultDocument": "extrait Kbis, BCE, KVK ou RCS",
         "drop": "Glissez le fichier ici ou choisissez-le",
-        "dropHint": "Depuis un téléphone, vous pouvez aussi le prendre en photo."
+        "dropHint": "Depuis un téléphone, vous pouvez aussi le prendre en photo.",
+        "intro": "Un document officiel récent au nom de la société : {document}. PDF, JPG ou PNG, 5 Mo maximum.",
+        "remove": "Retirer {name}"
       },
       "shop": {
         "title": "Votre boutique",
@@ -200,7 +202,8 @@
       "progress": {
         "document": "Upload du document officiel...",
         "logo": "Upload du logo...",
-        "finishing": "Finalisation..."
+        "finishing": "Finalisation...",
+        "photos": "Upload des photos ({count})..."
       }
     },
     "onboardingCountries": [
@@ -239,7 +242,8 @@
           "text": "Nous vous préviendrons dès que votre compte sera validé"
         }
       ],
-      "logout": "Se déconnecter"
+      "logout": "Se déconnecter",
+      "hello": "Bonjour {name}, merci pour votre patience !"
     },
     "plansCopy": {
       "metaTitle": "Choisir sa formule",
@@ -250,15 +254,18 @@
       "plansLabel": "Formules",
       "launch": {
         "name": "Offre de lancement",
-        "descFree": "3 € offerts à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
-        "descPaid": "3 € à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
-        "per": "puis 90 jours d'essai"
+        "descFree": "{fee} offerts à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
+        "descPaid": "{fee} à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
+        "per": "puis 90 jours d'essai",
+        "places": "{count, plural, one {# place restante} other {# places restantes}}",
+        "after": "Puis {annual} par an à partir du {date}, sauf résiliation avant cette date depuis votre profil. Vous serez prévenu 3 jours avant."
       },
       "annual": {
         "name": "Annuel",
-        "desc": "Le plus avantageux sur la durée, soit 10,75 € par mois. Économisez 51 € par rapport au mensuel.",
+        "desc": "Le plus avantageux sur la durée, soit {perMonth} par mois. Économisez {saving} par rapport au mensuel.",
         "per": "par an",
-        "after": "Renouvelé chaque année, résiliable à tout moment."
+        "after": "Renouvelé chaque année, résiliable à tout moment.",
+        "promoAfter": "{percent} % de réduction sur la première année : {price} €, puis {annual} par an. Résiliable à tout moment."
       },
       "monthly": {
         "name": "Mensuel",
@@ -272,7 +279,8 @@
         "placeholder": "CODE",
         "apply": "Appliquer",
         "remove": "Retirer le code",
-        "notCombinable": "Un code promo ne se cumule pas avec l'offre de lancement."
+        "notCombinable": "Un code promo ne se cumule pas avec l'offre de lancement.",
+        "applied": "{percent} % de réduction sur la première année : {price} €, puis {annual} par an"
       },
       "includedTitle": "Inclus dans toutes les formules",
       "included": [
@@ -326,8 +334,6 @@
       "confirmPassword": "Confirmer le mot de passe",
       "submit": "Enregistrer le mot de passe",
       "submitting": "Enregistrement...",
-      "error": "Le mot de passe n'a pas pu être modifié. Réessayez ou demandez un nouveau lien.",
-      "samePassword": "Le nouveau mot de passe doit être différent de l'ancien.",
       "expiredTitle": "Lien expiré ou invalide",
       "expiredText": "Ce lien n'est plus valable : il a peut-être déjà servi, expiré, ou été ouvert dans un autre navigateur que celui de la demande.",
       "restart": "Demander un nouveau lien"
@@ -342,7 +348,8 @@
       "done": "terminée",
       "current": "en cours",
       "already": "Déjà inscrit ?",
-      "login": "Se connecter"
+      "login": "Se connecter",
+      "stepOf": "Étape {n} sur 4"
     },
     "signupSteps": [
       {
@@ -466,7 +473,8 @@
       ],
       "copyright": "© 2026 Opti-Troc, édité par Tanuki Corporation. Tous droits réservés.",
       "email": "contact@opti-troc.com",
-      "cookies": "Modifier mes préférences cookies"
+      "cookies": "Modifier mes préférences cookies",
+      "socialAria": "Opti-Troc sur {network}"
     },
     "headerCopy": {
       "navLabel": "Navigation principale",
@@ -562,28 +570,28 @@
           "label": "Profil et abonnement"
         },
         "logout": "Se déconnecter"
-      }
+      },
+      "messagesWithUnread": "{count, plural, =0 {Messagerie} one {Messagerie, # non lu} other {Messagerie, # non lus}}",
+      "accountMenu": "Menu du compte, {name}"
+    },
+    "vatMention": "TVA non applicable, régime de franchise",
+    "openingHours": {
+      "days": {
+        "monday": "Lundi",
+        "tuesday": "Mardi",
+        "wednesday": "Mercredi",
+        "thursday": "Jeudi",
+        "friday": "Vendredi",
+        "saturday": "Samedi",
+        "sunday": "Dimanche"
+      },
+      "dayPlaceholder": "Jour",
+      "hoursPlaceholder": "9h-18h",
+      "add": "Ajouter",
+      "empty": "Aucun horaire ajouté. Ajoutez vos horaires d'ouverture ci-dessus."
     }
   },
   "contact": {
-    "CONTACT_SUBJECTS": [
-      {
-        "value": "signup",
-        "label": "Inscription"
-      },
-      {
-        "value": "subscription",
-        "label": "Abonnement"
-      },
-      {
-        "value": "listing",
-        "label": "Une annonce"
-      },
-      {
-        "value": "other",
-        "label": "Autre"
-      }
-    ],
     "contactCopy": {
       "eyebrow": "Contact",
       "title": "Une question ? Écrivez-nous.",
@@ -615,16 +623,17 @@
         "submit": "Envoyer",
         "sending": "Envoi en cours...",
         "success": "Message envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.",
-        "errorFallback": "Erreur lors de l’envoi"
+        "errorFallback": "Erreur lors de l’envoi",
+        "errors": {
+          "required": "Tous les champs requis doivent être remplis",
+          "sendFailed": "Erreur lors de l'envoi du message"
+        }
       },
       "email": {
-        "label": "E-mail",
-        "value": "contact@opti-troc.com"
+        "label": "E-mail"
       },
       "phone": {
-        "label": "Téléphone",
-        "value": "+32 465 18 68 66",
-        "href": "tel:+32465186866"
+        "label": "Téléphone"
       },
       "priority": {
         "title": "Membres abonnés : support prioritaire",
@@ -1061,7 +1070,8 @@
       },
       "placesBefore": "Offre de lancement : il reste ",
       "frameLabel": "Dessin d’une monture pantos dorée",
-      "calibre": "Calibre 50 □ 19 · 145 · verre, pont, branche"
+      "calibre": "Calibre 50 □ 19 · 145 · verre, pont, branche",
+      "placesAfter": " {count, plural, one {place} other {places}} sur {total}"
     },
     "homeListings": {
       "latestTitle": "Derniers arrivages.",
@@ -1073,7 +1083,9 @@
       "soldBadge": "Vendue",
       "lotBadge": "Lot",
       "priceHidden": "Prix réservé aux membres",
-      "photoMissing": "Photo à venir"
+      "photoMissing": "Photo à venir",
+      "lotTitle": "{hasBrand, select, yes {Lot {brand}} other {Lot de montures}}",
+      "lotSpec": "{pieces, plural, one {# pièce} other {# pièces}} · {refs} réf."
     },
     "homeMeta": {
       "title": "Opti-Troc : marketplace de déstockage pour opticiens",
@@ -1083,20 +1095,21 @@
       "title": "Un abonnement. Tout est inclus.",
       "lead": "Vous payez seulement une fois votre dossier validé. Aucune commission sur vos ventes.",
       "launch": {
-        "kicker": "Offre de lancement · 500 places",
-        "price": "3 €",
-        "text": "à la souscription, 90 jours d’essai, puis 129 € par an.",
-        "free": "3 € offerts aux 50 premiers",
+        "kicker": "Offre de lancement · {total} places",
+        "price": "{price}",
+        "text": "à la souscription, 90 jours d’essai, puis {annual} par an.",
+        "free": "{fee} offerts aux {free} premiers",
         "cta": {
           "href": "/register",
           "label": "Réserver ma place"
-        }
+        },
+        "places": "Il reste {count, plural, one {# place} other {# places}} sur {total}"
       },
       "annual": {
         "kicker": "Annuel",
-        "price": "129 €",
-        "text": "par an, soit 10,75 € par mois.",
-        "saving": "Économisez 51 € par rapport au mensuel",
+        "price": "{price}",
+        "text": "par an, soit {perMonth} par mois.",
+        "saving": "Économisez {saving} par rapport au mensuel",
         "cta": {
           "href": "/register",
           "label": "Choisir"
@@ -1104,7 +1117,7 @@
       },
       "monthly": {
         "kicker": "Mensuel",
-        "price": "14,99 €",
+        "price": "{price}",
         "text": "par mois, sans engagement.",
         "cta": {
           "href": "/register",
@@ -1115,7 +1128,7 @@
         "href": "/tarifs",
         "label": "Fonctionnalités incluses, conditions et règlement"
       },
-      "notes": "TVA non applicable, régime de franchise. Carte bancaire demandée dans tous les cas. Une offre de lancement par numéro de TVA."
+      "notes": "{vat}. Carte bancaire demandée dans tous les cas. Une offre de lancement par numéro de TVA."
     },
     "homeSearch": {
       "title1": "Trouvez la monture ou le matériel",
@@ -1409,7 +1422,8 @@
         "searchCta": {
           "href": "/dashboard/wanted-items",
           "label": "Publier une recherche pour ce modèle"
-        }
+        },
+        "banner": "Cette monture a été vendue le {date}."
       },
       "reserved": {
         "contactUnavailable": "Réservée, contact indisponible",
@@ -1424,11 +1438,15 @@
         "manage": {
           "href": "/dashboard/listings",
           "label": "Gérer mes annonces"
-        }
+        },
+        "status": "Statut : {label}"
       },
       "gallery": {
         "label": "Photos de l’annonce",
-        "empty": "Pas encore de photo"
+        "empty": "Pas encore de photo",
+        "thumb": "Afficher la photo {index} sur {total}",
+        "counter": "{index} / {total}",
+        "photoAlt": "{title}, photo {index}"
       },
       "ref": "Réf.",
       "priceNote": "Prix fixé par le vendeur",
@@ -1465,7 +1483,8 @@
       },
       "seller": {
         "verified": "Entreprise vérifiée",
-        "fallbackName": "Vendeur professionnel"
+        "fallbackName": "Vendeur professionnel",
+        "memberSince": "Membre depuis {monthYear}"
       },
       "specsTitle": "Fiche technique",
       "specs": {
@@ -1485,7 +1504,12 @@
       "lotItemsTitle": "Contenu du lot",
       "descriptionTitle": "Description du vendeur",
       "similarTitle": "Montures proches",
-      "similarAll": "Tout voir"
+      "similarAll": "Tout voir",
+      "lotTitle": "{hasBrand, select, yes {Lot {brand}} other {Lot de montures}}",
+      "metaTitle": "{title}",
+      "handDelivery": "Remise en main propre possible à {city}",
+      "publishedOn": "Publiée le {date}",
+      "lotItemQty": "× {quantity}"
     },
     "listingGenderLabels": {
       "homme": "Homme",
@@ -1755,15 +1779,18 @@
         "expiry": "Péremption",
         "quantity": "Quantité",
         "delivery": "Remise",
-        "deliveryShipping": "Envoi possible"
+        "deliveryShipping": "Envoi possible",
+        "deliveryHand": "{hasCity, select, yes {Main propre à {city}} other {Main propre}}"
       },
       "sold": {
         "bannerNoDate": "Ce produit a été vendu.",
         "bannerText": "L’annonce reste visible pour mémoire. Des produits proches sont disponibles plus bas.",
         "bannerCta": "Voir des produits proches",
-        "searchCta": "Publier une recherche pour ce produit"
+        "searchCta": "Publier une recherche pour ce produit",
+        "banner": "Ce produit a été vendu le {date}."
       },
-      "similarTitle": "Produits proches"
+      "similarTitle": "Produits proches",
+      "stateWithDefinition": "{label} : {definition}"
     },
     "productWantedCopy": {
       "category": "Catégorie",
@@ -1839,7 +1866,8 @@
         "aPropos": "Opti-Troc : pensé par et pour les opticiens. Une marketplace B2B née du terrain.",
         "contact": "Opti-Troc : une question ? Écrivez-nous. Réponse rapide, par un vrai interlocuteur.",
         "inscription": "Opti-Troc : réservez votre place entre confrères. Compte vérifié, accès réservé aux professionnels."
-      }
+      },
+      "listingDescriptionEmpty": "Annonce entre opticiens vérifiés sur Opti-Troc."
     }
   },
   "shop": {
@@ -1922,10 +1950,14 @@
         "priceMinPlaceholder": "Min €",
         "priceMaxPlaceholder": "Max €",
         "priceTo": "à",
-        "priceApply": "Appliquer"
+        "priceApply": "Appliquer",
+        "open": "{count, plural, =0 {Filtres} other {Filtres · {count}}}"
       },
       "chips": {
-        "label": "Filtres actifs"
+        "label": "Filtres actifs",
+        "remove": "Retirer le filtre {label}",
+        "search": "« {value} »",
+        "price": "{mode, select, both {{min} € à {max} €} min {Dès {min} €} other {Jusqu’à {max} €}}"
       },
       "promo": {
         "title": "Pas le bon calibre ou le bon coloris ?",
@@ -1963,11 +1995,23 @@
       },
       "sold": {
         "title": "Vendues récemment",
-        "text": "Les ventes conclues ces dernières 48 heures"
+        "text": "Les ventes conclues ces dernières 48 heures",
+        "today": "{lot, select, yes {Vendu aujourd’hui} other {Vendue aujourd’hui}}",
+        "yesterday": "{lot, select, yes {Vendu hier} other {Vendue hier}}"
       },
       "card": {
         "priceHidden": "Prix réservé aux membres",
-        "photoMissing": "Photo à venir"
+        "photoMissing": "Photo à venir",
+        "lotSpec": "{pieces, plural, one {# pièce} other {# pièces}} · {refs} réf."
+      },
+      "titles": {
+        "lot": "Lots de montures",
+        "vue": "Montures de vue",
+        "solaires": "Montures solaires",
+        "sport": "Montures de sport",
+        "unit": "Montures",
+        "items": "Produits",
+        "all": "Toutes les annonces"
       }
     },
     "shopMeta": {
@@ -2004,38 +2048,39 @@
       "plans": {
         "launch": {
           "name": "Offre de lancement",
-          "badge": "500 places",
-          "price": "3 €",
-          "unit": "à la souscription, puis 90 jours d’essai",
-          "free": "3 € offerts aux 50 premiers",
+          "badge": "{total} places",
+          "price": "{price}",
+          "unit": "à la souscription, puis {days} jours d’essai",
+          "free": "{fee} offerts aux {free} premiers",
           "items": [
-            "Puis 129 € par an, automatiquement",
             "Prévenu avant le premier prélèvement",
             "Une place par numéro de TVA"
           ],
           "cta": {
             "href": "/register",
             "label": "Réserver ma place"
-          }
+          },
+          "annualLine": "Puis {annual} par an, automatiquement",
+          "places": "Il reste {count, plural, one {# place} other {# places}} sur {total}"
         },
         "annual": {
           "name": "Annuel",
-          "price": "129 €",
+          "price": "{price}",
           "unit": "par an",
           "items": [
-            "Soit 10,75 € par mois",
-            "Économisez 51 € par rapport au mensuel",
             "Renouvelé chaque année",
             "Résiliable à tout moment"
           ],
           "cta": {
             "href": "/register",
             "label": "Choisir l’annuel"
-          }
+          },
+          "perMonth": "Soit {perMonth} par mois",
+          "saving": "Économisez {saving} par rapport au mensuel"
         },
         "monthly": {
           "name": "Mensuel",
-          "price": "14,99 €",
+          "price": "{price}",
           "unit": "par mois",
           "items": [
             "Sans engagement",
@@ -2047,7 +2092,7 @@
             "label": "Choisir le mensuel"
           }
         },
-        "notes": "TVA non applicable, régime de franchise · Carte bancaire demandée dans tous les cas · Paiement de l’abonnement par Stripe"
+        "notes": "{vat} · Carte bancaire demandée dans tous les cas · Paiement de l’abonnement par Stripe"
       },
       "matrix": {
         "eyebrow": "Ce que l’abonnement débloque",
@@ -2127,27 +2172,27 @@
         },
         "items": [
           {
-            "icon": "M4 21V5h10v16M14 9h6v12",
+            "icon": "building",
             "t": "Réservé aux professionnels",
             "d": "Opticiens et magasins d’optique enregistrés en France, Belgique, Pays-Bas ou Luxembourg."
           },
           {
-            "icon": "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z",
+            "icon": "shield",
             "t": "Dossier vérifié avant paiement",
             "d": "Numéro d’entreprise et justificatif officiel contrôlés à la main."
           },
           {
-            "icon": "M3 6h18v13H3zM3 10h18",
+            "icon": "card",
             "t": "Une offre de lancement par n° de TVA",
             "d": "L’offre de lancement n’est accordée qu’une fois par numéro de TVA. Les groupes multi-magasins peuvent nous contacter."
           },
           {
-            "icon": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
+            "icon": "clock",
             "t": "Offre de lancement",
-            "d": "500 places au total, dont 50 avec les 3 € offerts. Après 90 jours d’essai, passage automatique à l’annuel, avec un rappel avant le premier prélèvement."
+            "d": "{total} places au total, dont {free} avec les {fee} offerts. Après {days} jours d’essai, passage automatique à l’annuel, avec un rappel avant le premier prélèvement."
           },
           {
-            "icon": "M6 6l12 12M18 6 6 18",
+            "icon": "cross",
             "t": "Résiliation libre",
             "d": "Depuis Mon profil, à tout moment. La période de 30 jours en cours reste due. Pour la formule annuelle, les périodes complètes restantes sont remboursées sur demande.",
             "link": {
@@ -2156,17 +2201,17 @@
             }
           },
           {
-            "icon": "M7 7h11l-3-3M17 17H6l3 3",
+            "icon": "swap",
             "t": "Transactions entre membres",
             "d": "Prix, paiement et remise se règlent directement entre vous. Opti-Troc ne prend aucune commission."
           },
           {
-            "icon": "M4 5h16v11H9l-5 4z",
+            "icon": "message",
             "t": "Données et messages",
             "d": "Votre e-mail et votre téléphone ne sont pas affichés sur le site. Vos annonces montrent le nom de votre entreprise et votre ville."
           },
           {
-            "icon": "M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
+            "icon": "alert",
             "t": "Fraude avérée",
             "d": "Compte fermé sans remboursement."
           }
@@ -2237,7 +2282,6 @@
       "final": {
         "title": "Une question avant de vous inscrire ?",
         "textBefore": "Écrivez-nous à ",
-        "email": "contact@opti-troc.com",
         "register": {
           "href": "/register",
           "label": "Créer un compte pro"
@@ -2575,6 +2619,21 @@
           "href": "/shop",
           "label": "Voir les annonces"
         }
+      },
+      "buyerLabel": "{hasPlace, select, yes {un confrère ({place})} other {un confrère}}",
+      "relative": {
+        "now": "à l’instant",
+        "hours": "il y a {hours} h",
+        "yesterday": "hier",
+        "days": "il y a {days} j"
+      },
+      "calibre": {
+        "lensBridge": "{lens} □ {bridge}",
+        "lensBridgeTemple": "{lens} □ {bridge} · {temple}",
+        "lens": "calibre {lens}",
+        "lensTemple": "calibre {lens} · {temple}",
+        "bridge": "pont {bridge}",
+        "temple": "branche {temple}"
       }
     }
   },
@@ -2913,6 +2972,83 @@
       "entretien": "M9 8h5v12H9zM10 8V5h3v3M13 5h3l1 2M7 13h2",
       "piece": "M12 3v7M9 6h6M8 10h8l-1 4H9zM12 14v7",
       "materiel": "M4 19h16M7 19v-4h10v4M9 15V9h6v6M12 9V5M10 5h4M8 12h1"
+    },
+    "itemSpec": {
+      "quantity": "{count} pièces",
+      "expiry": "péremption {date}"
+    }
+  },
+  "validation": {
+    "emailInvalid": "Email invalide",
+    "passwordRequired": "Mot de passe requis",
+    "passwordMin": "Le mot de passe doit contenir au moins 8 caractères",
+    "passwordUppercase": "Le mot de passe doit contenir au moins une majuscule",
+    "passwordDigit": "Le mot de passe doit contenir au moins un chiffre",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "civilityRequired": "Veuillez sélectionner votre civilité",
+    "firstNameRequired": "Prénom requis",
+    "lastNameRequired": "Nom requis",
+    "companyNameMin": "Le nom de société doit contenir au moins 2 caractères",
+    "countryRequired": "Veuillez sélectionner un pays",
+    "companyNumberInvalid": "Numéro d'entreprise invalide",
+    "vatInvalid": "Numéro de TVA invalide",
+    "vatCountryPrefix": "Le numéro de TVA doit commencer par le code pays (ex: BE, FR)",
+    "phoneInvalid": "Numéro de téléphone invalide",
+    "phoneFormat": "Format de téléphone invalide",
+    "documentRequired": "Veuillez télécharger le document officiel",
+    "fileTooLarge": "Le fichier doit faire moins de 5MB",
+    "documentFormat": "Format accepté : PDF, JPG, PNG",
+    "addressRequired": "Adresse complète requise",
+    "cityRequired": "Ville requise",
+    "postalCodeRequired": "Code postal requis",
+    "dayRequired": "Jour requis",
+    "hoursRequired": "Horaires requis",
+    "logoRequired": "Veuillez télécharger votre logo",
+    "imageFormat": "Format accepté : JPG, PNG, WEBP",
+    "photosMax": "Maximum 3 photos",
+    "photoTooLarge": "Chaque photo doit faire moins de 5MB",
+    "termsRequired": "Vous devez cocher cette case pour envoyer votre dossier"
+  },
+  "errors": {
+    "generic": "Une erreur est survenue",
+    "notAuthenticated": "Non authentifié",
+    "tooManyRequests": "Trop de requêtes. Réessayez dans {seconds} secondes.",
+    "tooManyAttempts": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "invalidCredentials": "Email ou mot de passe incorrect",
+    "loginFailed": "Erreur de connexion",
+    "accountCreateFailed": "Erreur lors de la création du compte",
+    "profileCreateFailed": "Erreur lors de la création du profil",
+    "termsRequired": "Veuillez certifier l'exactitude de vos informations et accepter les conditions pour envoyer votre dossier.",
+    "documentNotVerified": "Le justificatif n'a pas pu être vérifié. Merci de l'envoyer à nouveau.",
+    "profileUpdateFailed": "Erreur lors de la mise à jour du profil",
+    "documentSaveFailed": "Erreur lors de l'enregistrement du document",
+    "resetFailed": "Le mot de passe n'a pas pu être modifié. Réessayez ou demandez un nouveau lien.",
+    "samePassword": "Le nouveau mot de passe doit être différent de l'ancien.",
+    "linkExpired": "Lien expiré ou invalide",
+    "checkout": {
+      "TOO_MANY_REQUESTS": "Trop de requêtes. Réessayez dans {seconds} secondes.",
+      "NOT_AUTHENTICATED": "Non authentifié",
+      "INVALID_PLAN": "Plan invalide",
+      "PROMO_NOT_COMBINABLE": "Un code promo ne se cumule pas avec l'offre de lancement",
+      "PROMO_ANNUAL_ONLY": "Ce code s'applique uniquement à la formule annuelle",
+      "PLAN_CONFIG_MISSING": "Configuration du plan manquante. Contactez le support.",
+      "INVALID_STATUS": "Statut invalide pour le paiement",
+      "ALREADY_SUBSCRIBED": "Vous avez déjà un abonnement actif.",
+      "PAYMENT_ISSUE": "Un problème de paiement existe sur votre abonnement. Gérez-le depuis votre profil.",
+      "OFFER_FULL": "L'offre de lancement n'est plus disponible",
+      "EARLY_BIRD_ALREADY_USED": "Votre compte a déjà bénéficié de l'offre de lancement",
+      "VAT_ALREADY_USED": "Ce numéro de TVA a déjà bénéficié d'une offre",
+      "VAT_REQUIRED": "Un numéro de TVA est nécessaire pour l'offre de lancement",
+      "PROMO_INVALID": "Code invalide ou indisponible",
+      "PROMO_VAT_REQUIRED": "Un numéro de TVA est nécessaire pour utiliser un code promo",
+      "PAYMENT_IN_PROGRESS": "Votre paiement est déjà enregistré. Il sera confirmé dans quelques instants.",
+      "REQUEST_IN_PROGRESS": "Une demande est déjà en cours, réessayez dans un instant",
+      "RESERVATION_ERROR": "Erreur lors de la réservation de votre offre. Réessayez.",
+      "FREE_GONE": "Les {free} gratuités viennent d'être attribuées. L'offre reste à {fee} euros.",
+      "CONFIG_ERROR": "Configuration de l'offre manquante. Contactez le support.",
+      "ATTACH_FAILED": "Une erreur est survenue, veuillez réessayer",
+      "SESSION_FAILED": "Erreur lors de la création de la session de paiement",
+      "SESSION_FALLBACK": "Erreur lors de la création de la session"
     }
   }
 }

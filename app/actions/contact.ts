@@ -8,7 +8,8 @@ import { logError } from '@/lib/logger'
 import { notifyAdminContactMessage } from '@/lib/notifications/discord'
 import { CONTACT_INBOX, sendEmail } from '@/lib/email'
 import { escapeHtml, escapeHtmlMultiline } from '@/lib/html'
-import { contactSubjectLabel, isContactSubject } from '@/lib/copy/contact'
+import { contactSubjectLabel } from '@/lib/copy/admin'
+import { isContactSubject, type ContactErrorCode } from '@/lib/contact'
 
 /** Format d'adresse minimal : sert à décider si on la met en reply-to. */
 const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
@@ -88,7 +89,9 @@ async function isSubscribedSender(): Promise<boolean> {
   }
 }
 
-export async function submitContactMessage(formData: FormData) {
+export async function submitContactMessage(
+  formData: FormData
+): Promise<{ success: true } | { success: false; error: ContactErrorCode }> {
 
   const data: ContactData = {
     name: formData.get('name') as string,
@@ -102,7 +105,7 @@ export async function submitContactMessage(formData: FormData) {
 
   // Validation basique
   if (!data.name || !data.email || !data.subject || !data.message) {
-    return { success: false, error: 'Tous les champs requis doivent être remplis' }
+    return { success: false, error: 'required' }
   }
 
   // Clé de service : plus aucune policy sur contact_messages (lot 1, SEC-01).
@@ -118,7 +121,7 @@ export async function submitContactMessage(formData: FormData) {
       code: error?.code,
       message: error?.message ?? 'aucune ligne insérée',
     })
-    return { success: false, error: 'Erreur lors de l\'envoi du message' }
+    return { success: false, error: 'sendFailed' }
   }
 
   // Message enregistré : on prévient l'équipe (Discord et email). after()

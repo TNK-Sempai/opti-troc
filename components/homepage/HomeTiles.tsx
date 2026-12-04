@@ -1,8 +1,9 @@
 import { Link } from '@/i18n/navigation'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
-import { countryLabels, euros, homeTiles } from '@/lib/copy/home'
+import { euros } from '@/lib/format'
+import { useCopy } from '@/i18n/use-copy'
+import { useLabels } from '@/lib/i18n/labels'
 import type { HomeWantedItem } from './home-data'
-import { wantedProductLine, wantedTitle } from '@/lib/copy/produits'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
 import { useLocale } from 'next-intl'
@@ -14,12 +15,12 @@ interface HomeTilesProps {
   wanted: HomeWantedItem[]
 }
 
-function placeOf(item: { city: string | null; country: string | null }) {
-  return item.city || (item.country ? countryLabels[item.country] ?? item.country : '')
-}
-
 export function HomeTiles({ launch, wanted }: HomeTilesProps) {
   const locale = useLocale() as AppLocale
+  const { homeTiles, countryLabels } = useCopy('home')
+  const L = useLabels()
+  const placeOf = (item: { city: string | null; country: string | null }) =>
+    item.city || (item.country ? (countryLabels as Record<string, string>)[item.country] ?? item.country : '')
   const lots = launch ? homeTiles.lots.launch : homeTiles.lots.active
   const { wantedLaunch: wl, wantedActive: wa } = homeTiles
 
@@ -110,8 +111,8 @@ export function HomeTiles({ launch, wanted }: HomeTilesProps) {
             </div>
             <ul className={s.wantedList}>
               {wanted.map((item) => {
-                const title = wantedTitle(item)
-                const productLine = wantedProductLine(item)
+                const title = L.wantedTitle(item)
+                const productLine = L.wantedProductLine(item)
                 const where = placeOf(item)
                 return (
                   <li key={item.id}>

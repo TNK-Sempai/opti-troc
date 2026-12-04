@@ -1,7 +1,6 @@
 import { SITE_URL, jsonLd } from '@/lib/seo'
-import { seoCopy } from '@/lib/copy/seo'
-import { SOCIAL_URLS } from '@/lib/copy/common'
-import { currentLocale } from '@/i18n/server'
+import { SOCIAL_URLS } from '@/lib/site'
+import { currentLocale, getCopy } from '@/i18n/server'
 import { localizePath } from '@/lib/i18n/locales'
 
 /** Données structurées (bloc 14), rendues dans le HTML du serveur. */
@@ -11,8 +10,9 @@ export function JsonLd({ data }: { data: unknown }) {
 
 /** Accueil : l'organisation (éditeur Tanuki Corporation) et le site. */
 export async function OrganizationJsonLd() {
-  const o = seoCopy.organization
   const locale = await currentLocale()
+  const { seoCopy } = await getCopy('seo', locale)
+  const o = seoCopy.organization
   return (
     <JsonLd
       data={[

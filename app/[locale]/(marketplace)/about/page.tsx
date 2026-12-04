@@ -1,20 +1,31 @@
 import type { Metadata } from 'next'
 import { pageMetadataForRequest } from '@/lib/seo-request'
 import { Link } from '@/i18n/navigation'
-import { aboutCopy, aboutMeta } from '@/lib/copy/about'
+import { getCopy } from '@/i18n/server'
 import { PathIcon } from '@/components/pages/PathIcon'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 
-export const generateMetadata = (): Promise<Metadata> => pageMetadataForRequest({
-  title: aboutMeta.title,
-  description: aboutMeta.description,
-  path: '/about',
-  image: 'aPropos',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const { aboutMeta } = await getCopy('about')
+  return pageMetadataForRequest({
+    title: aboutMeta.title,
+    description: aboutMeta.description,
+    path: '/about',
+    image: 'aPropos',
+  })
+}
+
+/** Icônes des trois piliers (chemins SVG 24 x 24), par nom. */
+const ICON: Record<string, string> = {
+  shieldCheck: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  swap: 'M7 7h11l-3-3M17 17H6l3 3',
+  calibre: 'M3 12h18M3 8v8M21 8v8',
+}
 
 /** Page À propos : aucun compteur de la plateforme, aucune note de satisfaction. */
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { aboutCopy } = await getCopy('about')
   const { team, final } = aboutCopy
 
   return (
@@ -29,7 +40,7 @@ export default function AboutPage() {
         {aboutCopy.pillars.map((pillar) => (
           <li key={pillar.title} className={`${s.panel} ${p.pillar}`}>
             <span className={p.iconTile}>
-              <PathIcon d={pillar.icon} />
+              <PathIcon d={ICON[pillar.icon] ?? ''} />
             </span>
             <h2 className={p.h3}>{pillar.title}</h2>
             <p>{pillar.text}</p>

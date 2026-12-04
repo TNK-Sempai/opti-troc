@@ -1,12 +1,13 @@
 import { Link } from '@/i18n/navigation'
 import { ContactBuyerButton } from '@/components/messages/ContactBuyerButton'
-import { countryLabels, euros } from '@/lib/copy/home'
-import { relativeDay, wantedCalibre, wantedPublicCopy as c } from '@/lib/copy/wanted'
+import { euros } from '@/lib/format'
+import { useCopy } from '@/i18n/use-copy'
+import { useLabels } from '@/lib/i18n/labels'
+import { relativeDayIn, wantedCalibreIn } from './wanted-text'
 import type { PublicWantedItem } from './wanted-data'
-import { wantedProductLine, wantedTitle } from '@/lib/copy/produits'
 import s from '@/components/shop/shop.module.css'
 import w from './wanted.module.css'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { AppLocale } from '@/lib/i18n/locales'
 
 interface WantedCardProps {
@@ -23,6 +24,10 @@ function placeOf(item: PublicWantedItem) {
 
 export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
   const locale = useLocale() as AppLocale
+  const c = useCopy('wanted').wantedPublicCopy
+  const countryLabels = useCopy('home').countryLabels as Record<string, string>
+  const { wantedTitle, wantedProductLine } = useLabels()
+  const t = useTranslations('wanted') as unknown as Parameters<typeof relativeDayIn>[0]
   const wanted = { category: item.category, item_type: item.itemType, title: item.title, brand: item.brand, model: item.model }
   const title = wantedTitle(wanted)
   // Produit (bloc 13) : catégorie, type et marque ; monture : référence et calibre.
@@ -30,7 +35,7 @@ export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
     wantedProductLine(wanted) ??
     [
       item.reference ? `${c.ref} ${item.reference}` : null,
-      wantedCalibre(item.sizeLens, item.sizeBridge, item.sizeTemple),
+      wantedCalibreIn(t, item.sizeLens, item.sizeBridge, item.sizeTemple),
     ]
       .filter(Boolean)
       .join(' · ')
@@ -40,7 +45,7 @@ export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
   return (
     <article className={`${s.panel} ${w.item}`}>
       <div className={w.itemHead}>
-        <span className={s.hint}>{relativeDay(item.createdAt, locale)}</span>
+        <span className={s.hint}>{relativeDayIn(t, item.createdAt, locale)}</span>
       </div>
       <div>
         <h2 className={w.itemTitle}>{title}</h2>
@@ -62,7 +67,7 @@ export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
           ) : isValidated ? (
             <ContactBuyerButton
               wantedItemId={item.id}
-              buyerName={c.buyerLabel(placeLabel)}
+              buyerName={t('wantedPublicCopy.buyerLabel', { hasPlace: placeLabel ? 'yes' : 'other', place: placeLabel })}
               itemTitle={title}
               label={c.reply}
               className={`${s.btn} ${s.btnLine} ${w.btnSm} ${s.btnBlock}`}

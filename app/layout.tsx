@@ -3,11 +3,9 @@ import localFont from "next/font/local";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { NO_INDEX, SITE_URL, ogImage } from "@/lib/seo";
-import { seoCopy } from "@/lib/copy/seo";
 import CookieConsent from "@/components/CookieConsent";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
-import { currentLocale } from "@/i18n/server";
+import { ClientMessages } from "@/components/i18n/ClientMessages";
+import { currentLocale, getCopy } from "@/i18n/server";
 import { OG_LOCALES, isIndexedLocale } from "@/lib/i18n/locales";
 import { SignupRefCapture } from "@/components/SignupRefCapture";
 
@@ -48,6 +46,7 @@ const bingVerification = process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim()
 // racine, comme avant).
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await currentLocale();
+  const { seoCopy } = await getCopy("seo", locale);
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: seoCopy.defaultTitle, template: seoCopy.titleTemplate },
@@ -57,9 +56,9 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: seoCopy.siteName,
       locale: OG_LOCALES[locale],
       type: "website",
-      images: [ogImage("defaut")],
+      images: [ogImage("defaut", seoCopy)],
     },
-    twitter: { card: "summary_large_image", images: [ogImage("defaut")] },
+    twitter: { card: "summary_large_image", images: [ogImage("defaut", seoCopy)] },
     ...(bingVerification ? { verification: { other: { "msvalidate.01": bingVerification } } } : {}),
     // Langue pas encore publiée (/nl, /en avant traduction) : noindex.
     ...(isIndexedLocale(locale) ? {} : { robots: NO_INDEX }),
@@ -69,26 +68,26 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Langue de la page : fr à la racine et dans l'admin, nl ou en sous /nl et
-// /en. Seuls les messages communs partent au navigateur (sélecteur de
-// langue) : les textes des pages restent rendus côté serveur.
+// /en. Seuls les messages communs (en-tête, pied de page, bandeau,
+// sélecteur) partent au navigateur ; les pages en ajoutent au besoin
+// (ClientMessages).
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const locale = await currentLocale();
-  const messages = await getMessages();
   return (
     <html
       lang={locale}
       className={`${inter.variable} ${interTight.variable} ${plexMono.variable}`}
     >
       <body className="font-sans">
-        <NextIntlClientProvider locale={locale} messages={{ locale: messages.locale }}>
+        <ClientMessages>
           {children}
           <SignupRefCapture />
           <CookieConsent />
-        </NextIntlClientProvider>
+        </ClientMessages>
         <SpeedInsights />
       </body>
     </html>

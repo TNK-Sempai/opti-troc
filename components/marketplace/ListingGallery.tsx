@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import Image from 'next/image'
-import { listingCopy } from '@/lib/copy/listing'
+import { useTranslations } from 'next-intl'
+import { useCopy } from '@/i18n/use-copy'
 import s from '@/components/shop/shop.module.css'
 
 interface ListingGalleryProps {
@@ -16,7 +17,8 @@ interface ListingGalleryProps {
 /** Grande photo avec compteur, miniatures cliquables au clavier. */
 export function ListingGallery({ title, photos, fallback }: ListingGalleryProps) {
   const [current, setCurrent] = useState(0)
-  const { gallery } = listingCopy
+  const { gallery } = useCopy('listing').listingCopy
+  const t = useTranslations('listing')
   const total = photos.length
   const photo = photos[current]
 
@@ -26,7 +28,7 @@ export function ListingGallery({ title, photos, fallback }: ListingGalleryProps)
         {photo ? (
           <Image
             src={photo.photo_url}
-            alt={gallery.photoAlt(title, current + 1)}
+            alt={t('listingCopy.gallery.photoAlt', { title, index: current + 1 })}
             fill
             priority
             sizes="(max-width: 1100px) 100vw, 780px"
@@ -36,7 +38,7 @@ export function ListingGallery({ title, photos, fallback }: ListingGalleryProps)
         )}
         {total > 1 && (
           <span className={s.counter} aria-live="polite">
-            {gallery.counter(current + 1, total)}
+            {t('listingCopy.gallery.counter', { index: current + 1, total })}
           </span>
         )}
       </div>
@@ -47,7 +49,7 @@ export function ListingGallery({ title, photos, fallback }: ListingGalleryProps)
               <button
                 type="button"
                 className={s.thumb}
-                aria-label={gallery.thumb(index + 1, total)}
+                aria-label={t('listingCopy.gallery.thumb', { index: index + 1, total })}
                 aria-current={index === current ? 'true' : undefined}
                 onClick={() => setCurrent(index)}
               >

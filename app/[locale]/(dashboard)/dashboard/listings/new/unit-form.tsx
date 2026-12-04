@@ -12,7 +12,7 @@ import {
 } from '@/lib/validations/listing'
 import { uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
 import { formatCalibre, listingStateLabels } from '@/lib/copy/listing'
-import { euros } from '@/lib/copy/home'
+import { euros } from '@/lib/format'
 import { CATEGORY_OPTIONS, GENDER_OPTIONS, vendreCopy as c } from '@/lib/copy/vendre'
 import shop from '@/components/shop/shop.module.css'
 import v from '@/components/vendre/vendre.module.css'

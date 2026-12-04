@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { submitContactMessage } from '@/app/actions/contact'
-import { contactCopy } from '@/lib/copy/contact'
+import { useCopy } from '@/i18n/use-copy'
 import s from '@/components/shop/shop.module.css'
 import p from './pages.module.css'
 
@@ -14,7 +14,7 @@ import p from './pages.module.css'
  * pas partie des événements lus par GTM.
  */
 export function ContactForm() {
-  const { form } = contactCopy
+  const { form } = useCopy('contact').contactCopy
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<{ success: boolean; message: string } | null>(null)
 
@@ -33,7 +33,7 @@ export function ContactForm() {
       setSubmitStatus({ success: true, message: form.success })
       formElement.reset()
     } else {
-      setSubmitStatus({ success: false, message: result.error || form.errorFallback })
+      setSubmitStatus({ success: false, message: form.errors[result.error] ?? form.errorFallback })
     }
   }
 

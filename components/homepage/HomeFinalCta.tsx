@@ -1,10 +1,11 @@
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
-import { homeFinal } from '@/lib/copy/home'
+import { useCopy } from '@/i18n/use-copy'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
 
 export function HomeFinalCta() {
+  const { homeFinal } = useCopy('home')
   return (
     <section className={`${s.bgB} ${s.sec} ${s.c}`}>
       <div className={s.w}>

@@ -1,9 +1,10 @@
-import { homeSearch } from '@/lib/copy/home'
+import { useCopy } from '@/i18n/use-copy'
 import { SearchIcon } from './HomeIcons'
 import s from './home.module.css'
 
 /** Formulaire simple vers /shop?search=... (pas de suggestions instantanées). */
 export function HomeSearch({ launch }: { launch: boolean }) {
+  const { homeSearch } = useCopy('home')
   return (
     <section className={`${s.bgW} ${s.secS} ${s.c} ${s.searchSec}`}>
       <div className={s.w}>

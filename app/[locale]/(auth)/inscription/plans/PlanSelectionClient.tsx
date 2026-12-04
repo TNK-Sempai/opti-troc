@@ -5,15 +5,18 @@ import { useRouter } from '@/i18n/navigation'
 import { Link } from '@/i18n/navigation'
 import {
   ANNUAL_PRICE_EUROS,
+  ANNUAL_PRICE_PER_MONTH_EUROS,
+  ANNUAL_SAVING_EUROS,
   EARLY_BIRD_FEE_EUROS,
+  LAUNCH_FREE_PLACES,
   MONTHLY_PRICE_EUROS,
-  VAT_MENTION,
   formatEuros,
   formatPercent,
   normalizePromoCode,
 } from '@/lib/pricing'
-import { euros } from '@/lib/copy/home'
-import { plansCopy as c } from '@/lib/copy/auth'
+import { euros, formatNumber } from '@/lib/format'
+import { useCopy } from '@/i18n/use-copy'
+import { useTranslations } from 'next-intl'
 import { AlertBox, AuthIcon, AuthLogo, authRootClass } from '@/components/auth/AuthParts'
 import shop from '@/components/shop/shop.module.css'
 import a from '@/components/auth/auth.module.css'
@@ -23,19 +26,23 @@ import type { AppLocale } from '@/lib/i18n/locales'
 
 type PlanId = 'early_bird' | 'annuel' | 'mensuel'
 
-/** Messages de repli si la réponse du checkout n'en contient pas. */
-const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
-  OFFER_FULL: "L'offre de lancement n'est plus disponible",
-  EARLY_BIRD_ALREADY_USED: "Votre compte a déjà bénéficié de l'offre de lancement",
-  VAT_ALREADY_USED: "Ce numéro de TVA a déjà bénéficié d'une offre",
-  VAT_REQUIRED: "Un numéro de TVA est nécessaire pour l'offre de lancement",
-  FREE_GONE: "Les 50 gratuités viennent d'être attribuées. L'offre reste à 3 euros.",
-  PROMO_INVALID: 'Code invalide ou indisponible',
-  PROMO_NOT_COMBINABLE: "Un code promo ne se cumule pas avec l'offre de lancement",
-  PROMO_ANNUAL_ONLY: "Ce code s'applique uniquement à la formule annuelle",
+/**
+ * Erreur du checkout ou de la vérification du code : code stable renvoyé par
+ * la route (errors.checkout.<CODE>), avec le délai d'attente après un 429.
+ */
+interface CheckoutError {
+  code: string
+  retryAfter?: number
 }
 
-const PROMO_INVALID_MESSAGE = 'Code invalide ou indisponible'
+/** Code d'erreur lu dans la réponse d'une route Stripe, sinon le repli donné. */
+function readCheckoutError(data: unknown, fallback: string): CheckoutError {
+  const body = (data ?? {}) as { code?: unknown; retryAfter?: unknown }
+  return {
+    code: typeof body.code === 'string' ? body.code : fallback,
+    retryAfter: typeof body.retryAfter === 'number' ? body.retryAfter : undefined,
+  }
+}
 
 /** Code validé par /api/stripe/validate-promo (aperçu, rien n'est réservé). */
 interface AppliedPromo {
@@ -64,15 +71,29 @@ interface PlanSelectionClientProps {
 
 export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanSelectionClientProps) {
   const locale = useLocale() as AppLocale
+  const { plansCopy: c } = useCopy('auth')
+  const { vatMention } = useCopy('common')
+  const t = useTranslations('auth')
+  const tErr = useTranslations('errors.checkout')
+  const tErrAny = tErr as unknown as (key: string, values?: Record<string, string | number>) => string
+  const checkoutErrorText = ({ code, retryAfter }: CheckoutError) => {
+    const known = tErr.has(code as Parameters<typeof tErr.has>[0])
+    return tErrAny(known ? code : 'SESSION_FALLBACK', {
+      seconds: retryAfter ?? 0,
+      free: LAUNCH_FREE_PLACES,
+      fee: formatNumber(EARLY_BIRD_FEE_EUROS, locale),
+    })
+  }
+  const price = (amount: number) => euros(amount, locale)
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<CheckoutError | null>(null)
   const router = useRouter()
 
   // Code promo (formule annuelle uniquement)
   const [promoOpen, setPromoOpen] = useState(false)
   const [promoInput, setPromoInput] = useState('')
   const [promoApplied, setPromoApplied] = useState<AppliedPromo | null>(null)
-  const [promoError, setPromoError] = useState<string | null>(null)
+  const [promoError, setPromoError] = useState<CheckoutError | null>(null)
   const [promoLoading, setPromoLoading] = useState(false)
 
   async function handleApplyPromo() {
@@ -99,15 +120,12 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
         })
       } else {
         setPromoApplied(null)
-        setPromoError(
-          res.status === 429 && typeof data?.message === 'string'
-            ? data.message
-            : PROMO_INVALID_MESSAGE
-        )
+        // Un seul message pour tous les refus, sauf le délai d'attente (429).
+        setPromoError(res.status === 429 ? readCheckoutError(data, 'PROMO_INVALID') : { code: 'PROMO_INVALID' })
       }
     } catch {
       setPromoApplied(null)
-      setPromoError(PROMO_INVALID_MESSAGE)
+      setPromoError({ code: 'PROMO_INVALID' })
     } finally {
       setPromoLoading(false)
     }
@@ -156,7 +174,8 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
       const data = await res.json()
 
       if (!res.ok) {
-        const code = typeof data.code === 'string' ? data.code : null
+        const failure = readCheckoutError(data, 'SESSION_FALLBACK')
+        const code = failure.code
         // L'offre a changé (gratuité ou places épuisées, TVA déjà utilisée) :
         // on relit l'état côté serveur pour mettre à jour la carte.
         if (code && OFFER_REFRESH_CODES.has(code)) {
@@ -166,11 +185,10 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
         if (code === 'PROMO_INVALID') {
           setPromoApplied(null)
         }
-        throw new Error(
-          data.error ||
-            (code ? CHECKOUT_ERROR_MESSAGES[code] : undefined) ||
-            'Erreur lors de la création de la session'
-        )
+        console.error('[PlanSelection] Session de paiement refusée', { plan: planId, code })
+        setError(failure)
+        setLoadingPlan(null)
+        return
       }
 
       if (data.url) {
@@ -183,7 +201,7 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
         plan: planId,
         message: err instanceof Error ? err.message : String(err),
       })
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError({ code: 'SESSION_FALLBACK' })
       setLoadingPlan(null)
     }
   }
@@ -199,18 +217,22 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
   const plans: Record<PlanId, { name: string; desc: string; amount: number; per: string; after: string }> = {
     early_bird: {
       name: c.launch.name,
-      desc: isFree ? c.launch.descFree : c.launch.descPaid,
+      desc: t(isFree ? 'plansCopy.launch.descFree' : 'plansCopy.launch.descPaid', { fee: price(EARLY_BIRD_FEE_EUROS) }),
       amount: isFree ? 0 : EARLY_BIRD_FEE_EUROS,
       per: c.launch.per,
-      after: c.launch.after(chargeDateLabel),
+      after: t('plansCopy.launch.after', { annual: price(ANNUAL_PRICE_EUROS), date: chargeDateLabel }),
     },
     annuel: {
       name: c.annual.name,
-      desc: c.annual.desc,
+      desc: t('plansCopy.annual.desc', { perMonth: price(ANNUAL_PRICE_PER_MONTH_EUROS), saving: price(ANNUAL_SAVING_EUROS) }),
       amount: promoApplied ? Number(promoApplied.firstYearPrice) : ANNUAL_PRICE_EUROS,
       per: c.annual.per,
       after: promoApplied
-        ? c.annual.promoAfter(formatPercent(promoApplied.percentOff), formatEuros(Number(promoApplied.firstYearPrice)))
+        ? t('plansCopy.annual.promoAfter', {
+            percent: formatPercent(promoApplied.percentOff, locale),
+            price: formatEuros(Number(promoApplied.firstYearPrice), locale),
+            annual: price(ANNUAL_PRICE_EUROS),
+          })
         : c.annual.after,
     },
     mensuel: {
@@ -267,7 +289,7 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
                         <span className={a.planName}>
                           {plan.name}
                           {id === 'early_bird' && (
-                            <span className={`${shop.badge} ${a.badgeGold}`}>{c.launch.places(offer.placesLeft)}</span>
+                            <span className={`${shop.badge} ${a.badgeGold}`}>{t('plansCopy.launch.places', { count: offer.placesLeft })}</span>
                           )}
                         </span>
                         <span className={a.planDesc}>{plan.desc}</span>
@@ -284,10 +306,11 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
                         {promoApplied ? (
                           <div className={a.promoApplied}>
                             <p className={a.hint}>
-                              {c.promo.applied(
-                                formatPercent(promoApplied.percentOff),
-                                formatEuros(Number(promoApplied.firstYearPrice))
-                              )}
+                              {t('plansCopy.promo.applied', {
+                                percent: formatPercent(promoApplied.percentOff, locale),
+                                price: formatEuros(Number(promoApplied.firstYearPrice), locale),
+                                annual: price(ANNUAL_PRICE_EUROS),
+                              })}
                             </p>
                             <button type="button" onClick={handleRemovePromo} disabled={isDisabled} className={a.textBtn}>
                               {c.promo.remove}
@@ -331,7 +354,7 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
                             </div>
                             {promoError && (
                               <p id="promo-error" className={a.fieldError} role="alert">
-                                {promoError}
+                                {checkoutErrorText(promoError)}
                               </p>
                             )}
                           </>
@@ -365,7 +388,7 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
             </div>
             <div className={`${a.sumRow} ${a.hint}`}>
               <span>{c.summary.vat}</span>
-              <span>{VAT_MENTION}</span>
+              <span>{vatMention}</span>
             </div>
             <div className={`${a.sumRow} ${a.sumTotal}`}>
               <span>{c.summary.today}</span>
@@ -373,7 +396,7 @@ export function PlanSelectionClient({ offer, chargeDateLabel, validated }: PlanS
             </div>
             <p className={a.hint}>{sel.after}</p>
 
-            {error && <AlertBox>{error}</AlertBox>}
+            {error && <AlertBox>{checkoutErrorText(error)}</AlertBox>}
 
             <button
               type="button"

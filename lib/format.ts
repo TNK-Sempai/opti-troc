@@ -29,6 +29,11 @@ export function formatPrice(amount: number, locale: AppLocale = DEFAULT_LOCALE):
   }).format(amount)
 }
 
+/** Prix en euros avec symbole (même chose que formatPrice, nom historique). */
+export function euros(amount: number, locale: AppLocale = DEFAULT_LOCALE): string {
+  return formatPrice(amount, locale)
+}
+
 /** Montant sans symbole, toujours deux décimales : « 116,10 » (fr), « 116.10 » (en). */
 export function formatAmount(amount: number, locale: AppLocale = DEFAULT_LOCALE): string {
   return new Intl.NumberFormat(intl(locale), {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { getValidatedUser } from '@/lib/auth-helpers'
-import { notFoundCopy, notFoundMeta } from '@/lib/copy/notfound'
+import { getCopy } from '@/i18n/server'
 import {
   countActiveListings,
   loadLaunchListings,
@@ -14,8 +14,9 @@ import { ICONS, PathIcon } from '@/components/pages/PathIcon'
 import s from '@/components/shop/shop.module.css'
 import p from '@/components/pages/pages.module.css'
 
-export const metadata: Metadata = {
-  title: notFoundMeta.title,
+export async function generateMetadata(): Promise<Metadata> {
+  const { notFoundMeta } = await getCopy('notfound')
+  return { title: notFoundMeta.title }
 }
 
 const LINE_SIZE = [p.l1, p.l2, p.l3, p.l4, p.l5, p.l6, p.l7]
@@ -32,7 +33,7 @@ export default async function NotFound() {
   const [validatedUser, activeCount] = await Promise.all([getValidatedUser(), countActiveListings()])
   // Même seuil que l'accueil : pas de rangée d'annonces en état de lancement.
   const latest = activeCount >= SHOP_LISTINGS_THRESHOLD ? (await loadLaunchListings()).slice(0, LATEST_COUNT) : []
-  const c = notFoundCopy
+  const { notFoundCopy: c } = await getCopy('notfound')
 
   return (
     <div className={s.page}>

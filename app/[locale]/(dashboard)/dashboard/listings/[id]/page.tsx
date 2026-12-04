@@ -12,7 +12,7 @@ import {
   listingGenderLabels,
   listingStateLabels,
 } from '@/lib/copy/listing'
-import { euros } from '@/lib/copy/home'
+import { euros } from '@/lib/format'
 import { shopCopy } from '@/lib/copy/shop'
 import { ListingGallery } from '@/components/marketplace/ListingGallery'
 import { OwnerStatusActions } from '@/components/marketplace/OwnerStatusActions'

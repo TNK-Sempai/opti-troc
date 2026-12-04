@@ -15,10 +15,10 @@ export async function getOfficialDocumentUploadSignature(): Promise<
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Non authentifié' }
+  if (!user) return { success: false, error: 'notAuthenticated' }
 
   const limit = rateLimit(`document-signature:${user.id}`, 10, 10 * 60 * 1000)
-  if (!limit.success) return { success: false, error: 'Trop de tentatives. Réessayez dans quelques minutes.' }
+  if (!limit.success) return { success: false, error: 'tooManyAttempts' }
 
   return { success: true, params: signOfficialDocumentUpload() }
 }

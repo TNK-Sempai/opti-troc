@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@/i18n/navigation';
 import { simpleRegistrationSchema, type SimpleRegistrationForm } from '@/lib/validations/auth';
-import { authCommon, registerCopy } from '@/lib/copy/auth';
+import { useCopy } from '@/i18n/use-copy';
+import { useErrorText } from '@/i18n/use-error-text';
 import { AlertBox, AuthIcon, FormError, SignupShell } from '@/components/auth/AuthParts';
 import shop from '@/components/shop/shop.module.css';
 import a from '@/components/auth/auth.module.css';
@@ -15,6 +16,8 @@ import { newEventId, track } from '@/lib/analytics';
 
 export function RegisterForm() {
   const router = useRouter();
+  const { authCommon, registerCopy } = useCopy('auth');
+  const errorText = useErrorText();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +47,7 @@ export function RegisterForm() {
       // Redirection vers l'onboarding
       router.push('/onboarding');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setError(err instanceof Error ? err.message : 'generic');
     } finally {
       setIsSubmitting(false);
     }
@@ -59,7 +62,7 @@ export function RegisterForm() {
   return (
     <SignupShell step={1} title={registerCopy.title} showLogin>
       <form onSubmit={form.handleSubmit(onSubmit)} className={a.form} noValidate>
-        {error && <AlertBox>{error}</AlertBox>}
+        {error && <AlertBox>{errorText(error)}</AlertBox>}
 
         {/* Mêmes valeurs qu'avant (mrs, mr), posées par setValue comme l'ancien
             Select : tant que rien n'est choisi, la valeur reste undefined. */}
@@ -73,7 +76,7 @@ export function RegisterForm() {
                   name="civility"
                   value={option.value}
                   checked={civility === option.value}
-                  onChange={() => form.setValue('civility', option.value, { shouldValidate: !!errors.civility })}
+                  onChange={() => form.setValue('civility', option.value as SimpleRegistrationForm['civility'], { shouldValidate: !!errors.civility })}
                 />
                 <span>{option.label}</span>
               </label>

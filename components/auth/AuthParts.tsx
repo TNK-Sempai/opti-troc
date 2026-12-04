@@ -5,7 +5,9 @@
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
-import { authCommon, loginCopy, signupCopy, signupSteps } from '@/lib/copy/auth'
+import { useTranslations } from 'next-intl'
+import { useCopy } from '@/i18n/use-copy'
+import { useErrorText } from '@/i18n/use-error-text'
 import shop from '@/components/shop/shop.module.css'
 import a from './auth.module.css'
 
@@ -50,6 +52,7 @@ export function authRootClass(extra = '') {
 }
 
 export function AuthLogo({ light = false }: { light?: boolean }) {
+  const { authCommon } = useCopy('auth')
   return (
     <Link href="/" className={`${a.logo} ${light ? a.logoLight : ''}`} aria-label={authCommon.logoLabel}>
       <span className={a.logoMark}>
@@ -60,11 +63,13 @@ export function AuthLogo({ light = false }: { light?: boolean }) {
   )
 }
 
+/** Message d'erreur d'un champ : un code (validation.<code>) est traduit, un texte est rendu tel quel. */
 export function FormError({ id, message }: { id?: string; message?: string | null }) {
+  const errorText = useErrorText()
   if (!message) return null
   return (
     <p id={id} className={a.fieldError} role="alert">
-      {message}
+      {errorText(message)}
     </p>
   )
 }
@@ -97,6 +102,8 @@ export function SignupShell({
   showLogin?: boolean
   children: ReactNode
 }) {
+  const { signupCopy, signupSteps } = useCopy('auth')
+  const t = useTranslations('auth')
   return (
     <div className={authRootClass()}>
       <div className={a.signup}>
@@ -138,7 +145,7 @@ export function SignupShell({
 
         <main className={a.main}>
           <div className={a.topbar}>
-            <span className={a.stepCount}>{signupCopy.stepOf(step)}</span>
+            <span className={a.stepCount}>{t('signupCopy.stepOf', { n: step })}</span>
             {showLogin && (
               <span className={a.hint}>
                 {signupCopy.already}{' '}
@@ -165,6 +172,7 @@ export function SignupShell({
 
 /** Mise en page connexion / mot de passe : formulaire à gauche, panneau vert à droite. */
 export function LoginShell({ aside, children }: { aside: ReactNode; children: ReactNode }) {
+  const { loginCopy } = useCopy('auth')
   return (
     <div className={authRootClass()}>
       <div className={a.split}>

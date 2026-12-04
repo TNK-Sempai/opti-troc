@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { rateLimit, tooManyRequestsMessage } from '@/lib/rate-limit'
+import { rateLimit } from '@/lib/rate-limit'
 import { normalizeVat } from '@/lib/launch-offer'
 import { computeFirstYearPrice, normalizePromoCode } from '@/lib/pricing'
 
 const LOG_CONTEXT = '[POST /api/stripe/validate-promo]'
 
-/** Message unique pour tous les refus : on ne doit pas pouvoir deviner les codes. */
-const INVALID_MESSAGE = 'Code invalide ou indisponible'
+/**
+ * Réponse unique pour tous les refus : on ne doit pas pouvoir deviner les
+ * codes. Code stable traduit par la page (errors.checkout.PROMO_INVALID).
+ */
+const INVALID_CODE = 'PROMO_INVALID'
 
 /**
  * Caractères autorisés dans un code. Exclut % et _ (jokers de ILIKE), ce
@@ -17,7 +20,7 @@ const INVALID_MESSAGE = 'Code invalide ou indisponible'
 const PROMO_CODE_PATTERN = /^[A-Z0-9-]{1,64}$/
 
 function invalid() {
-  return NextResponse.json({ valid: false, message: INVALID_MESSAGE })
+  return NextResponse.json({ valid: false, code: INVALID_CODE })
 }
 
 /**
@@ -34,7 +37,7 @@ export async function POST(req: NextRequest) {
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+      return NextResponse.json({ valid: false, code: 'NOT_AUTHENTICATED' }, { status: 401 })
     }
 
     userId = user.id
@@ -43,7 +46,7 @@ export async function POST(req: NextRequest) {
     const limit = rateLimit(`validate-promo:${user.id}`, 10, 10 * 60 * 1000)
     if (!limit.success) {
       return NextResponse.json(
-        { valid: false, message: tooManyRequestsMessage(limit.retryAfterSeconds) },
+        { valid: false, code: 'TOO_MANY_REQUESTS', retryAfter: limit.retryAfterSeconds },
         { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
       )
     }

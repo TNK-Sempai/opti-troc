@@ -2,7 +2,7 @@
  * Aperçu de l'espace membre (bloc 7), design-ref/espace/Espace.dc.html.
  */
 import { Link } from '@/i18n/navigation'
-import { euros } from '@/lib/copy/home'
+import { euros } from '@/lib/format'
 import { wantedDashboardCopy } from '@/lib/copy/wanted'
 import { espaceCommon, overviewCopy as c, subscriptionCopy as sc } from '@/lib/copy/espace'
 import type { OverviewData } from './espace-data'

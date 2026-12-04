@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
 import { Link } from '@/i18n/navigation'
-import { authCommon, checkoutReturnCopy } from '@/lib/copy/auth'
+import { getCopy } from '@/i18n/server'
 import { AuthIcon, ReturnShell } from '@/components/auth/AuthParts'
 import shop from '@/components/shop/shop.module.css'
 import a from '@/components/auth/auth.module.css'
 
-const c = checkoutReturnCopy.cancelled
-
-export const metadata: Metadata = {
-  title: c.title,
+export async function generateMetadata(): Promise<Metadata> {
+  const { checkoutReturnCopy } = await getCopy('auth')
+  return { title: checkoutReturnCopy.cancelled.title }
 }
 
-export default function InscriptionAnnulePage() {
+export default async function InscriptionAnnulePage() {
+  const { authCommon, checkoutReturnCopy } = await getCopy('auth')
+  const c = checkoutReturnCopy.cancelled
   return (
     <ReturnShell>
       <span className={`${a.returnIcon} ${a.returnIconMuted}`}>

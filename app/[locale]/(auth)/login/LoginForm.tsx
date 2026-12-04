@@ -6,7 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@/i18n/navigation';
 import { Link } from '@/i18n/navigation';
 import { loginSchema, type LoginForm as LoginValues } from '@/lib/validations/auth';
-import { loginCopy } from '@/lib/copy/auth';
+import { useCopy } from '@/i18n/use-copy';
+import { useErrorText } from '@/i18n/use-error-text';
 import { AlertBox, FormError } from '@/components/auth/AuthParts';
 import shop from '@/components/shop/shop.module.css';
 import a from '@/components/auth/auth.module.css';
@@ -15,6 +16,8 @@ import { safeInternalPath } from '@/lib/safe-redirect';
 
 export function LoginForm({ resetDone = false, next = null }: { resetDone?: boolean; next?: string | null }) {
   const router = useRouter();
+  const { loginCopy } = useCopy('auth');
+  const errorText = useErrorText();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,7 +73,7 @@ export function LoginForm({ resetDone = false, next = null }: { resetDone?: bool
       router.refresh();
       router.push(destination);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setError(err instanceof Error ? err.message : 'generic');
     } finally {
       setIsSubmitting(false);
     }
@@ -83,7 +86,7 @@ export function LoginForm({ resetDone = false, next = null }: { resetDone?: bool
 
       <form onSubmit={form.handleSubmit(onSubmit)} className={a.form} noValidate>
         {resetDone && !error && <AlertBox tone="ok">{loginCopy.resetDone}</AlertBox>}
-        {error && <AlertBox>{error}</AlertBox>}
+        {error && <AlertBox>{errorText(error)}</AlertBox>}
 
         <div className={a.field}>
           <label htmlFor="email" className={a.label}>

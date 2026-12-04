@@ -15,7 +15,9 @@ import {
 import { uploadFileToCloudinary, uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
 import { uploadOfficialDocument } from '@/lib/cloudinary/private-upload'
 import { newEventId, track } from '@/lib/analytics'
-import { authCommon, companyIdByCountry, onboardingCopy, onboardingCountries } from '@/lib/copy/auth'
+import { useTranslations } from 'next-intl'
+import { useCopy } from '@/i18n/use-copy'
+import { useErrorText } from '@/i18n/use-error-text'
 import { AlertBox, AuthIcon, FormError, SignupShell } from '@/components/auth/AuthParts'
 import { AuthFileDrop } from '@/components/auth/AuthFileDrop'
 import shop from '@/components/shop/shop.module.css'
@@ -28,7 +30,7 @@ import { completeOnboarding } from './actions'
  */
 const onboardingShopWithTermsSchema = onboardingShopSchema.extend({
   acceptedTerms: z.literal(true, {
-    errorMap: () => ({ message: 'Vous devez cocher cette case pour envoyer votre dossier' }),
+    errorMap: () => ({ message: 'termsRequired' }),
   }),
 })
 
@@ -41,10 +43,17 @@ type OnboardingShopWithTermsForm = z.infer<typeof onboardingShopWithTermsSchema>
  */
 const COMPANY_FIELDS = ['companyName', 'country', 'companyNumber', 'vatNumber', 'phone'] as const
 
-const c = onboardingCopy
+type CountryCode = OnboardingCompanyForm['country']
 
 export function OnboardingForm() {
   const router = useRouter()
+  const { authCommon, onboardingCopy: c, onboardingCountries } = useCopy('auth')
+  const companyIdByCountry = useCopy('auth').companyIdByCountry as Record<
+    CountryCode,
+    { label: string; placeholder: string; vatPlaceholder: string; document: string }
+  >
+  const t = useTranslations('auth')
+  const errorText = useErrorText()
   const [currentStep, setCurrentStep] = useState(1)
   const [companyScreen, setCompanyScreen] = useState<'company' | 'document'>('company')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -108,7 +117,7 @@ export function OnboardingForm() {
       // 3. Upload photos boutique (optionnel)
       let shopPhotosUrls: string[] = []
       if (data.shopPhotos && data.shopPhotos.length > 0) {
-        setError(c.progress.photos(data.shopPhotos.length))
+        setError(t('onboardingCopy.progress.photos', { count: data.shopPhotos.length }))
         const uploadResults = await uploadMultipleFiles(
           data.shopPhotos,
           'opti-troc/pending-validation/shop'
@@ -149,7 +158,7 @@ export function OnboardingForm() {
       // vient après la validation).
       router.push('/onboarding/pending')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError(err instanceof Error ? err.message : 'generic')
     } finally {
       setIsSubmitting(false)
     }
@@ -167,7 +176,7 @@ export function OnboardingForm() {
   })
 
   // Pendant l'envoi, `error` porte le message de progression : affiché dans le bouton.
-  const errorBox = error && !isSubmitting ? <AlertBox>{error}</AlertBox> : null
+  const errorBox = error && !isSubmitting ? <AlertBox>{errorText(error)}</AlertBox> : null
 
   /* Étape 1, écran société */
   if (currentStep === 1 && companyScreen === 'company') {
@@ -209,7 +218,7 @@ export function OnboardingForm() {
                     name="country"
                     value={option.value}
                     checked={country === option.value}
-                    onChange={() => step1Form.setValue('country', option.value, { shouldValidate: !!e1.country })}
+                    onChange={() => step1Form.setValue('country', option.value as CountryCode, { shouldValidate: !!e1.country })}
                   />
                   <span>{option.label}</span>
                 </label>
@@ -282,7 +291,7 @@ export function OnboardingForm() {
         <form onSubmit={step1Form.handleSubmit(handleNextStep, onStep1Invalid)} className={a.form} noValidate>
           {errorBox}
           <p className={`${a.lead} ${a.leadFlush}`}>
-            {c.document.intro(countryIds?.document ?? c.document.defaultDocument)}
+            {t('onboardingCopy.document.intro', { document: countryIds?.document ?? c.document.defaultDocument })}
           </p>
           <AuthFileDrop
             accept=".pdf,image/*"

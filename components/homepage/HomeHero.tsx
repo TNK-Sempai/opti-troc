@@ -1,6 +1,8 @@
 import { Link } from '@/i18n/navigation'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
-import { homeHero } from '@/lib/copy/home'
+import { useCopy } from '@/i18n/use-copy'
+import { useTranslations } from 'next-intl'
+import { LAUNCH_TOTAL_PLACES } from '@/lib/pricing'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
 
@@ -12,6 +14,8 @@ interface HomeHeroProps {
 }
 
 export function HomeHero({ launch, placesLeft, signedIn }: HomeHeroProps) {
+  const { homeHero } = useCopy('home')
+  const t = useTranslations('home')
   const cta = signedIn ? homeHero.ctaMember : launch ? homeHero.ctaLaunch : homeHero.ctaActive
 
   return (
@@ -40,7 +44,7 @@ export function HomeHero({ launch, placesLeft, signedIn }: HomeHeroProps) {
             <span>
               {homeHero.placesBefore}
               <b className={s.mono}>{placesLeft}</b>
-              {homeHero.placesAfter(placesLeft)}
+              {t('homeHero.placesAfter', { count: placesLeft, total: LAUNCH_TOTAL_PLACES })}
             </span>
           </p>
         )}

@@ -8,6 +8,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
 import { PUBLIC_LIST_STATUSES, PUBLIC_PAGE_STATUSES } from '@/lib/copy/listing-statuses'
 import { listingCardColumns, toCard, type HomeListingCard } from '@/components/homepage/home-data'
+import { getLabels } from '@/lib/i18n/labels'
 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -168,6 +169,7 @@ export async function getLotItems(listingId: string): Promise<LotItem[]> {
  * même marque, sinon du même type.
  */
 export async function getSimilarListings(listing: ListingRow): Promise<HomeListingCard[]> {
+  const labels = await getLabels()
   // Produit (bloc 13) : même catégorie (même type d'abord).
   if (listing.item) {
     const base = () =>
@@ -182,10 +184,10 @@ export async function getSimilarListings(listing: ListingRow): Promise<HomeListi
       .order('created_at', { ascending: false })
       .limit(SIMILAR_LIMIT)
     if (typeError) logError('listing.similarItemType', typeError)
-    if (sameType && sameType.length > 0) return sameType.map(toCard)
+    if (sameType && sameType.length > 0) return sameType.map((row) => toCard(row, labels.itemSpecLine))
     const { data, error } = await base().order('created_at', { ascending: false }).limit(SIMILAR_LIMIT)
     if (error) logError('listing.similarItem', error)
-    return (data ?? []).map(toCard)
+    return (data ?? []).map((row) => toCard(row, labels.itemSpecLine))
   }
   if (listing.unit?.brand) {
     const { data, error } = await supabaseAdmin
@@ -197,7 +199,7 @@ export async function getSimilarListings(listing: ListingRow): Promise<HomeListi
       .order('created_at', { ascending: false })
       .limit(SIMILAR_LIMIT)
     if (error) logError('listing.similarBrand', error)
-    if (data && data.length > 0) return data.map(toCard)
+    if (data && data.length > 0) return data.map((row) => toCard(row, labels.itemSpecLine))
   }
   const { data, error } = await supabaseAdmin
     .from('listings')
@@ -208,5 +210,5 @@ export async function getSimilarListings(listing: ListingRow): Promise<HomeListi
     .order('created_at', { ascending: false })
     .limit(SIMILAR_LIMIT)
   if (error) logError('listing.similarType', error)
-  return (data ?? []).map(toCard)
+  return (data ?? []).map((row) => toCard(row, labels.itemSpecLine))
 }

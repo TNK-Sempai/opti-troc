@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { countryLabels } from '@/lib/copy/home'
+import { countryLabels } from '@/lib/copy/admin'
 import { adminLongDate, adminSince, dossiersCopy as c, registryUrl } from '@/lib/copy/admin'
 import { signupRefLabel } from '@/lib/signup-ref'
 import { AdminAvatar } from './AdminParts'

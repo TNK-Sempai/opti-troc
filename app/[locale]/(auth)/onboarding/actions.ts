@@ -39,8 +39,7 @@ export async function completeOnboarding(data: OnboardingData, eventId?: string)
     if (data.acceptedTerms !== true) {
       return {
         success: false,
-        error:
-          "Veuillez certifier l'exactitude de vos informations et accepter les conditions pour envoyer votre dossier.",
+        error: 'termsRequired',
       }
     }
 
@@ -50,7 +49,7 @@ export async function completeOnboarding(data: OnboardingData, eventId?: string)
     const { data: { user }, error: userError } = await supabase.auth.getUser()
 
     if (userError || !user) {
-      throw new Error('Non authentifié')
+      throw new Error('notAuthenticated')
     }
 
     const userId = user.id
@@ -59,7 +58,7 @@ export async function completeOnboarding(data: OnboardingData, eventId?: string)
     // écriture (dossier attendu, type authenticated, fichier existant).
     const officialDocument = await verifyOfficialDocument(data.officialDocument)
     if (!officialDocument) {
-      throw new Error("Le justificatif n'a pas pu être vérifié. Merci de l'envoyer à nouveau.")
+      throw new Error('documentNotVerified')
     }
 
     // Mettre à jour le profil avec toutes les infos
@@ -108,7 +107,7 @@ export async function completeOnboarding(data: OnboardingData, eventId?: string)
         hint: updateError.hint,
         columns: Object.keys(profileUpdate),
       })
-      throw new Error('Erreur lors de la mise à jour du profil')
+      throw new Error('profileUpdateFailed')
     }
 
     // Créer l'entrée pour le document officiel
@@ -134,7 +133,7 @@ export async function completeOnboarding(data: OnboardingData, eventId?: string)
         details: docError.details,
         hint: docError.hint,
       })
-      throw new Error('Erreur lors de l\'enregistrement du document')
+      throw new Error('documentSaveFailed')
     }
 
     // Récupérer les infos du profil pour l'email
@@ -267,7 +266,7 @@ export async function completeOnboarding(data: OnboardingData, eventId?: string)
 
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Une erreur est survenue',
+      error: error instanceof Error ? error.message : 'generic',
     }
   }
 }

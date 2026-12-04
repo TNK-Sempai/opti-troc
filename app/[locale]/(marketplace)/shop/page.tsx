@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { pageMetadataForRequest } from '@/lib/seo-request'
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd'
-import { seoCopy } from '@/lib/copy/seo'
 import { Link } from '@/i18n/navigation'
 import { getValidatedUser } from '@/lib/auth-helpers'
-import { shopCopy, shopMeta } from '@/lib/copy/shop'
+import { getCopy } from '@/i18n/server'
+import { getLabels } from '@/lib/i18n/labels'
+import { ClientMessages } from '@/components/i18n/ClientMessages'
+import type { Messages } from '@/i18n/messages'
 import {
   countActiveFilters,
   countActiveListings,
@@ -29,7 +31,6 @@ import {
 } from '@/components/shop/ShopSections'
 import { ShopFilterAside, ShopFilters, SortSelect, ViewToggle } from '@/components/shop/ShopControls'
 import { Icon } from '@/components/shop/ShopIcons'
-import { offerCategoryLabel } from '@/lib/product-categories'
 import s from '@/components/shop/shop.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -40,6 +41,7 @@ export const dynamic = 'force-dynamic'
  */
 export async function generateMetadata({ searchParams }: { searchParams: Promise<ShopSearchParams> }): Promise<Metadata> {
   const f = parseShopParams(await searchParams)
+  const [{ seoCopy }, { shopMeta }] = await Promise.all([getCopy('seo'), getCopy('shop')])
   const cats = seoCopy.shopCategories
   if (f.itemCategory) {
     return pageMetadataForRequest({ ...cats[f.itemCategory], path: `/shop?type=item&categorie=${f.itemCategory}`, image: 'annonces' })
@@ -50,15 +52,50 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return pageMetadataForRequest({ title: shopMeta.title, description: shopMeta.description, path: '/shop', image: 'annonces' })
 }
 
-export default async function ShopPage({ searchParams }: { searchParams: Promise<ShopSearchParams> }) {
+/**
+ * Titre selon le filtre : catégorie de produit, type d'annonce ou catégorie
+ * de monture (intitulés : shop.shopCopy.titles).
+ */
+function shopTitle(
+  titles: Messages['shop']['shopCopy']['titles'],
+  category: string | null,
+  type: string | null,
+  itemLabel: string | null
+): string {
+  if (itemLabel) return itemLabel
+  if (type === 'lot') return titles.lot
+  if (category === 'vue') return titles.vue
+  if (category === 'solaires') return titles.solaires
+  if (category === 'sport') return titles.sport
+  if (type === 'unit') return titles.unit
+  if (type === 'item') return titles.items
+  return titles.all
+}
+
+// Les filtres (composants client) lisent les textes de /shop et des annonces.
+export default function ShopPage(props: { searchParams: Promise<ShopSearchParams> }) {
+  return (
+    <ClientMessages namespaces={['shop', 'listing']}>
+      <ShopPageContent {...props} />
+    </ClientMessages>
+  )
+}
+
+async function ShopPageContent({ searchParams }: { searchParams: Promise<ShopSearchParams> }) {
   const params = await searchParams
   const filters = parseShopParams(params)
 
-  const [validatedUser, totalActive] = await Promise.all([getValidatedUser(), countActiveListings()])
+  const [validatedUser, totalActive, { seoCopy }, { shopCopy }, L] = await Promise.all([
+    getValidatedUser(),
+    countActiveListings(),
+    getCopy('seo'),
+    getCopy('shop'),
+    getLabels(),
+  ])
   const showPrices = validatedUser?.isValidated ?? false
   // Même seuil que l'accueil : sous 6 annonces actives, état de lancement.
   const launch = totalActive < SHOP_LISTINGS_THRESHOLD
-  const title = shopCopy.title(filters.category, filters.type, offerCategoryLabel(filters.itemCategory))
+  const title = shopTitle(shopCopy.titles, filters.category, filters.type, L.offerCategoryLabel(filters.itemCategory))
   // Fil d'Ariane structuré : Accueil > Annonces (> catégorie choisie).
   const breadcrumb = (
     <BreadcrumbJsonLd

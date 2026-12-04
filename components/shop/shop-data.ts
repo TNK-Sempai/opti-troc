@@ -26,6 +26,7 @@ import {
   unitSearchFilter,
 } from './search-filter'
 import { ITEM_CATEGORIES, ITEM_CATEGORY_KEYS, isItemCategory, type ItemCategoryKey } from '@/lib/product-categories'
+import { getLabels } from '@/lib/i18n/labels'
 
 export const SHOP_PAGE_SIZE = 12
 /** Au-delà, le bouton "Afficher plus" s'arrête (240 annonces affichées). */
@@ -136,6 +137,7 @@ export async function countActiveListings(): Promise<number> {
 export async function loadShopListings(
   f: ShopFilters
 ): Promise<{ cards: HomeListingCard[]; hasMore: boolean }> {
+  const labels = await getLabels()
   // Les filtres propres aux montures à l'unité excluent les lots, comme avant.
   // Calibre verre saisi dans la recherche ("lindberg 52") : seules les
   // montures à l'unité ont un calibre, donc les lots sont exclus.
@@ -214,7 +216,7 @@ export async function loadShopListings(
     return { cards: [], hasMore: false }
   }
   return {
-    cards: (data ?? []).map(toCard),
+    cards: (data ?? []).map((row) => toCard(row, labels.itemSpecLine)),
     hasMore: (count ?? 0) > end + 1 && f.page < MAX_PAGES,
   }
 }
@@ -240,6 +242,7 @@ function itemTypeValues(word: string, category: ItemCategoryKey | null): string[
 
 /** État de lancement : les quelques annonces actives, sans filtre. */
 export async function loadLaunchListings(): Promise<HomeListingCard[]> {
+  const labels = await getLabels()
   const { data, error } = await supabaseAdmin
     .from('listings')
     .select(listingCardColumns())
@@ -250,7 +253,7 @@ export async function loadLaunchListings(): Promise<HomeListingCard[]> {
     logError('shop.launch', error)
     return []
   }
-  return (data ?? []).map(toCard)
+  return (data ?? []).map((row) => toCard(row, labels.itemSpecLine))
 }
 
 /** Marques des montures actives, pour le filtre (une seule colonne lue). */
