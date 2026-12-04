@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/auth-helpers'
 import { revalidatePath } from 'next/cache'
 
@@ -20,7 +20,8 @@ export async function updateMessageStatus(messageId: string, status: string) {
     return { success: false, error: 'Invalid status value' }
   }
 
-  const supabase = await createClient()
+  // Clé de service : plus aucune policy sur contact_messages (lot 1, SEC-01).
+  const supabase = supabaseAdmin
   
   const { error } = await supabase
     .from('contact_messages')
@@ -51,7 +52,8 @@ export async function archiveMessage(messageId: string) {
     return { success: false, error: auth.error }
   }
 
-  const supabase = await createClient()
+  // Clé de service : plus aucune policy sur contact_messages (lot 1, SEC-01).
+  const supabase = supabaseAdmin
 
   // Calculer la date d'expiration (5 ans)
   const expirationDate = new Date()
@@ -89,7 +91,8 @@ export async function deleteMessage(messageId: string) {
     return { success: false, error: auth.error }
   }
 
-  const supabase = await createClient()
+  // Clé de service : plus aucune policy sur contact_messages (lot 1, SEC-01).
+  const supabase = supabaseAdmin
 
   const { error } = await supabase
     .from('contact_messages')
