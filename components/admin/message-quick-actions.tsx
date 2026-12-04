@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { archiveMessage, updateMessageStatus } from '@/app/actions/messages'
+import { archiveMessage, unarchiveMessage, updateMessageStatus } from '@/app/actions/messages'
 import { messagesCopy } from '@/lib/copy/admin'
 import shop from '@/components/shop/shop.module.css'
 import a from './admin.module.css'
@@ -16,6 +16,8 @@ interface MessageInfo {
   email: string
   subject: string
   status: string
+  /** Message archivé (archived_at renseigné). */
+  archived?: boolean
 }
 
 /** Réponse par messagerie interne : même route et même passage à « répondu » qu'avant. */
@@ -47,7 +49,12 @@ export function MessageReplyButton({ message }: { message: MessageInfo }) {
       if (!response.ok) {
         throw new Error(data.error || d.error)
       }
-      await updateMessageStatus(message.id, 'replied')
+      const statusResult = await updateMessageStatus(message.id, 'replied')
+      if (!statusResult.success) {
+        // La réponse est partie : on le dit, et on n'efface pas le texte.
+        router.refresh()
+        throw new Error(messagesCopy.errors.replyStatus)
+      }
       ref.current?.close()
       setReplyContent('')
       router.refresh()
@@ -142,52 +149,76 @@ export function MessageReplyButton({ message }: { message: MessageInfo }) {
   )
 }
 
-/** Actions secondaires existantes : e-mail, marquer répondu ou non, archiver. */
+/** Actions secondaires existantes : e-mail, marquer répondu ou non, archiver ou désarchiver. */
 export function MessageQuickActions({ message }: { message: MessageInfo }) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const btn = `${shop.btn} ${shop.btnSm} ${shop.btnLine}`
 
-  async function handleEmailReply() {
-    if (message.status === 'new') {
-      await updateMessageStatus(message.id, 'read')
+  /** Lance une action admin ; un échec (y compris aucune ligne modifiée) est affiché. */
+  async function run(action: () => Promise<{ success: boolean; error?: string }>) {
+    setIsLoading(true)
+    setError(null)
+    try {
+      const result = await action()
+      if (!result.success) setError(result.error ?? messagesCopy.errors.failed)
       router.refresh()
+    } catch {
+      setError(messagesCopy.errors.failed)
+    } finally {
+      setIsLoading(false)
     }
+  }
+
+  async function handleEmailReply() {
     window.open(`mailto:${message.email}`, '_blank')
+    if (message.status === 'new') await run(() => updateMessageStatus(message.id, 'read'))
   }
 
   async function setStatus(status: 'replied' | 'new') {
-    setIsLoading(true)
-    await updateMessageStatus(message.id, status)
-    router.refresh()
-    setIsLoading(false)
+    await run(() => updateMessageStatus(message.id, status))
   }
 
   async function handleArchive() {
     if (!confirm(messagesCopy.archiveConfirm)) return
-    setIsLoading(true)
-    await archiveMessage(message.id)
-    router.refresh()
-    setIsLoading(false)
+    await run(() => archiveMessage(message.id))
+  }
+
+  async function handleUnarchive() {
+    await run(() => unarchiveMessage(message.id))
   }
 
   return (
-    <div className={a.actionsRow}>
-      <button type="button" onClick={handleEmailReply} disabled={isLoading} className={btn}>
-        {t.email}
-      </button>
-      {message.status !== 'replied' ? (
-        <button type="button" onClick={() => setStatus('replied')} disabled={isLoading} className={btn}>
-          {t.markReplied}
+    <>
+      <div className={a.actionsRow}>
+        <button type="button" onClick={handleEmailReply} disabled={isLoading} className={btn}>
+          {t.email}
         </button>
-      ) : (
-        <button type="button" onClick={() => setStatus('new')} disabled={isLoading} className={btn}>
-          {t.markUnreplied}
-        </button>
+        {message.status !== 'replied' ? (
+          <button type="button" onClick={() => setStatus('replied')} disabled={isLoading} className={btn}>
+            {t.markReplied}
+          </button>
+        ) : (
+          <button type="button" onClick={() => setStatus('new')} disabled={isLoading} className={btn}>
+            {t.markUnreplied}
+          </button>
+        )}
+        {message.archived ? (
+          <button type="button" onClick={handleUnarchive} disabled={isLoading} className={btn}>
+            {t.unarchive}
+          </button>
+        ) : (
+          <button type="button" onClick={handleArchive} disabled={isLoading} className={`${shop.btn} ${shop.btnSm} ${a.btnDanger}`}>
+            {t.archive}
+          </button>
+        )}
+      </div>
+      {error && (
+        <p className={a.error} role="alert">
+          {error}
+        </p>
       )}
-      <button type="button" onClick={handleArchive} disabled={isLoading} className={`${shop.btn} ${shop.btnSm} ${a.btnDanger}`}>
-        {t.archive}
-      </button>
-    </div>
+    </>
   )
 }

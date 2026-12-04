@@ -25,19 +25,23 @@ export default async function AdminMessagesPage({
 }) {
   const params = await searchParams
 
-  let query = supabaseAdmin
+  // Tous les messages, archivés compris : le tri par onglet se fait ici.
+  // Un message archivé (archived_at renseigné) ne figure que dans « Archivés ».
+  const { data: messages, error } = await supabaseAdmin
     .from('contact_messages')
     .select('*')
     .order('created_at', { ascending: false })
 
-  const validStatus = validateMessageStatus(params.status)
-  if (validStatus) {
-    query = query.eq('status', validStatus)
+  if (error) {
+    console.error('[admin/messages] Lecture impossible', { code: error.code, message: error.message })
   }
 
-  const { data: messages } = await query
+  const showArchived = params.status === 'archived'
+  const validStatus = showArchived ? undefined : validateMessageStatus(params.status)
+  const all = (messages || []).filter((m) => !m.archived_at)
+  const archived = (messages || []).filter((m) => !!m.archived_at)
 
-  let filteredMessages = messages || []
+  let filteredMessages = showArchived ? archived : validStatus ? all.filter((m) => m.status === validStatus) : all
   if (params.search) {
     const searchLower = params.search.toLowerCase()
     filteredMessages = filteredMessages.filter(
@@ -65,8 +69,7 @@ export default async function AdminMessagesPage({
     return `/admin/messages?${new URLSearchParams({ ...base, ...overrides }).toString()}`
   }
 
-  const all = messages || []
-  const currentStatus = params.status || 'all'
+  const currentStatus = showArchived ? 'archived' : validStatus || 'all'
 
   return (
     <div className={a.wrap}>
@@ -79,10 +82,15 @@ export default async function AdminMessagesPage({
       </div>
 
       <FilterChips
-        items={(['all', 'new', 'read', 'replied'] as const).map((key) => ({
+        items={(['all', 'new', 'read', 'replied', 'archived'] as const).map((key) => ({
           href: `/admin/messages?status=${key}`,
           label: c.filters[key],
-          count: validStatus ? undefined : key === 'all' ? all.length : all.filter((m) => m.status === key).length,
+          count:
+            key === 'archived'
+              ? archived.length
+              : key === 'all'
+                ? all.length
+                : all.filter((m) => m.status === key).length,
           on: currentStatus === key,
         }))}
       />
@@ -102,6 +110,7 @@ export default async function AdminMessagesPage({
                 email: message.email,
                 subject: message.subject,
                 status: message.status,
+                archived: !!message.archived_at,
               }
               const tone = message.status === 'new' ? shop.badgeGold : message.status === 'replied' ? shop.badgeOk : ''
               return (

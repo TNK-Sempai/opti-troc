@@ -309,7 +309,7 @@ export const messagesCopy = {
   title: 'Messages de contact',
   count: (n: number) => `${n} ${plural(n, 'message')}`,
   searchPlaceholder: 'Nom, e-mail, sujet',
-  filters: { all: 'Tous', new: 'Nouveaux', read: 'Lus', replied: 'Répondus' },
+  filters: { all: 'Tous', new: 'Nouveaux', read: 'Lus', replied: 'Répondus', archived: 'Archivés' },
   empty: 'Aucun message',
   emptyFiltered: 'Essayez de modifier vos critères de recherche.',
   emptyAll: 'Les nouveaux messages apparaîtront ici.',
@@ -320,6 +320,14 @@ export const messagesCopy = {
     markReplied: 'Marquer répondu',
     markUnreplied: 'Marquer non répondu',
     archive: 'Archiver',
+    unarchive: 'Désarchiver',
+  },
+  /** Erreurs des actions admin : toujours affichées, jamais d'échec silencieux. */
+  errors: {
+    failed: "L'action n'a pas pu être enregistrée. Réessayez dans un instant.",
+    notChanged: "Ce message n'a pas été modifié : il a peut-être déjà changé ou été supprimé. Rechargez la page.",
+    invalidStatus: 'Statut inconnu.',
+    replyStatus: 'Réponse envoyée, mais le message n’a pas pu être marqué « répondu ».',
   },
   archiveConfirm: 'Archiver ce message ? Il sera conservé pendant 5 ans pour conformité légale.',
   dialog: {

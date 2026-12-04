@@ -101,12 +101,19 @@ export async function submitContactMessage(formData: FormData) {
     return { success: false, error: 'Tous les champs requis doivent être remplis' }
   }
 
-  const { error } = await supabaseAdmin
+  // Clé de service : plus aucune policy sur contact_messages (lot 1, SEC-01).
+  // La ligne insérée est relue : aucune ligne est une erreur, jamais un succès.
+  const { data: inserted, error } = await supabaseAdmin
     .from('contact_messages')
     .insert([data])
+    .select('id')
 
-  if (error) {
-    logError('submitContactMessage', error)
+  if (error || !inserted || inserted.length === 0) {
+    // console.error et non logError : ce dernier est muet en production.
+    console.error('[submitContactMessage] Insertion refusée', {
+      code: error?.code,
+      message: error?.message ?? 'aucune ligne insérée',
+    })
     return { success: false, error: 'Erreur lors de l\'envoi du message' }
   }
 
