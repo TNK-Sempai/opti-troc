@@ -603,7 +603,7 @@ export async function POST(req: NextRequest) {
     // Meta Conversions API (bloc 15) : event_id de purchase et contexte du
     // navigateur, transmis au webhook par la session seulement (pas par
     // l'abonnement). Rien sans configuration ni accord Publicité.
-    const metaCtx = await metaRequestContext()
+    const metaCtx = await metaRequestContext('Subscribe')
     const sessionMetadata = metaCtx
       ? { ...metadata, ...metaContextToMetadata(metaCtx, safeEventId(body.eventId)) }
       : metadata

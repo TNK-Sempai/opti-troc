@@ -60,12 +60,19 @@ export function safeEventId(value: unknown): string {
 /**
  * Contexte de la requête en cours (Server Action ou route), ou null si la
  * Conversions API n'est pas configurée ou si la Publicité n'est pas acceptée.
- * À appeler pendant la requête, avant after().
+ * À appeler pendant la requête, avant after(). event : nom de l'événement
+ * prévu, pour le log d'abandon (aucune donnée personnelle n'est journalisée).
  */
-export async function metaRequestContext(): Promise<MetaContext | null> {
-  if (!isMetaCapiEnabled()) return null
+export async function metaRequestContext(event: MetaEventName): Promise<MetaContext | null> {
+  if (!isMetaCapiEnabled()) {
+    console.info('[meta-capi] Envoi ignoré : configuration absente', { event })
+    return null
+  }
   const jar = await cookies()
-  if (jar.get(ADS_CONSENT_COOKIE)?.value !== '1') return null
+  if (jar.get(ADS_CONSENT_COOKIE)?.value !== '1') {
+    console.info("[meta-capi] Envoi ignoré : pas d'accord Publicité (ot_ads)", { event })
+    return null
+  }
   const h = await headers()
   const ip = getClientIp(h)
   return {
@@ -138,6 +145,16 @@ export async function sendMetaEvent(ctx: MetaContext | null, event: MetaEvent): 
     if (!res.ok) {
       const detail = await res.text().catch(() => '')
       console.error('[meta-capi] Envoi refusé', { event: event.name, status: res.status, detail: detail.slice(0, 300) })
+    } else {
+      // Réponse de Meta : { events_received, messages, fbtrace_id }. Rien de personnel.
+      const reply = (await res.json().catch(() => null)) as { events_received?: unknown; fbtrace_id?: unknown } | null
+      console.info('[meta-capi] Envoi accepté', {
+        event: event.name,
+        status: res.status,
+        events_received: reply?.events_received ?? null,
+        fbtrace_id: reply?.fbtrace_id ?? null,
+        testCode: !!cfg.testCode,
+      })
     }
   } catch (error) {
     console.error('[meta-capi] Envoi échoué', {

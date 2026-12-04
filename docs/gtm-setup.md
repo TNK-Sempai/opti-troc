@@ -1,7 +1,7 @@
 # Google Tag Manager, GA4 et Meta : configuration d'Opti-Troc
 
-Ce document décrit ce que le site envoie, ce qui est déjà réglé dans le
-conteneur GTM et ce qu'il reste à ajouter.
+Ce document décrit ce que le site envoie et ce qui est réglé dans le
+conteneur GTM.
 
 ## 1. Ce que fait le site
 
@@ -52,7 +52,9 @@ alors, une seule fois par page, juste après la mise à jour du consentement :
 Au tout premier accord, rien n'est renvoyé : GTM se charge à ce moment-là et
 le `page_view` normal part déjà après la mise à jour du consentement.
 
-## 2. Ce qui existe déjà dans GTM-K7JKPN3Z
+## 2. Ce qui est en place dans GTM-K7JKPN3Z (version 5)
+
+### GA4
 
 - **Balise Google** `G-35NBENEDXF` : `send_page_view` = `false`,
   déclencheur « Initialization - All Pages ».
@@ -66,34 +68,51 @@ le `page_view` normal part déjà après la mise à jour du consentement.
   ^(page_view|sign_up|generate_lead|purchase|publish_listing|contact_seller|publish_search)$
   ```
 
+  `ads_page_view` n'y figure pas : GA4 ne le reçoit pas.
 - **Variables de couche de données** : `DLV - event_id`, `DLV - value`,
   `DLV - currency`, `DLV - category`.
 
-## 3. À ajouter plus tard
+### Pixel Meta
 
-### Pixel Meta (dans GTM)
+Une seule balise HTML personnalisée, « Meta - Pixel et evenements ». Elle
+charge le pixel et envoie, pour chaque événement du `dataLayer` :
 
-1. Balise de base du pixel (modèle de la galerie ou HTML personnalisé), sur
-   « Initialization - All Pages ».
-   Balise `PageView` sur les événements `page_view` et `ads_page_view`
-   (expression régulière `^(page_view|ads_page_view)$`).
-2. Une balise par conversion, avec l'identifiant d'événement
-   `eventID = {{DLV - event_id}}` :
-   - `Lead` sur l'événement `generate_lead` ;
-   - `CompleteRegistration` sur `sign_up` ;
-   - `Subscribe` sur `purchase`, avec `value = {{DLV - value}}` et
-     `currency = {{DLV - currency}}`.
-3. Dans les paramètres avancés de chaque balise Meta : « Exiger un
-   consentement supplémentaire », cocher `ad_storage`.
-4. Renseigner `NEXT_PUBLIC_META_PIXEL_ID` et `META_CAPI_ACCESS_TOKEN` sur
-   Vercel : la Conversions API (côté serveur, `lib/meta-capi.ts`) envoie alors
-   les mêmes trois événements avec le même `event_id`. Meta garde un seul
-   exemplaire de chaque.
+| Événement du site | Événement Meta |
+|---|---|
+| `page_view`, `ads_page_view` | `PageView` |
+| `sign_up` | `CompleteRegistration` |
+| `generate_lead` | `Lead` |
+| `contact_seller` | `Contact` |
+| `purchase` | `Subscribe`, avec `value` et `currency` |
+| `publish_listing`, `publish_search` | `trackCustom` |
 
-La Conversions API n'envoie rien sans le cookie `ot_ads=1`, posé par le
-bandeau quand « Publicité » est accepté.
+- Chaque événement part avec `eventID = {{DLV - event_id}}`.
+- Le comptage automatique des changements de page par le pixel est désactivé
+  (`fbq.disablePushState = true`) : seul le `page_view` du site compte.
+- Consentement supplémentaire requis : `ad_storage` et `ad_user_data`. La
+  balise ne se déclenche pas sans accord « Publicité ».
 
-### Conversions Google Ads
+## 3. Conversions API de Meta (côté serveur)
+
+`lib/meta-capi.ts` envoie `CompleteRegistration`, `Lead` et `Subscribe` avec
+le même `event_id` que l'événement navigateur (`sign_up`, `generate_lead`,
+`purchase`) : Meta garde un seul exemplaire de chaque.
+
+- Il faut `NEXT_PUBLIC_META_PIXEL_ID` et `META_CAPI_ACCESS_TOKEN` sur Vercel.
+- Rien n'est envoyé sans le cookie `ot_ads=1`, posé par le bandeau quand
+  « Publicité » est accepté.
+- Chaque tentative laisse une ligne dans les logs Vercel, préfixée
+  `[meta-capi]` (sans donnée personnelle) :
+  - `Envoi ignoré : configuration absente` ou
+    `Envoi ignoré : pas d'accord Publicité (ot_ads)`, avec l'événement ;
+  - `Envoi accepté`, avec l'événement, le code HTTP, `events_received`,
+    `fbtrace_id` et `testCode` (code de test joint ou non) ;
+  - `Envoi refusé` ou `Envoi échoué` en cas d'erreur.
+
+## 4. Conversions Google Ads (à faire)
+
+À faire : le compte Google Ads n'est pas finalisé, aucune conversion n'est
+créée ni importée.
 
 1. Lier Google Ads à la propriété GA4.
 2. Dans Google Ads, importer depuis GA4 les événements clés `generate_lead` et
@@ -101,7 +120,7 @@ bandeau quand « Publicité » est accepté.
 3. Plus tard, si besoin : balise de conversion Google Ads native dans GTM,
    sur les mêmes déclencheurs, soumise à `ad_storage`.
 
-## 4. Tester
+## 5. Tester
 
 1. En local, mettre `NEXT_PUBLIC_GTM_ID=GTM-K7JKPN3Z` dans `.env.local`,
    lancer le site (`npm run dev`).
@@ -118,4 +137,5 @@ bandeau quand « Publicité » est accepté.
 5. Dans GA4 : **Admin > DebugView** montre les événements reçus.
 6. Pour la Conversions API : renseigner `META_CAPI_TEST_EVENT_CODE` avec le
    code de l'onglet « Tester les événements » du Gestionnaire d'événements
-   Meta, puis le vider après les tests.
+   Meta, redéployer, puis le vider après les tests. Les logs Vercel
+   (`[meta-capi]`) disent si chaque envoi est parti, ignoré ou refusé.

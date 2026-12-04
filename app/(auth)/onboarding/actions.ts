@@ -228,7 +228,7 @@ export async function completeOnboarding(data: OnboardingData, eventId?: string)
 
     // Meta Conversions API (bloc 15) : Lead. Rien sans configuration ni
     // accord Publicité ; jamais bloquant, envoyé après la réponse.
-    const metaCtx = await metaRequestContext()
+    const metaCtx = await metaRequestContext('Lead')
     if (metaCtx) {
       const metaEventId = safeEventId(eventId)
       const email = user.email ?? null

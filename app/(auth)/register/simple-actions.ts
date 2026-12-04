@@ -119,7 +119,7 @@ export async function registerSimple(data: SimpleRegistrationForm, signupRef?: s
 
     // Meta Conversions API (bloc 15) : rien sans configuration ni accord
     // Publicité ; jamais bloquant, envoyé après la réponse.
-    const metaCtx = await metaRequestContext()
+    const metaCtx = await metaRequestContext('CompleteRegistration')
     if (metaCtx) {
       const metaEventId = safeEventId(eventId)
       after(() => sendMetaEvent(metaCtx, { name: 'CompleteRegistration', eventId: metaEventId, email: data.email }))
