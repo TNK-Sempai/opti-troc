@@ -116,6 +116,7 @@ export function readConsent(): ConsentChoice | null {
 /** Noms d'événements exacts, lus par le déclencheur GTM. */
 export type AnalyticsEvent =
   | 'page_view'
+  | 'ads_page_view'
   | 'sign_up'
   | 'generate_lead'
   | 'purchase'
@@ -136,6 +137,8 @@ export interface AnalyticsParams {
  */
 const EVENT_PURPOSES: Record<AnalyticsEvent, (keyof ConsentChoice)[]> = {
   page_view: ['analytics', 'ads'],
+  // Rattrapage de la page en cours pour la publicité seule (voir catchUpPageView).
+  ads_page_view: ['ads'],
   sign_up: ['analytics', 'ads'],
   generate_lead: ['analytics', 'ads'],
   purchase: ['analytics', 'ads'],
@@ -155,6 +158,8 @@ let current: ConsentChoice | null = null
 let defaultSent = false
 let gtmInjected = false
 let lastPageView: string | null = null
+/** Catégories acceptées quand la page en cours a été comptée (page_view ou rattrapage). */
+let pageSeen: { page: string; analytics: boolean; ads: boolean } | null = null
 
 /** Identifiant unique d'événement (uuid v4), partagé avec la Conversions API. */
 export function newEventId(): string {
@@ -241,7 +246,35 @@ export function trackPageView(): void {
   if (!gtmInjected) return
   const key = pageKey()
   if (key === lastPageView) return
-  if (track('page_view')) lastPageView = key
+  if (track('page_view')) {
+    lastPageView = key
+    pageSeen = { page: key, analytics: !!current?.analytics, ads: !!current?.ads }
+  }
+}
+
+/**
+ * Le visiteur accepte une catégorie alors que GTM tourne déjà sur la page :
+ * le page_view de cette page a été traité avec l'ancien consentement, et les
+ * outils qui viennent d'être autorisés ne l'ont pas vu. On le renvoie après
+ * le consent update, seulement pour une catégorie qui n'a pas encore vu la
+ * page (pageSeen) : une seule fois par page, et jamais après un simple
+ * réenregistrement, un refus ou un retrait suivi d'un nouvel accord.
+ * - mesure d'audience acquise : nouveau page_view (vu par GA4 et la publicité) ;
+ * - publicité seule acquise : ads_page_view, pour ne pas compter la page
+ *   deux fois dans GA4.
+ * Au premier accord de la page, GTM n'est pas encore chargé : le page_view
+ * normal part juste après le consent update (injectGtm), rien à rattraper.
+ */
+function catchUpPageView(choice: ConsentChoice): void {
+  const page = pageKey()
+  if (!pageSeen || pageSeen.page !== page || lastPageView !== page) return
+  const gainedAnalytics = choice.analytics && !pageSeen.analytics
+  const gainedAds = choice.ads && !pageSeen.ads
+  if (gainedAnalytics) {
+    if (track('page_view')) pageSeen = { page, analytics: true, ads: pageSeen.ads || choice.ads }
+  } else if (gainedAds) {
+    if (track('ads_page_view')) pageSeen = { ...pageSeen, ads: true }
+  }
 }
 
 /** Charge GTM, une seule fois par page. */
@@ -313,5 +346,8 @@ export function applyConsent(choice: ConsentChoice, { save = true }: { save?: bo
   ensureConsentDefault(w)
   w.gtag!('consent', 'update', consentState(choice))
   if (w.fbq) w.fbq('consent', choice.ads ? 'grant' : 'revoke')
+  const gtmAlreadyLoaded = gtmInjected
   if (choice.analytics || choice.ads) injectGtm(w)
+  // Choix enregistré depuis le bandeau, GTM déjà actif sur la page.
+  if (save && gtmAlreadyLoaded) catchUpPageView(choice)
 }

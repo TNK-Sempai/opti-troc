@@ -29,6 +29,7 @@ conteneur GTM et ce qu'il reste à ajouter.
 | Événement | Quand | Paramètres |
 |---|---|---|
 | `page_view` | Premier affichage (juste après le chargement de GTM), puis chaque changement de page | |
+| `ads_page_view` | Rattrapage : la Publicité seule vient d'être acceptée alors que GTM tournait déjà sur la page (pas envoyé à GA4) | |
 | `sign_up` | Compte créé | |
 | `generate_lead` | Dossier professionnel envoyé | |
 | `purchase` | Retour de Stripe, abonnement enregistré | `value`, `currency` |
@@ -38,6 +39,18 @@ conteneur GTM et ce qu'il reste à ajouter.
 
 La vue de page automatique de GA4 est désactivée : c'est le site qui envoie
 `page_view`, une seule fois par page.
+
+Rattrapage au consentement : si le visiteur accepte une catégorie alors que GTM
+tourne déjà sur la page (une autre catégorie était acceptée), la page en cours
+n'a pas été vue par les outils qui viennent d'être autorisés. Le site renvoie
+alors, une seule fois par page, juste après la mise à jour du consentement :
+
+- `page_view` si la mesure d'audience vient d'être acceptée ;
+- sinon `ads_page_view` si seule la publicité vient d'être acceptée, pour ne
+  pas compter la page deux fois dans GA4.
+
+Au tout premier accord, rien n'est renvoyé : GTM se charge à ce moment-là et
+le `page_view` normal part déjà après la mise à jour du consentement.
 
 ## 2. Ce qui existe déjà dans GTM-K7JKPN3Z
 
@@ -62,6 +75,8 @@ La vue de page automatique de GA4 est désactivée : c'est le site qui envoie
 
 1. Balise de base du pixel (modèle de la galerie ou HTML personnalisé), sur
    « Initialization - All Pages ».
+   Balise `PageView` sur les événements `page_view` et `ads_page_view`
+   (expression régulière `^(page_view|ads_page_view)$`).
 2. Une balise par conversion, avec l'identifiant d'événement
    `eventID = {{DLV - event_id}}` :
    - `Lead` sur l'événement `generate_lead` ;
