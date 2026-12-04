@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Inter_Tight, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SITE_URL, ogImage } from "@/lib/seo";
@@ -7,26 +7,31 @@ import { seoCopy } from "@/lib/copy/seo";
 import CookieConsent from "@/components/CookieConsent";
 import { SignupRefCapture } from "@/components/SignupRefCapture";
 
-// Texte courant
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Polices servies par le site (app/fonts), sous-ensemble latin de Google
+// Fonts : mêmes fichiers qu'avant, sans appel à Google pendant le build (le
+// build Turbopack de Vercel échouait sur le chargeur Google de Next.js).
+// Polices de secours ajustées sur Arial, comme avant.
+
+// Texte courant (fichier variable : graisses 400, 500 et 600)
+const inter = localFont({
+  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "400 600", style: "normal" }],
   variable: "--font-inter",
   display: "swap",
 });
 
-// Titres et prix
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+// Titres et prix (fichier variable : graisses 600 et 700)
+const interTight = localFont({
+  src: [{ path: "./fonts/inter-tight-latin-wght.woff2", weight: "600 700", style: "normal" }],
   variable: "--font-inter-tight",
   display: "swap",
 });
 
 // Calibres et références
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const plexMono = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-mono-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-latin-500.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-plex-mono",
   display: "swap",
 });
