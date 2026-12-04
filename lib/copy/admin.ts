@@ -4,18 +4,19 @@
  *
  * Importé par des composants client : aucune dépendance serveur ici.
  */
+import { formatDate } from '@/lib/format'
+import { EARLY_BIRD_FEE_EUROS } from '@/lib/pricing'
 
 const plural = (n: number, word: string, many = `${word}s`) => (n > 1 ? many : word)
-const PARIS = 'Europe/Paris'
-
+// Admin : en français seulement (hors du routage des langues).
 /** "12 nov. 2026" */
 export function adminShortDate(value: string | Date) {
-  return new Date(value).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PARIS })
+  return formatDate(value, { day: 'numeric', month: 'short', year: 'numeric' }, 'fr')
 }
 
 /** "12 novembre 2026" */
 export function adminLongDate(value: string | Date) {
-  return new Date(value).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: PARIS })
+  return formatDate(value, { day: 'numeric', month: 'long', year: 'numeric' }, 'fr')
 }
 
 /** Ancienneté courte : "il y a 12 min", "il y a 2 h", "hier", "il y a 3 j", puis la date. */
@@ -226,7 +227,7 @@ export const usersCopy = {
     registered: 'Inscription',
     plan: 'Formule souscrite',
     launchUsed: 'Offre de lancement utilisée le',
-    feeWaived: '3 euros offerts',
+    feeWaived: `${EARLY_BIRD_FEE_EUROS} euros offerts`,
     trialEnd: "Fin d'essai",
     adminRole: 'Administrateur',
     actions: 'Actions',

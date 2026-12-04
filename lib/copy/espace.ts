@@ -8,6 +8,8 @@
  * (serveur uniquement). La durée de l'essai est passée en paramètre.
  */
 import { ANNUAL_PRICE_EUROS } from '@/lib/pricing'
+import { formatDate, formatTime } from '@/lib/format'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 const plural = (n: number, word: string, many = `${word}s`) => (n > 1 ? many : word)
 
@@ -20,20 +22,19 @@ export function mailto(subject: string, body = '') {
   return `mailto:${CONTACT_EMAIL}?${params.join('&')}`
 }
 
-const PARIS = 'Europe/Paris'
-
-/** "28 février 2027" */
-export function longDate(value: string | Date) {
-  return new Date(value).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: PARIS })
+/** "28 février 2027" (français par défaut). */
+export function longDate(value: string | Date, locale?: AppLocale) {
+  return formatDate(value, { day: 'numeric', month: 'long', year: 'numeric' }, locale)
 }
 
-/** "28 févr. 2027" */
-export function shortDate(value: string | Date) {
-  return new Date(value).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PARIS })
+/** "28 févr. 2027" (français par défaut). */
+export function shortDate(value: string | Date, locale?: AppLocale) {
+  return formatDate(value, { day: 'numeric', month: 'short', year: 'numeric' }, locale)
 }
 
+/** Clé de jour (comparaison seulement, jamais affichée). */
 function dayKey(d: Date) {
-  return d.toLocaleDateString('fr-FR', { timeZone: PARIS })
+  return formatDate(d)
 }
 
 /** Ancienneté en jours entiers. */
@@ -81,14 +82,14 @@ export const espaceCommon = {
   messageWhen: (value: string, now = new Date()) => {
     const d = new Date(value)
     if (dayKey(d) === dayKey(now)) {
-      return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: PARIS })
+      return formatTime(d)
     }
     if (dayKey(d) === dayKey(new Date(now.getTime() - 86_400_000))) return 'Hier'
     if (now.getTime() - d.getTime() < 6 * 86_400_000) {
-      const day = d.toLocaleDateString('fr-FR', { weekday: 'short', timeZone: PARIS })
+      const day = formatDate(d, { weekday: 'short' })
       return day.charAt(0).toUpperCase() + day.slice(1)
     }
-    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: PARIS })
+    return formatDate(d, { day: 'numeric', month: 'short' })
   },
 }
 
@@ -209,7 +210,7 @@ export const profileCopy = {
   metaTitle: 'Profil et abonnement',
   verified: 'Entreprise vérifiée',
   memberSince: (date: string) =>
-    `Membre depuis ${new Date(date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: PARIS })}`,
+    `Membre depuis ${formatDate(date, { month: 'long', year: 'numeric' })}`,
   navLabel: 'Sections du profil',
   sections: {
     entreprise: 'Entreprise',

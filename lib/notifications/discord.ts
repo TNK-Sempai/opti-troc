@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { formatDate } from '@/lib/format'
 
 /** Or Opti-Troc, pour la barre latérale de l'embed. */
 const EMBED_COLOR = 0xd4af37
@@ -17,12 +18,8 @@ const PLAN_LABELS: Record<string, string> = {
 
 /** Date jj/mm/aaaa, heure de Bruxelles. */
 function formatDiscordDate(value: string): string {
-  return new Date(value).toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'Europe/Brussels',
-  })
+  // Notifications internes : toujours en français.
+  return formatDate(value, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Brussels' }, 'fr')
 }
 
 /** Tronque un texte saisi par un tiers pour un champ d'embed Discord. */

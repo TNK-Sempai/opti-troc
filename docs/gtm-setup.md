@@ -19,11 +19,16 @@ conteneur GTM.
 - Le site pousse dans `dataLayer` des objets de forme fixe :
 
   ```js
-  { event: 'purchase', event_id: '7b1e…', value: 129, currency: 'EUR' }
-  { event: 'publish_listing', event_id: '…', category: 'monture' }
+  { event: 'purchase', event_id: '7b1e…', language: 'fr', value: 129, currency: 'EUR' }
+  { event: 'publish_listing', event_id: '…', language: 'nl', category: 'monture' }
   ```
 
-  Clés possibles : `event`, `event_id`, `value`, `currency`, `category`.
+  Clés possibles : `event`, `event_id`, `language`, `value`, `currency`,
+  `category`. `language` vaut `fr`, `nl` ou `en` (langue de la page) et
+  accompagne chaque événement. Pour l'exploiter dans GA4 : variable de couche
+  de données `DLV - language`, paramètre `language` sur la balise
+  « GA4 - Evenements Opti-Troc », puis dimension personnalisée « language »
+  (portée événement) dans GA4.
   Jamais d'e-mail, de nom, de téléphone ni de numéro de TVA.
 
 | Événement | Quand | Paramètres |

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
 import { homeHero } from '@/lib/copy/home'
 import { ChevronIcon } from './HomeIcons'

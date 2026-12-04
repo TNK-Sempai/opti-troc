@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { wantedDashboardCopy } from '@/lib/copy/wanted'
 import { WantedFields, type WantedDefaults } from './WantedFields'

@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { countryLabels, euros, homeListings } from '@/lib/copy/home'
 import { listingCopy, listingStateLabels, NEW_STATES } from '@/lib/copy/listing'
 import { shopCopy } from '@/lib/copy/shop'
@@ -10,6 +10,8 @@ import { ProductIcon } from './ProductIcon'
 import { ITEM_CATEGORIES, isItemCategory, itemState } from '@/lib/product-categories'
 import { listingHref } from './return-link'
 import s from './shop.module.css'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 export interface ShopCardProps {
   card: HomeListingCard
@@ -75,7 +77,8 @@ function Badge({ card, sold }: { card: HomeListingCard; sold: boolean }) {
 }
 
 function Price({ card, showPrices }: { card: HomeListingCard; showPrices: boolean }) {
-  if (showPrices && card.price != null) return <span className={s.price}>{euros(Number(card.price))}</span>
+  const locale = useLocale() as AppLocale
+  if (showPrices && card.price != null) return <span className={s.price}>{euros(Number(card.price), locale)}</span>
   return <span className={s.priceHidden}>{shopCopy.card.priceHidden}</span>
 }
 

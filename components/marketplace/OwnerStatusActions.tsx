@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { listingCopy } from '@/lib/copy/listing'
 import {
   LISTING_STATUS_ACTIONS,

@@ -8,6 +8,7 @@
  */
 import type { Metadata } from 'next'
 import { seoCopy } from '@/lib/copy/seo'
+import { DEFAULT_LOCALE, INDEXED_LOCALES, OG_LOCALES, isIndexedLocale, localizePath, type AppLocale } from '@/lib/i18n/locales'
 
 /** Adresse publique de référence (www), utilisée pour toutes les canoniques. */
 export const SITE_URL = 'https://www.opti-troc.com'
@@ -49,9 +50,24 @@ export const PRIVATE_PREFIXES = [
 ] as const
 
 /**
+ * Variantes de langue d'une adresse (hreflang) : une par langue publiée
+ * (INDEXED_LOCALES), et x-default vers le français. Vide tant que seul le
+ * français est publié (aucune balise ajoutée). Chemins relatifs, complétés
+ * par metadataBase (pages) ou SITE_URL (sitemap).
+ */
+export function languageAlternates(path: string): Record<string, string> | undefined {
+  if (INDEXED_LOCALES.length < 2) return undefined
+  const languages: Record<string, string> = {}
+  for (const locale of INDEXED_LOCALES) languages[locale] = localizePath(path, locale)
+  languages['x-default'] = localizePath(path, DEFAULT_LOCALE)
+  return languages
+}
+
+/**
  * Métadonnées d'une page publique : titre (complété par le modèle
- * « %s · Opti-Troc »), description, canonique sans paramètre de suivi, et
- * Open Graph / Twitter cohérents.
+ * « %s · Opti-Troc »), description, canonique sans paramètre de suivi dans
+ * la langue de la page, hreflang des trois langues, et Open Graph /
+ * Twitter cohérents. En français, canonique et og:url sont inchangés.
  */
 export function pageMetadata({
   title,
@@ -60,6 +76,7 @@ export function pageMetadata({
   absoluteTitle = false,
   robots,
   image = 'defaut',
+  locale = DEFAULT_LOCALE,
 }: {
   title: string
   description: string
@@ -70,24 +87,30 @@ export function pageMetadata({
   robots?: Metadata['robots']
   /** Image de partage de la page (og-defaut sinon). */
   image?: OgImageKey
+  /** Langue de la page (français par défaut). */
+  locale?: AppLocale
 }): Metadata {
   const og = ogImage(image)
   const fullTitle = absoluteTitle ? title : `${title}${seoCopy.titleSuffix}`
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: localizePath(path, locale),
+      ...(languageAlternates(path) ? { languages: languageAlternates(path) } : {}),
+    },
     openGraph: {
       siteName: seoCopy.siteName,
-      locale: 'fr_BE',
+      locale: OG_LOCALES[locale],
       type: 'website',
       title: fullTitle,
       description,
-      url: path,
+      url: localizePath(path, locale),
       images: [og],
     },
     twitter: { card: 'summary_large_image', title: fullTitle, description, images: [og] },
-    ...(robots ? { robots } : {}),
+    // Langue pas encore publiée : accessible mais jamais indexée.
+    ...(robots ? { robots } : isIndexedLocale(locale) ? {} : { robots: NO_INDEX }),
   }
 }
 

@@ -3,6 +3,8 @@
  * recherches (/dashboard/wanted-items) et e-mail d'alerte.
  * On n'affiche jamais le nom du demandeur : seulement sa ville et son pays.
  */
+import { formatDate } from '@/lib/format'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 export const wantedMeta = {
   title: 'Recherches de confrères',
@@ -11,7 +13,7 @@ export const wantedMeta = {
 } as const
 
 /** "il y a 2 h", "hier", "il y a 3 j", sinon la date. */
-export function relativeDay(value: string | null, now = Date.now()): string {
+export function relativeDay(value: string | null, locale?: AppLocale, now = Date.now()): string {
   if (!value) return ''
   const diff = now - new Date(value).getTime()
   const hours = Math.floor(diff / 3_600_000)
@@ -20,7 +22,7 @@ export function relativeDay(value: string | null, now = Date.now()): string {
   const days = Math.floor(hours / 24)
   if (days === 1) return 'hier'
   if (days < 30) return `il y a ${days} j`
-  return new Date(value).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' })
+  return formatDate(value, { day: 'numeric', month: 'short' }, locale)
 }
 
 /** "52 □ 18 · 140", "calibre 52", ou null. */

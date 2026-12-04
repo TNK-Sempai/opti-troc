@@ -4,7 +4,7 @@
  * dessous, seulement la phrase. Serveur uniquement (clé de service).
  */
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
 import { loginCopy } from '@/lib/copy/auth'

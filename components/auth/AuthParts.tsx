@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { authCommon, loginCopy, signupCopy, signupSteps } from '@/lib/copy/auth'
 import shop from '@/components/shop/shop.module.css'
 import a from './auth.module.css'

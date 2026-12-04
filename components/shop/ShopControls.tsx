@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState, type FormEvent } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
+import { usePathname, useRouter } from '@/i18n/navigation'
 import { Sheet, SheetContent, SheetTitle, SheetClose } from '@/components/ui/sheet'
 import { listingCategoryLabels, listingGenderLabels, listingStateLabels } from '@/lib/copy/listing'
 import { shopCopy } from '@/lib/copy/shop'

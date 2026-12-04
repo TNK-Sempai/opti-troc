@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { ContactBuyerButton } from '@/components/messages/ContactBuyerButton'
 import { countryLabels, euros } from '@/lib/copy/home'
 import { relativeDay, wantedCalibre, wantedPublicCopy as c } from '@/lib/copy/wanted'
@@ -6,6 +6,8 @@ import type { PublicWantedItem } from './wanted-data'
 import { wantedProductLine, wantedTitle } from '@/lib/copy/produits'
 import s from '@/components/shop/shop.module.css'
 import w from './wanted.module.css'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 interface WantedCardProps {
   item: PublicWantedItem
@@ -20,6 +22,7 @@ function placeOf(item: PublicWantedItem) {
 }
 
 export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
+  const locale = useLocale() as AppLocale
   const wanted = { category: item.category, item_type: item.itemType, title: item.title, brand: item.brand, model: item.model }
   const title = wantedTitle(wanted)
   // Produit (bloc 13) : catégorie, type et marque ; monture : référence et calibre.
@@ -37,7 +40,7 @@ export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
   return (
     <article className={`${s.panel} ${w.item}`}>
       <div className={w.itemHead}>
-        <span className={s.hint}>{relativeDay(item.createdAt)}</span>
+        <span className={s.hint}>{relativeDay(item.createdAt, locale)}</span>
       </div>
       <div>
         <h2 className={w.itemTitle}>{title}</h2>
@@ -47,7 +50,7 @@ export function WantedCard({ item, isValidated, isLoggedIn }: WantedCardProps) {
       <div className={w.itemFoot}>
         <span className={w.budget}>
           <span className={s.hint}>{c.budget}</span>
-          <span className={w.budgetValue}>{item.maxPrice != null ? euros(Number(item.maxPrice)) : c.noBudget}</span>
+          <span className={w.budgetValue}>{item.maxPrice != null ? euros(Number(item.maxPrice), locale) : c.noBudget}</span>
         </span>
         {place && <span className={s.where}>{place}</span>}
         <div className={w.itemAction}>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { espaceCommon } from '@/lib/copy/espace'
 import { messagerieCopy, type ConversationFilter } from '@/lib/copy/messagerie'
 import shop from '@/components/shop/shop.module.css'

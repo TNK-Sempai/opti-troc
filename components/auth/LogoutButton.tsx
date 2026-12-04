@@ -1,7 +1,7 @@
 'use client'
 
 import { LogOut } from "lucide-react"
-import { logout } from "@/app/(auth)/login/actions"
+import { logout } from "@/app/[locale]/(auth)/login/actions"
 import { headerCopy } from "@/lib/copy/common"
 
 export function LogoutButton() {

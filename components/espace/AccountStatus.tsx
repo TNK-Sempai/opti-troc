@@ -1,5 +1,5 @@
-import Link from 'next/link'
-import { logout } from '@/app/(auth)/login/actions'
+import { Link } from '@/i18n/navigation'
+import { logout } from '@/app/[locale]/(auth)/login/actions'
 import { AuthLogo, authRootClass } from '@/components/auth/AuthParts'
 import { CONTACT_EMAIL, accountStatusCopy } from '@/lib/copy/espace'
 import shop from '@/components/shop/shop.module.css'

@@ -1,6 +1,8 @@
 import { SITE_URL, jsonLd } from '@/lib/seo'
 import { seoCopy } from '@/lib/copy/seo'
 import { SOCIAL_URLS } from '@/lib/copy/common'
+import { currentLocale } from '@/i18n/server'
+import { localizePath } from '@/lib/i18n/locales'
 
 /** Données structurées (bloc 14), rendues dans le HTML du serveur. */
 export function JsonLd({ data }: { data: unknown }) {
@@ -8,8 +10,9 @@ export function JsonLd({ data }: { data: unknown }) {
 }
 
 /** Accueil : l'organisation (éditeur Tanuki Corporation) et le site. */
-export function OrganizationJsonLd() {
+export async function OrganizationJsonLd() {
   const o = seoCopy.organization
+  const locale = await currentLocale()
   return (
     <JsonLd
       data={[
@@ -31,7 +34,7 @@ export function OrganizationJsonLd() {
           '@id': `${SITE_URL}/#website`,
           name: seoCopy.siteName,
           url: SITE_URL,
-          inLanguage: 'fr',
+          inLanguage: locale,
           publisher: { '@id': `${SITE_URL}/#organization` },
         },
       ]}
@@ -40,7 +43,9 @@ export function OrganizationJsonLd() {
 }
 
 /** Fil d'Ariane : liste de [libellé, chemin] ; le dernier élément peut ne pas avoir de lien. */
-export function BreadcrumbJsonLd({ items }: { items: { name: string; path?: string }[] }) {
+export async function BreadcrumbJsonLd({ items }: { items: { name: string; path?: string }[] }) {
+  // Adresses dans la langue de la page (inchangées en français).
+  const locale = await currentLocale()
   return (
     <JsonLd
       data={{
@@ -50,7 +55,7 @@ export function BreadcrumbJsonLd({ items }: { items: { name: string; path?: stri
           '@type': 'ListItem',
           position: index + 1,
           name: item.name,
-          ...(item.path ? { item: `${SITE_URL}${item.path}` } : {}),
+          ...(item.path ? { item: `${SITE_URL}${localizePath(item.path, locale)}` } : {}),
         })),
       }}
     />

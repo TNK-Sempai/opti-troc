@@ -7,6 +7,7 @@ import { notifyAdminNewUser } from '@/lib/notifications/discord'
 import { sendEmail } from '@/lib/email'
 import { ANNUAL_PRICE_EUROS, VAT_MENTION } from '@/lib/pricing'
 import { metaContextFromMetadata, sendMetaEvent } from '@/lib/meta-capi'
+import { formatDate } from '@/lib/format'
 
 export const runtime = 'nodejs'
 
@@ -134,14 +135,9 @@ async function confirmRedemption(
   }
 }
 
-/** Date jj/mm/aaaa, heure de Bruxelles. */
+/** Date jj/mm/aaaa, heure de Bruxelles (e-mail en français jusqu'à l'étape des e-mails). */
 function formatDateFr(date: Date): string {
-  return date.toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'Europe/Brussels',
-  })
+  return formatDate(date, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Brussels' }, 'fr')
 }
 
 /**

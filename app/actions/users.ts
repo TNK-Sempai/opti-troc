@@ -8,6 +8,7 @@ import { stripe } from '@/lib/stripe'
 import { hasActiveSubscription } from '@/lib/subscription'
 import { getLaunchOfferStatus } from '@/lib/launch-offer'
 import { VAT_MENTION, getLaunchOfferEmailText } from '@/lib/pricing'
+import { formatDate } from '@/lib/format'
 
 
 /** Le motif est saisi librement par un admin : on échappe avant injection HTML. */
@@ -771,7 +772,7 @@ export async function deleteArchivedUser(userId: string) {
   if (profile.archive_expiry && new Date(profile.archive_expiry) > new Date()) {
     return {
       success: false,
-      error: `La période d'archivage n'est pas encore expirée (expire le ${new Date(profile.archive_expiry).toLocaleDateString('fr-FR')})`
+      error: `La période d'archivage n'est pas encore expirée (expire le ${formatDate(profile.archive_expiry, {}, 'fr')})`
     }
   }
 

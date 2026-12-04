@@ -1,7 +1,7 @@
 /**
  * Aperçu de l'espace membre (bloc 7), design-ref/espace/Espace.dc.html.
  */
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { euros } from '@/lib/copy/home'
 import { wantedDashboardCopy } from '@/lib/copy/wanted'
 import { espaceCommon, overviewCopy as c, subscriptionCopy as sc } from '@/lib/copy/espace'
@@ -20,6 +20,8 @@ import { BillingButton } from './BillingButton'
 import { listingStatusOf } from '@/lib/copy/listing-statuses'
 import shop from '@/components/shop/shop.module.css'
 import e from './espace.module.css'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 const MESSAGES_HREF = '/dashboard/messages'
 const WANTED_HREF = '/dashboard/wanted-items'
@@ -69,6 +71,7 @@ export interface OverviewViewProps {
 
 /** Aperçu de l'espace : affichage seul, les données viennent de la page. */
 export function OverviewView({ firstName, companyName, isAdmin, canCreate, mineTab, sub, data }: OverviewViewProps) {
+  const locale = useLocale() as AppLocale
   const mineList = mineTab === 'sold' && data.soldCount > 0 ? data.recentSold : data.recentOnline
   const todo: TodoItem[] = []
   const { messages } = data
@@ -194,7 +197,7 @@ export function OverviewView({ firstName, companyName, isAdmin, canCreate, mineT
                           <span className={e.rowMeta}>
                             <ListingStatusBadge status={l.status} />
                             {l.card.price != null && (
-                              <span className={`${e.rowPriceSm} ${e.mOnly}`}>{euros(Number(l.card.price))}</span>
+                              <span className={`${e.rowPriceSm} ${e.mOnly}`}>{euros(Number(l.card.price), locale)}</span>
                             )}
                           </span>
                         </span>
@@ -208,7 +211,7 @@ export function OverviewView({ firstName, companyName, isAdmin, canCreate, mineT
                               (espaceCommon.contacts, icône message). */}
                         </span>
                         {l.card.price != null && (
-                          <span className={`${e.rowPrice} ${e.mHide}`}>{euros(Number(l.card.price))}</span>
+                          <span className={`${e.rowPrice} ${e.mHide}`}>{euros(Number(l.card.price), locale)}</span>
                         )}
                         <ListingActions id={l.card.id} title={l.title} status={l.status} soldAt={l.card.soldAt} />
                       </li>

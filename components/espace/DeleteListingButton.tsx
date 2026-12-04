@@ -1,6 +1,6 @@
 'use client'
 
-import { deleteListing } from '@/app/(dashboard)/dashboard/listings/[id]/actions'
+import { deleteListing } from '@/app/[locale]/(dashboard)/dashboard/listings/[id]/actions'
 import { espaceCommon } from '@/lib/copy/espace'
 import { EspaceIcon } from './EspaceParts'
 

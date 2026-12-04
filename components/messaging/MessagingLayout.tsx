@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { logError } from '@/lib/logger'
 import { messagerieCopy } from '@/lib/copy/messagerie'
 import shop from '@/components/shop/shop.module.css'

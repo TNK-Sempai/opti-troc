@@ -8,6 +8,8 @@
  * plafonds de promo_counter. promo_counter.early_adopters_count n'est plus lu.
  */
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { formatDate } from '@/lib/format'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 /** Une réservation plus ancienne est considérée comme abandonnée. */
 const RESERVATION_TTL_MS = 2 * 60 * 60 * 1000
@@ -21,14 +23,9 @@ export const EARLY_BIRD_TRIAL_DAYS = 90
  * création de l'abonnement, donc au paiement : la session expire après
  * 30 minutes, l'écart possible est d'un jour autour de minuit.
  */
-export function getEarlyBirdChargeDateLabel(now: Date = new Date()): string {
+export function getEarlyBirdChargeDateLabel(now: Date = new Date(), locale?: AppLocale): string {
   const chargeDate = new Date(now.getTime() + EARLY_BIRD_TRIAL_DAYS * 24 * 60 * 60 * 1000)
-  return chargeDate.toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'Europe/Brussels',
-  })
+  return formatDate(chargeDate, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Brussels' }, locale)
 }
 
 const DEFAULT_MAX_EARLY_ADOPTERS = 500

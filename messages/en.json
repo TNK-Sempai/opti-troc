@@ -1,0 +1,2918 @@
+{
+  "locale": {
+    "switcherLabel": "Langue"
+  },
+  "about": {
+    "aboutCopy": {
+      "eyebrow": "À propos",
+      "title": "Chaque opticien a un tiroir de montures qui ne se vendront plus chez lui.",
+      "lead": "Fins de collection, modèles arrêtés, retours fournisseurs impossibles. Opti-Troc existe pour que ce stock trouve le confrère qui en a besoin, sans intermédiaire ni commission.",
+      "pillars": [
+        {
+          "icon": "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5",
+          "title": "Entre professionnels seulement",
+          "text": "Chaque compte est vérifié à la main à partir du numéro d’entreprise et d’un justificatif officiel."
+        },
+        {
+          "icon": "M7 7h11l-3-3M17 17H6l3 3",
+          "title": "Vous traitez en direct",
+          "text": "Opti-Troc met en relation. Le prix, le paiement et la remise se règlent entre vous."
+        },
+        {
+          "icon": "M3 12h18M3 8v8M21 8v8",
+          "title": "Pensé pour le métier",
+          "text": "Calibre, état normalisé, lots et recherches : le vocabulaire d’un opticien, pas d’un site de petites annonces."
+        }
+      ],
+      "team": {
+        "title": "Notre mission",
+        "text": "Opti-Troc est né d'une discussion entre deux anciens collègues, aujourd'hui engagés dans des parcours professionnels différents. En croisant nos expériences terrain et nos compétences technologiques, nous avons voulu créer bien plus qu'un simple espace d'achat-vente. Opti-Troc ambitionne de devenir le site de référence du monde de l'optique : une plateforme communautaire, un annuaire exhaustif et un outil métier pensé par et pour les professionnels.",
+        "facts": [
+          {
+            "label": "Société",
+            "value": "Tanuki Corporation"
+          },
+          {
+            "label": "Basée à",
+            "value": "Bruxelles"
+          },
+          {
+            "label": "Pays couverts",
+            "value": "FR · BE · NL · LU"
+          },
+          {
+            "label": "Commission",
+            "value": "Aucune"
+          }
+        ]
+      },
+      "final": {
+        "title": "Prêt à faire circuler votre stock ?",
+        "register": {
+          "href": "/register",
+          "label": "Créer un compte pro"
+        },
+        "contact": {
+          "href": "/contact",
+          "label": "Nous écrire"
+        }
+      }
+    },
+    "aboutMeta": {
+      "title": "À propos",
+      "description": "Opti-Troc, édité par Tanuki Corporation : une marketplace où les opticiens vérifiés revendent leur stock dormant entre eux, sans commission."
+    }
+  },
+  "auth": {
+    "authCommon": {
+      "logoLabel": "Opti-Troc, retour à l'accueil",
+      "back": "Retour",
+      "next": "Continuer",
+      "toHome": "Retour à l'accueil"
+    },
+    "checkoutReturnCopy": {
+      "waiting": {
+        "title": "Paiement en cours de confirmation",
+        "text": "Nous attendons la confirmation de Stripe. Cette page se met à jour automatiquement."
+      },
+      "confirmed": {
+        "title": "Paiement confirmé !",
+        "textOpen": "Votre abonnement est enregistré et votre accès à Opti-Troc est ouvert.",
+        "textPending": "Votre abonnement est enregistré. Votre dossier est maintenant en cours de validation.",
+        "emailTitle": "Email de confirmation",
+        "emailText": "Un récapitulatif de votre abonnement a été envoyé par Stripe à votre adresse email.",
+        "reviewTitle": "Validation en cours",
+        "reviewText": "Notre équipe examine votre dossier. Vous recevrez une réponse sous 24 à 48 h.",
+        "toDashboard": "Accéder à mon tableau de bord",
+        "toPending": "Suivre ma validation"
+      },
+      "cancelled": {
+        "title": "Paiement annulé",
+        "text": "Aucun montant n'a été débité. Vous pouvez choisir une formule à tout moment.",
+        "note": "Votre dossier d'inscription est enregistré. Il vous suffit de souscrire à une formule pour finaliser votre accès à la plateforme.",
+        "cta": "Choisir une formule"
+      }
+    },
+    "companyIdByCountry": {
+      "FR": {
+        "label": "SIREN",
+        "placeholder": "123 456 789",
+        "vatPlaceholder": "FR12123456789",
+        "document": "un extrait Kbis de moins de 3 mois"
+      },
+      "BE": {
+        "label": "N° BCE",
+        "placeholder": "0123.456.789",
+        "vatPlaceholder": "BE0123456789",
+        "document": "un extrait de la BCE"
+      },
+      "NL": {
+        "label": "N° KVK",
+        "placeholder": "12345678",
+        "vatPlaceholder": "NL123456789B01",
+        "document": "un extrait du KVK"
+      },
+      "LU": {
+        "label": "N° RCS",
+        "placeholder": "B123456",
+        "vatPlaceholder": "LU12345678",
+        "document": "un extrait du RCS"
+      }
+    },
+    "forgotPasswordCopy": {
+      "metaTitle": "Mot de passe oublié",
+      "title": "Mot de passe oublié",
+      "lead": "Indiquez votre e-mail professionnel : nous vous envoyons un lien pour choisir un nouveau mot de passe.",
+      "email": "E-mail professionnel",
+      "emailPlaceholder": "contact@optique-smith.be",
+      "submit": "Envoyer le lien",
+      "submitting": "Envoi...",
+      "sent": "Si un compte existe pour cette adresse, vous allez recevoir un lien.",
+      "sentHint": "Pensez à regarder dans les courriers indésirables. Le lien n'est valable que peu de temps.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "loginCopy": {
+      "metaTitle": "Connexion",
+      "title": "Bon retour",
+      "lead": "Connectez-vous à votre espace professionnel.",
+      "email": "E-mail professionnel",
+      "emailPlaceholder": "contact@optique-smith.be",
+      "password": "Mot de passe",
+      "forgot": "Oublié ?",
+      "forgotLabel": "Mot de passe oublié ?",
+      "submit": "Se connecter",
+      "submitting": "Connexion...",
+      "noAccount": "Pas encore de compte ?",
+      "createAccount": "Créer un compte professionnel",
+      "reserved": "Réservé aux opticiens et magasins d'optique enregistrés.",
+      "resetDone": "Votre mot de passe a été modifié. Connectez-vous avec le nouveau.",
+      "aside": {
+        "title": "Dernières annonces",
+        "quote": "Le stock dormant des uns fait les ventes des autres."
+      }
+    },
+    "onboardingCopy": {
+      "metaTitle": "Votre dossier professionnel",
+      "company": {
+        "title": "Votre société",
+        "companyName": "Nom de la société",
+        "companyNamePlaceholder": "Optique Smith",
+        "country": "Pays",
+        "companyNumber": "Numéro d'entreprise",
+        "companyNumberPlaceholder": "BCE / KVK / RCS...",
+        "vatNumber": "N° de TVA",
+        "vatPlaceholder": "BE0123456789",
+        "phone": "Téléphone de la boutique",
+        "phonePlaceholder": "+32 2 123 45 67"
+      },
+      "document": {
+        "title": "Votre justificatif",
+        "defaultDocument": "extrait Kbis, BCE, KVK ou RCS",
+        "drop": "Glissez le fichier ici ou choisissez-le",
+        "dropHint": "Depuis un téléphone, vous pouvez aussi le prendre en photo."
+      },
+      "shop": {
+        "title": "Votre boutique",
+        "address": "Adresse de la boutique",
+        "addressPlaceholder": "Rue de la Loi 16",
+        "postalCode": "Code postal",
+        "postalCodePlaceholder": "1000",
+        "city": "Ville",
+        "cityPlaceholder": "Bruxelles",
+        "logo": "Logo ou photo de profil",
+        "logoHint": "Affiché à côté de vos annonces. JPG, PNG ou WEBP, 5 Mo maximum.",
+        "logoChoose": "Choisir",
+        "logoChange": "Changer",
+        "optional": "Facultatif : horaires et photos de la boutique",
+        "hours": "Horaires d'ouverture",
+        "hoursHint": "Ajoutez vos horaires jour par jour",
+        "photos": "Photos de la boutique",
+        "photosHint": "Jusqu'à 3 photos de votre point de vente. JPG, PNG ou WEBP, 5 Mo maximum chacune.",
+        "photosDrop": "Glissez les photos ici ou choisissez-les",
+        "terms": {
+          "before": "Je certifie l'exactitude des informations et documents fournis. J'ai compris que l'accès à Opti-Troc nécessite la validation de mon dossier, puis la souscription d'un abonnement payant selon les ",
+          "link": "CGV",
+          "after": "."
+        },
+        "submit": "Envoyer mon dossier",
+        "submitting": "Finalisation..."
+      },
+      "progress": {
+        "document": "Upload du document officiel...",
+        "logo": "Upload du logo...",
+        "finishing": "Finalisation..."
+      }
+    },
+    "onboardingCountries": [
+      {
+        "value": "FR",
+        "label": "France"
+      },
+      {
+        "value": "BE",
+        "label": "Belgique"
+      },
+      {
+        "value": "NL",
+        "label": "Pays-Bas"
+      },
+      {
+        "value": "LU",
+        "label": "Luxembourg"
+      }
+    ],
+    "pendingCopy": {
+      "metaTitle": "Validation en cours",
+      "title": "Validation en cours",
+      "lead": "Votre dossier est en cours de vérification. Une fois validé, vous recevrez un email pour choisir votre formule.",
+      "items": [
+        {
+          "title": "Documents reçus",
+          "text": "Notre équipe vérifie vos informations et documents"
+        },
+        {
+          "title": "Délai de validation",
+          "text": "Vous recevrez une réponse sous 24-48 heures"
+        },
+        {
+          "title": "Notification par email",
+          "text": "Nous vous préviendrons dès que votre compte sera validé"
+        }
+      ],
+      "logout": "Se déconnecter"
+    },
+    "plansCopy": {
+      "metaTitle": "Choisir sa formule",
+      "validated": "Dossier validé",
+      "eyebrow": "Dernière étape",
+      "title": "Choisissez votre formule",
+      "lead": "Tout est inclus dans chaque formule : annonces illimitées, recherches, messagerie. Aucune commission sur vos ventes.",
+      "plansLabel": "Formules",
+      "launch": {
+        "name": "Offre de lancement",
+        "descFree": "3 € offerts à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
+        "descPaid": "3 € à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
+        "per": "puis 90 jours d'essai"
+      },
+      "annual": {
+        "name": "Annuel",
+        "desc": "Le plus avantageux sur la durée, soit 10,75 € par mois. Économisez 51 € par rapport au mensuel.",
+        "per": "par an",
+        "after": "Renouvelé chaque année, résiliable à tout moment."
+      },
+      "monthly": {
+        "name": "Mensuel",
+        "desc": "Sans engagement, pour essayer à votre rythme.",
+        "per": "par mois",
+        "after": "Prélevé chaque mois, résiliable à tout moment."
+      },
+      "promo": {
+        "open": "Vous avez un code promo ?",
+        "label": "Code promo",
+        "placeholder": "CODE",
+        "apply": "Appliquer",
+        "remove": "Retirer le code",
+        "notCombinable": "Un code promo ne se cumule pas avec l'offre de lancement."
+      },
+      "includedTitle": "Inclus dans toutes les formules",
+      "included": [
+        "Annonces illimitées",
+        "Ventes à l'unité et en lots",
+        "Recherches de modèles",
+        "Messagerie entre confrères",
+        "Profil entreprise vérifié",
+        "Aucune commission"
+      ],
+      "summary": {
+        "title": "Récapitulatif",
+        "vat": "TVA",
+        "today": "Aujourd'hui",
+        "pay": "Payer avec Stripe",
+        "redirecting": "Redirection...",
+        "secure": "Paiement sécurisé. Résiliable depuis votre profil.",
+        "rules": "Conditions et règlement de la plateforme"
+      }
+    },
+    "registerCopy": {
+      "title": "Qui êtes-vous ?",
+      "civility": "Civilité",
+      "civilities": [
+        {
+          "value": "mrs",
+          "label": "Madame"
+        },
+        {
+          "value": "mr",
+          "label": "Monsieur"
+        }
+      ],
+      "firstName": "Prénom",
+      "firstNamePlaceholder": "Jean",
+      "lastName": "Nom",
+      "lastNamePlaceholder": "Dupont",
+      "email": "E-mail professionnel",
+      "emailPlaceholder": "contact@optique-smith.be",
+      "password": "Mot de passe",
+      "passwordHint": "Au moins 8 caractères, dont une majuscule et un chiffre.",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submitting": "Création du compte..."
+    },
+    "resetPasswordCopy": {
+      "metaTitle": "Nouveau mot de passe",
+      "title": "Nouveau mot de passe",
+      "lead": "Choisissez le mot de passe de votre espace professionnel.",
+      "password": "Nouveau mot de passe",
+      "passwordHint": "Au moins 8 caractères, dont une majuscule et un chiffre.",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submit": "Enregistrer le mot de passe",
+      "submitting": "Enregistrement...",
+      "error": "Le mot de passe n'a pas pu être modifié. Réessayez ou demandez un nouveau lien.",
+      "samePassword": "Le nouveau mot de passe doit être différent de l'ancien.",
+      "expiredTitle": "Lien expiré ou invalide",
+      "expiredText": "Ce lien n'est plus valable : il a peut-être déjà servi, expiré, ou été ouvert dans un autre navigateur que celui de la demande.",
+      "restart": "Demander un nouveau lien"
+    },
+    "signupCopy": {
+      "metaTitle": "Créer un compte professionnel",
+      "railTitle": "Créer votre compte professionnel",
+      "railLead": "Environ 5 minutes. Gardez votre justificatif d'entreprise à portée de main.",
+      "noPayTitle": "Rien à payer maintenant",
+      "noPayText": "Vous choisirez votre formule seulement après la validation de votre dossier.",
+      "stepsLabel": "Étapes de l'inscription",
+      "done": "terminée",
+      "current": "en cours",
+      "already": "Déjà inscrit ?",
+      "login": "Se connecter"
+    },
+    "signupSteps": [
+      {
+        "title": "Vous",
+        "detail": "Identité et accès"
+      },
+      {
+        "title": "Votre société",
+        "detail": "Numéros d'entreprise et de TVA"
+      },
+      {
+        "title": "Votre justificatif",
+        "detail": "Kbis, BCE, KVK ou RCS"
+      },
+      {
+        "title": "Votre boutique",
+        "detail": "Adresse et logo"
+      }
+    ]
+  },
+  "common": {
+    "CONTACT_EMAIL": "contact@opti-troc.com",
+    "PENDING_ROUTES": [],
+    "SOCIAL_URLS": {
+      "linkedin": "https://www.linkedin.com/company/opti-troc-com",
+      "instagram": "https://www.instagram.com/opti_troc/",
+      "facebook": "https://www.facebook.com/profile.php?id=61597302655078"
+    },
+    "brandCopy": {
+      "name": "Opti-Troc",
+      "homeLabel": "Opti-Troc, retour à l'accueil"
+    },
+    "footerCopy": {
+      "tagline": "Marketplace B2B pour professionnels de l'optique. Achetez et vendez votre stock entre opticiens vérifiés.",
+      "socialLabel": "Réseaux sociaux",
+      "social": {
+        "linkedin": "LinkedIn",
+        "instagram": "Instagram",
+        "facebook": "Facebook"
+      },
+      "columns": [
+        {
+          "title": "Navigation",
+          "links": [
+            {
+              "href": "/",
+              "label": "Accueil"
+            },
+            {
+              "href": "/shop",
+              "label": "Annonces"
+            },
+            {
+              "href": "/want-to-buy",
+              "label": "Recherches"
+            },
+            {
+              "href": "/tarifs",
+              "label": "Tarifs"
+            },
+            {
+              "href": "/about",
+              "label": "À propos"
+            },
+            {
+              "href": "/contact",
+              "label": "Contact"
+            }
+          ]
+        },
+        {
+          "title": "Mon compte",
+          "links": [
+            {
+              "href": "/login",
+              "label": "Connexion"
+            },
+            {
+              "href": "/register",
+              "label": "Créer un compte"
+            },
+            {
+              "href": "/dashboard",
+              "label": "Tableau de bord"
+            },
+            {
+              "href": "/dashboard/listings",
+              "label": "Mes annonces"
+            },
+            {
+              "href": "/dashboard/wanted-items",
+              "label": "Mes recherches"
+            }
+          ]
+        },
+        {
+          "title": "Informations légales",
+          "links": [
+            {
+              "href": "/legal/terms",
+              "label": "Conditions d'utilisation"
+            },
+            {
+              "href": "/legal/privacy",
+              "label": "Politique de confidentialité"
+            },
+            {
+              "href": "/legal/cookies",
+              "label": "Politique des cookies"
+            },
+            {
+              "href": "/legal/mentions",
+              "label": "Mentions légales"
+            },
+            {
+              "href": "/legal/cgv",
+              "label": "CGV"
+            }
+          ]
+        }
+      ],
+      "copyright": "© 2026 Opti-Troc, édité par Tanuki Corporation. Tous droits réservés.",
+      "email": "contact@opti-troc.com",
+      "cookies": "Modifier mes préférences cookies"
+    },
+    "headerCopy": {
+      "navLabel": "Navigation principale",
+      "publicLinks": [
+        {
+          "href": "/shop",
+          "label": "Annonces"
+        },
+        {
+          "href": "/want-to-buy",
+          "label": "Recherches"
+        },
+        {
+          "href": "/tarifs",
+          "label": "Tarifs"
+        },
+        {
+          "href": "/about",
+          "label": "À propos"
+        },
+        {
+          "href": "/contact",
+          "label": "Contact"
+        }
+      ],
+      "memberLinks": [
+        {
+          "href": "/shop",
+          "label": "Annonces"
+        },
+        {
+          "href": "/want-to-buy",
+          "label": "Recherches"
+        },
+        {
+          "href": "/tarifs",
+          "label": "Tarifs"
+        },
+        {
+          "href": "/about",
+          "label": "À propos"
+        },
+        {
+          "href": "/contact",
+          "label": "Contact"
+        }
+      ],
+      "search": {
+        "href": "/shop",
+        "label": "Rechercher"
+      },
+      "login": {
+        "href": "/login",
+        "label": "Connexion"
+      },
+      "register": {
+        "href": "/register",
+        "label": "Créer un compte"
+      },
+      "publish": {
+        "href": "/dashboard/listings/new",
+        "label": "Publier"
+      },
+      "messages": {
+        "href": "/dashboard/messages",
+        "label": "Messagerie"
+      },
+      "openMenu": "Ouvrir le menu",
+      "panelTitle": "Menu",
+      "home": {
+        "href": "/",
+        "label": "Accueil"
+      },
+      "account": {
+        "dashboard": {
+          "href": "/dashboard",
+          "label": "Mon espace"
+        },
+        "listings": {
+          "href": "/dashboard/listings",
+          "label": "Mes annonces"
+        },
+        "messages": {
+          "href": "/dashboard/messages",
+          "label": "Messagerie"
+        },
+        "wanted": {
+          "href": "/dashboard/wanted-items",
+          "label": "Mes recherches"
+        },
+        "profile": {
+          "href": "/dashboard/profil",
+          "label": "Profil et abonnement"
+        },
+        "logout": "Se déconnecter"
+      }
+    }
+  },
+  "contact": {
+    "CONTACT_SUBJECTS": [
+      {
+        "value": "signup",
+        "label": "Inscription"
+      },
+      {
+        "value": "subscription",
+        "label": "Abonnement"
+      },
+      {
+        "value": "listing",
+        "label": "Une annonce"
+      },
+      {
+        "value": "other",
+        "label": "Autre"
+      }
+    ],
+    "contactCopy": {
+      "eyebrow": "Contact",
+      "title": "Une question ? Écrivez-nous.",
+      "form": {
+        "label": "Formulaire de contact",
+        "name": "Nom",
+        "email": "E-mail",
+        "company": "Entreprise (facultatif)",
+        "subject": "Sujet",
+        "subjects": [
+          {
+            "value": "signup",
+            "label": "Inscription"
+          },
+          {
+            "value": "subscription",
+            "label": "Abonnement"
+          },
+          {
+            "value": "listing",
+            "label": "Une annonce"
+          },
+          {
+            "value": "other",
+            "label": "Autre"
+          }
+        ],
+        "message": "Message",
+        "submit": "Envoyer",
+        "sending": "Envoi en cours...",
+        "success": "Message envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.",
+        "errorFallback": "Erreur lors de l’envoi"
+      },
+      "email": {
+        "label": "E-mail",
+        "value": "contact@opti-troc.com"
+      },
+      "phone": {
+        "label": "Téléphone",
+        "value": "+32 465 18 68 66",
+        "href": "tel:+32465186866"
+      },
+      "priority": {
+        "title": "Membres abonnés : support prioritaire",
+        "text": "Connecté à votre compte, votre message est signalé en priorité à l’équipe."
+      },
+      "asideLabel": "Coordonnées et questions fréquentes",
+      "faqTitle": "Questions fréquentes",
+      "faq": [
+        {
+          "q": "Qui peut s’inscrire ?",
+          "a": "Les opticiens et magasins d’optique enregistrés en France, Belgique, Pays-Bas ou Luxembourg, avec un justificatif officiel d’immatriculation (par exemple Kbis, BCE, KVK ou RCS)."
+        },
+        {
+          "q": "Combien de temps pour valider mon dossier ?",
+          "a": "Sous 24 à 48 h. Vous recevez un e-mail dès que votre dossier est validé."
+        },
+        {
+          "q": "Quand dois-je payer ?",
+          "a": "Seulement après la validation de votre dossier. Vous choisissez alors votre formule."
+        },
+        {
+          "q": "Opti-Troc prend-il une commission ?",
+          "a": "Non. L’abonnement couvre tout, le prix de vente vous revient entièrement."
+        },
+        {
+          "q": "Comment se passe le paiement entre confrères ?",
+          "a": "Vous le réglez directement entre vous, par le moyen de votre choix."
+        },
+        {
+          "q": "Puis-je résilier ?",
+          "a": "Oui, depuis Mon profil, bouton « Gérer mon abonnement », à tout moment."
+        }
+      ]
+    },
+    "contactMeta": {
+      "title": "Contact",
+      "description": "Une question sur l’inscription, l’abonnement ou une annonce ? Écrivez à l’équipe Opti-Troc par le formulaire ou à contact@opti-troc.com."
+    }
+  },
+  "cookies": {
+    "cookieBannerCopy": {
+      "label": "Préférences cookies",
+      "title": "Cookies",
+      "text": "Nous utilisons des cookies pour mesurer l’audience du site et l’efficacité de nos publicités, seulement avec votre accord. Les cookies nécessaires au fonctionnement du site restent actifs.",
+      "policy": "Politique des cookies",
+      "policyHref": "/legal/cookies",
+      "acceptAll": "Tout accepter",
+      "refuseAll": "Tout refuser",
+      "customize": "Personnaliser",
+      "save": "Enregistrer mes choix",
+      "alwaysOn": "Toujours actifs",
+      "categories": {
+        "necessary": {
+          "title": "Nécessaires",
+          "text": "Connexion, sécurité et mémorisation de vos choix. Le site ne fonctionne pas sans eux."
+        },
+        "analytics": {
+          "title": "Mesure d’audience",
+          "text": "Comprendre comment le site est utilisé (pages vues, inscriptions) avec Google Analytics."
+        },
+        "ads": {
+          "title": "Publicité",
+          "text": "Mesurer les inscriptions venues de nos publicités (Google, Meta)."
+        }
+      }
+    }
+  },
+  "espace": {
+    "CONTACT_EMAIL": "contact@opti-troc.com",
+    "accountStatusCopy": {
+      "contact": {
+        "href": "/contact",
+        "label": "Nous contacter"
+      },
+      "logout": "Se déconnecter",
+      "rejected": {
+        "metaTitle": "Compte non validé",
+        "title": "Compte non validé",
+        "lead": "Votre demande d'accès n'a pas pu être acceptée",
+        "text": "Votre dossier a été examiné par notre équipe et ne correspond pas aux critères d'accès à la plateforme Opti-Troc (réservée aux professionnels de l'optique).",
+        "infoTitle": "Vous avez reçu un email",
+        "infoText": "Consultez votre boîte mail pour plus de détails sur la décision.",
+        "contactLine": "Si vous pensez qu'il s'agit d'une erreur, contactez-nous à"
+      },
+      "suspended": {
+        "metaTitle": "Compte suspendu",
+        "title": "Compte suspendu",
+        "lead": "Votre accès à la plateforme a été temporairement suspendu",
+        "text": "Votre compte a été suspendu par notre équipe de modération. Cette mesure peut être temporaire selon la nature du problème identifié.",
+        "infoTitle": "Contactez le support",
+        "infoText": "Pour contester cette décision ou obtenir plus d'informations, écrivez-nous.",
+        "contactLine": "Contactez-nous à"
+      }
+    },
+    "espaceCommon": {
+      "newListing": {
+        "href": "/dashboard/listings/new",
+        "label": "Nouvelle annonce"
+      },
+      "newLot": {
+        "href": "/dashboard/listings/new?type=lot",
+        "label": "Nouveau lot"
+      },
+      "actions": {
+        "view": "Voir",
+        "edit": "Modifier",
+        "remove": "Supprimer",
+        "confirmRemove": "Êtes-vous sûr de vouloir supprimer cette annonce ?"
+      }
+    },
+    "espaceTabs": {
+      "navLabel": "Mon espace",
+      "items": [
+        {
+          "id": "apercu",
+          "href": "/dashboard",
+          "label": "Aperçu"
+        },
+        {
+          "id": "annonces",
+          "href": "/dashboard/listings",
+          "label": "Mes annonces"
+        },
+        {
+          "id": "messages",
+          "href": "/dashboard/messages",
+          "label": "Messagerie"
+        },
+        {
+          "id": "recherches",
+          "href": "/dashboard/wanted-items",
+          "label": "Mes recherches"
+        },
+        {
+          "id": "profil",
+          "href": "/dashboard/profil",
+          "label": "Profil et abonnement"
+        }
+      ],
+      "admin": {
+        "href": "/admin",
+        "label": "Panel Admin"
+      }
+    },
+    "listingDetailCopy": {
+      "back": {
+        "href": "/dashboard/listings",
+        "label": "Mes annonces"
+      },
+      "edit": "Modifier",
+      "specsTitle": "Détails du produit",
+      "brand": "Marque",
+      "model": "Modèle",
+      "reference": "Référence",
+      "gender": "Genre",
+      "category": "Type",
+      "state": "État",
+      "colorFrame": "Couleur monture",
+      "colorLens": "Couleur verres",
+      "material": "Matériau",
+      "calibre": "Calibre",
+      "calibreUnit": " mm",
+      "description": "Description",
+      "lotDescription": "Description du lot",
+      "price": "Prix",
+      "views": "Vues",
+      "createdOn": "Créée le",
+      "handDelivery": "Remise en main propre possible",
+      "partialSale": "Vente partielle acceptée",
+      "photosEmpty": "Pas encore de photo"
+    },
+    "myListingsCopy": {
+      "metaTitle": "Mes annonces",
+      "title": "Mes annonces",
+      "filtersLabel": "Filtrer par statut",
+      "searchLabel": "Chercher dans mes annonces",
+      "searchPlaceholder": "Chercher une marque, une référence",
+      "searchSubmit": "Chercher",
+      "columns": {
+        "listing": "Annonce",
+        "status": "Statut",
+        "views": "Vues",
+        "contacts": "Contacts",
+        "price": "Prix"
+      },
+      "empty": {
+        "filteredTitle": "Aucun résultat",
+        "filteredText": "Essayez de modifier vos filtres",
+        "title": "Aucune annonce",
+        "text": "Créez votre première annonce pour commencer",
+        "cta": "Créer une annonce"
+      },
+      "pagination": {
+        "label": "Pagination",
+        "perPage": "par page",
+        "prev": "Page précédente",
+        "next": "Page suivante"
+      },
+      "pastDue": {
+        "title": "Paiement en retard",
+        "text": "Votre paiement est en retard, mettez à jour votre carte pour créer de nouvelles annonces.",
+        "cta": "Mettre à jour ma carte"
+      },
+      "inactive": {
+        "title": "Abonnement inactif",
+        "text": "Renouvelez votre abonnement pour créer de nouvelles annonces.",
+        "cta": {
+          "href": "/inscription/plans",
+          "label": "Renouveler"
+        }
+      }
+    },
+    "newListingGateCopy": {
+      "notValidated": {
+        "title": "Compte non validé",
+        "text": "Votre compte doit être validé par un administrateur avant de pouvoir créer des annonces.",
+        "note": "Un email vous sera envoyé dès que votre compte sera validé.",
+        "cta": {
+          "href": "/onboarding/pending",
+          "label": "Voir l'état de mon dossier"
+        }
+      },
+      "inactive": {
+        "title": "Abonnement requis",
+        "text": "Activez ou renouvelez votre abonnement Opti-Troc pour accéder à la création d'annonces.",
+        "cta": {
+          "href": "/inscription/plans",
+          "label": "Choisir une formule"
+        }
+      },
+      "pastDue": {
+        "title": "Paiement en retard",
+        "text": "Votre paiement est en retard, mettez à jour votre carte pour accéder à nouveau à la création d'annonces.",
+        "cta": "Mettre à jour ma carte"
+      },
+      "back": {
+        "href": "/dashboard",
+        "label": "Retour au tableau de bord"
+      }
+    },
+    "overviewCopy": {
+      "metaTitle": "Mon espace",
+      "todo": {
+        "title": "À traiter",
+        "unreadCta": "Répondre",
+        "wantedCta": "Voir",
+        "staleSub": "Ajuster le prix ou la mettre en pause",
+        "staleCta": "Mettre à jour"
+      },
+      "mine": {
+        "title": "Mes annonces",
+        "emptyTitle": "Aucune annonce en ligne",
+        "emptyText": "Publiez une monture, un lot ou un produit pour le proposer aux confrères.",
+        "emptyCta": "Publier une annonce"
+      },
+      "messages": {
+        "title": "Messages récents",
+        "all": "Tout ouvrir",
+        "empty": "Aucune conversation pour le moment.",
+        "unknown": "Membre Opti-Troc"
+      },
+      "subscription": {
+        "title": "Abonnement"
+      },
+      "wanted": {
+        "title": "Mes recherches",
+        "add": "Nouvelle",
+        "empty": "Vous n'avez pas encore de recherche en cours.",
+        "emptyCta": "Publier une recherche"
+      }
+    },
+    "profileCopy": {
+      "metaTitle": "Profil et abonnement",
+      "verified": "Entreprise vérifiée",
+      "navLabel": "Sections du profil",
+      "sections": {
+        "entreprise": "Entreprise",
+        "boutique": "Boutique",
+        "abonnement": "Abonnement",
+        "securite": "Sécurité"
+      },
+      "missing": {
+        "before": "Votre fiche profil est introuvable. Contactez le support à",
+        "after": "en précisant votre adresse email."
+      },
+      "company": {
+        "title": "Entreprise et contact",
+        "civility": "Civilité",
+        "civilities": [
+          {
+            "value": "mrs",
+            "label": "Madame"
+          },
+          {
+            "value": "mr",
+            "label": "Monsieur"
+          }
+        ],
+        "firstName": "Prénom",
+        "firstNamePlaceholder": "Votre prénom",
+        "lastName": "Nom",
+        "lastNamePlaceholder": "Votre nom",
+        "phone": "Téléphone",
+        "email": "E-mail",
+        "emailNote": "connexion",
+        "emailHint": "L'adresse email ne peut pas être modifiée. Contactez le support si nécessaire.",
+        "companyName": "Société",
+        "companyNumber": "N° d'entreprise",
+        "vat": "TVA",
+        "empty": "Non renseigné",
+        "locked": "Les données vérifiées ne se modifient pas ici.",
+        "requestChange": "Demander une modification",
+        "mailSubject": "Modification des données de l'entreprise"
+      },
+      "shop": {
+        "title": "Boutique",
+        "address": "Adresse",
+        "addressPlaceholder": "Numéro et rue",
+        "postalCode": "Code postal",
+        "city": "Ville",
+        "cityPlaceholder": "Votre ville",
+        "country": "Pays",
+        "countryPlaceholder": "Sélectionner",
+        "hours": "Horaires d'ouverture",
+        "hoursHint": "Ajoutez vos horaires jour par jour",
+        "logo": "Photo de profil / logo",
+        "logoHint": "Affichée sur votre profil et vos annonces",
+        "logoCurrent": "Photo actuelle",
+        "logoRemove": "Supprimer la photo de profil",
+        "logoDrop": "Ajouter une photo ou un logo",
+        "photos": "Photos de la boutique",
+        "photosDrop": "Ajouter des photos",
+        "dropHint": "JPG, PNG, WEBP, 5 Mo maximum"
+      },
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "saved": "Vos informations ont été enregistrées.",
+      "uploadLogo": "Upload de la photo de profil...",
+      "error": "Une erreur est survenue",
+      "security": {
+        "title": "Mot de passe",
+        "current": "Mot de passe actuel",
+        "next": "Nouveau mot de passe",
+        "confirm": "Confirmation",
+        "hint": "Au moins 8 caractères, dont une majuscule et un chiffre.",
+        "submit": "Changer le mot de passe",
+        "submitting": "Modification...",
+        "success": "Votre mot de passe a été modifié.",
+        "currentRequired": "Saisissez votre mot de passe actuel.",
+        "wrongCurrent": "Le mot de passe actuel est incorrect.",
+        "samePassword": "Le nouveau mot de passe doit être différent de l'ancien.",
+        "error": "Le mot de passe n'a pas pu être modifié. Réessayez.",
+        "deleteTitle": "Supprimer le compte",
+        "deleteText": "Pour supprimer votre compte, écrivez-nous.",
+        "deleteSubject": "Suppression de compte"
+      }
+    },
+    "subscriptionCopy": {
+      "plans": {
+        "early_bird": "Offre de lancement",
+        "mensuel": "Mensuel",
+        "annuel": "Annuel"
+      },
+      "planFallback": "Abonnement",
+      "status": {
+        "active": "Actif",
+        "trialing": "Période d'essai",
+        "past_due": "Paiement en retard",
+        "inactive": "Inactif"
+      },
+      "noStatus": "Aucun abonnement",
+      "manage": "Gérer la facturation",
+      "opening": "Ouverture du portail...",
+      "portalError": "Erreur lors de l'ouverture du portail",
+      "subscribe": {
+        "href": "/inscription/plans",
+        "label": "Souscrire"
+      },
+      "pastDue": "Votre dernier paiement a échoué. Mettez à jour votre moyen de paiement pour conserver l'accès à la plateforme.",
+      "currentPlan": "Formule actuelle",
+      "portalNote": "Factures, changement de formule et résiliation passent par le portail de paiement Stripe."
+    }
+  },
+  "home": {
+    "countryLabels": {
+      "FR": "France",
+      "BE": "Belgique",
+      "NL": "Pays-Bas",
+      "LU": "Luxembourg",
+      "CH": "Suisse"
+    },
+    "homeCalibre": {
+      "kicker": "Pensé pour le métier",
+      "title1": "Le calibre, comme",
+      "title2": "gravé sur la branche.",
+      "lead": "Verre, pont, branche : chaque annonce affiche ses cotes, pour savoir tout de suite si la monture convient.",
+      "lens": 50,
+      "bridge": 19,
+      "temple": 145
+    },
+    "homeFinal": {
+      "logoAlt": "Le tanuki d’Opti-Troc",
+      "title1": "Votre stock a de la valeur.",
+      "title2": "Chez un confrère.",
+      "cta": {
+        "href": "/register",
+        "label": "Créer un compte professionnel"
+      },
+      "question": {
+        "href": "/contact",
+        "label": "Une question ?"
+      }
+    },
+    "homeHero": {
+      "kicker": "Marketplace B2B de déstockage pour opticiens : montures, accessoires et matériel",
+      "titleLine1": "Le stock dormant.",
+      "titleLine2": "Remis en circulation.",
+      "lead": "Vendez et achetez montures, lots, accessoires et matériel entre opticiens vérifiés de France, Belgique, Pays-Bas et Luxembourg. Sans commission.",
+      "ctaLaunch": {
+        "href": "/register",
+        "label": "Réserver ma place"
+      },
+      "ctaActive": {
+        "href": "/shop",
+        "label": "Parcourir les annonces"
+      },
+      "ctaMember": {
+        "href": "/dashboard",
+        "label": "Mon espace"
+      },
+      "how": {
+        "href": "#comment",
+        "label": "Comment ça marche"
+      },
+      "placesBefore": "Offre de lancement : il reste ",
+      "frameLabel": "Dessin d’une monture pantos dorée",
+      "calibre": "Calibre 50 □ 19 · 145 · verre, pont, branche"
+    },
+    "homeListings": {
+      "latestTitle": "Derniers arrivages.",
+      "latestAll": {
+        "href": "/shop",
+        "label": "Toutes les annonces"
+      },
+      "soldTitle": "Vendues récemment.",
+      "soldBadge": "Vendue",
+      "lotBadge": "Lot",
+      "priceHidden": "Prix réservé aux membres",
+      "photoMissing": "Photo à venir"
+    },
+    "homeMeta": {
+      "title": "Opti-Troc : marketplace de déstockage pour opticiens",
+      "description": "Montures, lots, accessoires et matériel entre opticiens vérifiés de France et du Benelux. Sans commission, dossier validé à la main avant tout paiement."
+    },
+    "homePricing": {
+      "title": "Un abonnement. Tout est inclus.",
+      "lead": "Vous payez seulement une fois votre dossier validé. Aucune commission sur vos ventes.",
+      "launch": {
+        "kicker": "Offre de lancement · 500 places",
+        "price": "3 €",
+        "text": "à la souscription, 90 jours d’essai, puis 129 € par an.",
+        "free": "3 € offerts aux 50 premiers",
+        "cta": {
+          "href": "/register",
+          "label": "Réserver ma place"
+        }
+      },
+      "annual": {
+        "kicker": "Annuel",
+        "price": "129 €",
+        "text": "par an, soit 10,75 € par mois.",
+        "saving": "Économisez 51 € par rapport au mensuel",
+        "cta": {
+          "href": "/register",
+          "label": "Choisir"
+        }
+      },
+      "monthly": {
+        "kicker": "Mensuel",
+        "price": "14,99 €",
+        "text": "par mois, sans engagement.",
+        "cta": {
+          "href": "/register",
+          "label": "Choisir"
+        }
+      },
+      "details": {
+        "href": "/tarifs",
+        "label": "Fonctionnalités incluses, conditions et règlement"
+      },
+      "notes": "TVA non applicable, régime de franchise. Carte bancaire demandée dans tous les cas. Une offre de lancement par numéro de TVA."
+    },
+    "homeSearch": {
+      "title1": "Trouvez la monture ou le matériel",
+      "title2": "qu’un client attend.",
+      "action": "/shop",
+      "param": "search",
+      "label": "Rechercher une marque, un modèle, une référence ou un calibre",
+      "placeholder": "Marque, modèle, référence ou calibre",
+      "submit": "Rechercher",
+      "launchHint": "Les premières annonces sont en cours de publication. En attendant, publiez une recherche : les confrères qui l’ont vous écrivent."
+    },
+    "homeSteps": {
+      "kicker": "Ouverture",
+      "title": "Les premières annonces arrivent.",
+      "lead": "Opti-Troc ouvre avec ses premiers membres. Trois étapes pour en faire partie.",
+      "steps": [
+        {
+          "n": "01",
+          "title": "Créez votre compte",
+          "text": "Numéro de TVA et justificatif professionnel : Kbis, BCE, KVK ou RCS."
+        },
+        {
+          "n": "02",
+          "title": "Dossier vérifié",
+          "text": "Chaque dossier est contrôlé à la main. Vous payez seulement après validation."
+        },
+        {
+          "n": "03",
+          "title": "Publiez et échangez",
+          "text": "Annonces à l’unité, lots et recherches. Vous traitez en direct avec vos confrères."
+        }
+      ]
+    },
+    "homeTiles": {
+      "unit": {
+        "href": "/dashboard/listings/new",
+        "kicker": "À l’unité",
+        "title": "Une monture. Une annonce. Deux minutes.",
+        "link": "Publier une annonce",
+        "frameLabel": "Dessin d’une monture rectangulaire noire"
+      },
+      "lots": {
+        "kicker": "En lots",
+        "title": "Videz un tiroir entier, en une fois.",
+        "launch": {
+          "href": "/dashboard/listings/new",
+          "label": "Publier un lot"
+        },
+        "active": {
+          "href": "/shop?type=lot",
+          "label": "Voir les lots"
+        },
+        "frameLabel": "Trois montures rangées sur des étagères"
+      },
+      "wantedLaunch": {
+        "kicker": "Recherches de confrères",
+        "title": "Un client attend une monture introuvable ?",
+        "text": "Publiez votre recherche avec le calibre et votre budget. Les confrères qui l’ont en stock vous écrivent directement.",
+        "link": {
+          "href": "/want-to-buy",
+          "label": "Comment fonctionnent les recherches"
+        },
+        "preview": {
+          "brandLabel": "Marque et modèle",
+          "brandValue": "Lindberg Air Titanium Rim",
+          "calibreLabel": "Calibre",
+          "calibreValue": "52 □ 18",
+          "budgetLabel": "Budget maximum",
+          "budgetValue": "220 €",
+          "button": "Publier une recherche"
+        }
+      },
+      "wantedActive": {
+        "kicker": "Recherches de confrères",
+        "title": "Ils cherchent. Vous l’avez peut-être.",
+        "all": {
+          "href": "/want-to-buy",
+          "label": "Toutes les recherches"
+        },
+        "itemHref": "/want-to-buy",
+        "upTo": "jusqu’à ",
+        "noBudget": "Budget à discuter"
+      }
+    },
+    "homeTrust": {
+      "title1": "Entre professionnels.",
+      "title2": "Rien d’autre.",
+      "items": [
+        {
+          "icon": "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5",
+          "title": "Chaque compte vérifié.",
+          "text": "Kbis, BCE, KVK ou RCS contrôlé à la main avant toute activation."
+        },
+        {
+          "icon": "M7 7h11l-3-3M17 17H6l3 3",
+          "title": "Vous traitez en direct.",
+          "text": "Prix, paiement et remise se règlent entre vous. Zéro commission."
+        },
+        {
+          "icon": "M4 5h16v11H9l-5 4z",
+          "title": "Une messagerie dédiée.",
+          "text": "Chaque conversation reste liée à l’annonce ou à la recherche."
+        }
+      ]
+    }
+  },
+  "legal": {
+    "LEGAL_DOC_ORDER": [
+      "cgv",
+      "terms",
+      "mentions",
+      "privacy",
+      "cookies"
+    ],
+    "LEGAL_TEXTS_VERSION": "3 décembre 2026",
+    "legalCopy": {
+      "navLabel": "Documents légaux",
+      "eyebrow": "Informations légales",
+      "summaryLead": "En résumé : "
+    },
+    "legalDocs": {
+      "cgv": {
+        "href": "/legal/cgv",
+        "label": "Conditions générales de vente",
+        "title": "Conditions générales de vente",
+        "summary": "l'abonnement, son prix, sa durée, sa résiliation et le traitement des comptes frauduleux."
+      },
+      "terms": {
+        "href": "/legal/terms",
+        "label": "Conditions d'utilisation",
+        "title": "Conditions générales d'utilisation",
+        "summary": "qui peut s'inscrire, ce qu'on peut publier et comment se passent les échanges entre membres."
+      },
+      "mentions": {
+        "href": "/legal/mentions",
+        "label": "Mentions légales",
+        "title": "Mentions légales",
+        "summary": "qui édite Opti-Troc, comment le joindre et où le site est hébergé."
+      },
+      "privacy": {
+        "href": "/legal/privacy",
+        "label": "Confidentialité",
+        "title": "Politique de confidentialité",
+        "summary": "quelles données Opti-Troc traite, pourquoi, avec quels prestataires, combien de temps, et comment exercer vos droits."
+      },
+      "cookies": {
+        "href": "/legal/cookies",
+        "label": "Cookies",
+        "title": "Politique des cookies",
+        "summary": "les cookies nécessaires sont toujours actifs ; la mesure d'audience et la publicité ne s'activent qu'avec votre accord, que vous pouvez retirer à tout moment."
+      }
+    }
+  },
+  "listing-statuses": {
+    "ALL_FILTER_LABEL": "Toutes",
+    "DRAFT_STATUS": "draft",
+    "INACTIVE_LABEL": "Inactif",
+    "LISTING_STATUSES": [
+      {
+        "key": "active",
+        "label": "En ligne",
+        "filterLabel": "En ligne",
+        "tone": "ok",
+        "dim": false,
+        "order": 1,
+        "filter": true
+      },
+      {
+        "key": "reserved",
+        "label": "Réservée",
+        "filterLabel": "Réservées",
+        "tone": "gold",
+        "dim": false,
+        "order": 2,
+        "filter": true
+      },
+      {
+        "key": "paused",
+        "label": "En pause",
+        "filterLabel": "En pause",
+        "tone": "neutral",
+        "dim": false,
+        "order": 3,
+        "filter": true
+      },
+      {
+        "key": "sold",
+        "label": "Vendue",
+        "filterLabel": "Vendues",
+        "tone": "neutral",
+        "dim": true,
+        "order": 4,
+        "filter": true
+      },
+      {
+        "key": "draft",
+        "label": "Brouillon",
+        "filterLabel": "Brouillons",
+        "tone": "neutral",
+        "dim": false,
+        "order": 5,
+        "filter": true
+      }
+    ],
+    "LISTING_STATUS_ACTIONS": {
+      "pause": {
+        "label": "Mettre en pause",
+        "to": "paused"
+      },
+      "reserve": {
+        "label": "Marquer réservée",
+        "to": "reserved"
+      },
+      "sell": {
+        "label": "Marquer vendue",
+        "to": "sold",
+        "confirm": "Marquer cette annonce comme vendue ? Elle quitte les listes publiques, et vous pourrez la remettre en vente pendant 48 h en cas d'erreur."
+      },
+      "activate": {
+        "label": "Remettre en ligne",
+        "to": "active"
+      },
+      "relist": {
+        "label": "Remettre en vente",
+        "to": "active"
+      }
+    },
+    "LISTING_TRANSITIONS": {
+      "active": [
+        "pause",
+        "reserve",
+        "sell"
+      ],
+      "paused": [
+        "activate",
+        "sell"
+      ],
+      "reserved": [
+        "relist",
+        "sell"
+      ],
+      "sold": [
+        "relist"
+      ]
+    },
+    "ONLINE_STATUS": "active",
+    "PUBLIC_LIST_STATUSES": [
+      "active",
+      "reserved"
+    ],
+    "PUBLIC_PAGE_STATUSES": [
+      "active",
+      "reserved",
+      "sold"
+    ],
+    "RESERVED_STATUS": "reserved",
+    "RESUME_DRAFT": {
+      "label": "Reprendre"
+    },
+    "SOLD_RELIST_HOURS": 48,
+    "SOLD_STATUS": "sold",
+    "statusActionMessages": {
+      "notAllowed": "Cette action n'est pas possible pour cette annonce.",
+      "notFound": "Annonce introuvable.",
+      "error": "Le statut n'a pas pu être modifié. Réessayez.",
+      "menuLabel": "Statut de l’annonce"
+    }
+  },
+  "listing": {
+    "NEW_STATES": [
+      "neuf_etiquette",
+      "neuf_sans_etiquette"
+    ],
+    "listingCategoryLabels": {
+      "vue": "Vue",
+      "solaires": "Solaires",
+      "sport": "Sport"
+    },
+    "listingCopy": {
+      "back": {
+        "href": "/shop",
+        "label": "Retour aux résultats"
+      },
+      "breadcrumbLabel": "Fil d’Ariane",
+      "untitled": "Annonce",
+      "sold": {
+        "bannerNoDate": "Cette monture a été vendue.",
+        "bannerText": "L’annonce reste visible pour mémoire. Des montures proches sont disponibles plus bas.",
+        "bannerCta": "Voir des montures proches",
+        "priceNote": "Vendue",
+        "searchCta": {
+          "href": "/dashboard/wanted-items",
+          "label": "Publier une recherche pour ce modèle"
+        }
+      },
+      "reserved": {
+        "contactUnavailable": "Réservée, contact indisponible",
+        "note": "Le vendeur a réservé cette annonce pour un confrère."
+      },
+      "contactRefused": {
+        "reserved": "Cette annonce est réservée : le vendeur ne prend plus de nouveau contact.",
+        "unavailable": "Cette annonce n'est plus disponible : impossible de contacter le vendeur."
+      },
+      "owner": {
+        "title": "Votre annonce",
+        "manage": {
+          "href": "/dashboard/listings",
+          "label": "Gérer mes annonces"
+        }
+      },
+      "gallery": {
+        "label": "Photos de l’annonce",
+        "empty": "Pas encore de photo"
+      },
+      "ref": "Réf.",
+      "priceNote": "Prix fixé par le vendeur",
+      "priceHidden": {
+        "title": "Prix masqué",
+        "validatedNoPlan": "Abonnement requis",
+        "notValidated": "Compte validé requis"
+      },
+      "contact": {
+        "own": "Votre annonce",
+        "locked": "Contacter le vendeur",
+        "planTitle": "Abonnement requis",
+        "planText": "Votre compte est validé. Choisissez une formule pour voir les prix et contacter le vendeur.",
+        "planCta": {
+          "href": "/inscription/plans",
+          "label": "Choisir ma formule"
+        },
+        "pendingTitle": "Compte en attente de validation",
+        "pendingText": "Votre compte est en cours de validation par un administrateur. Vous pourrez voir les prix et contacter les vendeurs une fois validé.",
+        "notValidatedTitle": "Compte non validé",
+        "notValidatedText": "Votre compte doit être validé pour voir les prix et contacter les vendeurs.",
+        "login": {
+          "href": "/login",
+          "label": "Connectez-vous pour contacter"
+        },
+        "registerBefore": "Ou ",
+        "register": {
+          "href": "/register",
+          "label": "créez un compte"
+        },
+        "registerAfter": " pour accéder aux prix.",
+        "sellerFallback": "le vendeur",
+        "cta": "Contacter le vendeur"
+      },
+      "seller": {
+        "verified": "Entreprise vérifiée",
+        "fallbackName": "Vendeur professionnel"
+      },
+      "specsTitle": "Fiche technique",
+      "specs": {
+        "brandModel": "Marque · modèle",
+        "refColor": "Référence · coloris",
+        "calibre": "Calibre",
+        "calibreUnit": " mm",
+        "material": "Matière",
+        "categoryGender": "Catégorie · genre",
+        "state": "État",
+        "type": "Type",
+        "content": "Contenu",
+        "partial": "Vente partielle",
+        "partialYes": "Possible",
+        "partialNo": "Lot complet uniquement"
+      },
+      "lotItemsTitle": "Contenu du lot",
+      "descriptionTitle": "Description du vendeur",
+      "similarTitle": "Montures proches",
+      "similarAll": "Tout voir"
+    },
+    "listingGenderLabels": {
+      "homme": "Homme",
+      "femme": "Femme",
+      "mixte": "Mixte",
+      "enfant": "Enfant"
+    },
+    "listingStateLabels": {
+      "neuf_etiquette": "Neuf, étiqueté",
+      "neuf_sans_etiquette": "Neuf, sans étiquette",
+      "tres_bon": "Très bon état",
+      "bon": "Bon état"
+    },
+    "listingTypeLabels": {
+      "unit": "Unité",
+      "lot": "Lot",
+      "item": "Produit"
+    }
+  },
+  "messagerie": {
+    "REPORT_REASONS": [
+      "scam",
+      "behavior",
+      "misleading",
+      "other"
+    ],
+    "WANTED_SUBJECT_PREFIX": "Recherche: ",
+    "messagerieCopy": {
+      "metaTitle": "Messagerie",
+      "list": {
+        "title": "Conversations",
+        "searchLabel": "Chercher une conversation",
+        "searchPlaceholder": "Chercher un confrère ou une annonce",
+        "filtersLabel": "Filtrer les conversations",
+        "filters": {
+          "all": "Toutes",
+          "sales": "Mes ventes",
+          "purchases": "Mes achats"
+        },
+        "unreadDot": "Non lu",
+        "you": "Vous : ",
+        "unknownMember": "Membre",
+        "newConversation": "Nouvelle conversation",
+        "empty": {
+          "title": "Aucune conversation",
+          "text": "Quand vous contactez un confrère depuis une annonce ou une recherche, la conversation apparaît ici.",
+          "cta": {
+            "href": "/shop",
+            "label": "Parcourir les annonces"
+          }
+        },
+        "noResult": "Aucune conversation ne correspond.",
+        "loading": "Chargement des conversations"
+      },
+      "thread": {
+        "back": "Retour aux conversations",
+        "more": "Plus d'options",
+        "today": "Aujourd'hui",
+        "yesterday": "Hier",
+        "loading": "Chargement des messages",
+        "empty": "Aucun message pour le moment.",
+        "removedListing": "Annonce retirée",
+        "wantedEyebrow": "Recherche",
+        "inputLabel": "Votre message",
+        "placeholder": "Écrire un message",
+        "send": "Envoyer",
+        "sending": "Envoi...",
+        "sendError": "Le message n'a pas pu être envoyé. Réessayez.",
+        "quickLabel": "Réponses rapides",
+        "quickReplies": [
+          "Toujours disponible",
+          "Je vous la réserve",
+          "Envoi possible sous 48 h"
+        ],
+        "statusNotice": {
+          "reserved": "Annonce réservée",
+          "sold": "Annonce vendue"
+        },
+        "noSelection": {
+          "title": "Vos messages",
+          "text": "Choisissez une conversation pour la lire."
+        }
+      },
+      "menu": {
+        "details": "Interlocuteur et annonce",
+        "help": {
+          "href": "/contact",
+          "label": "Aide"
+        },
+        "report": "Signaler la conversation",
+        "remove": "Supprimer la conversation",
+        "confirmRemove": "Supprimer cette conversation ? Elle sera retirée de votre liste.",
+        "removeError": "La conversation n'a pas pu être supprimée. Réessayez."
+      },
+      "aside": {
+        "label": "Détails de la conversation",
+        "who": "Interlocuteur",
+        "verified": "Entreprise vérifiée",
+        "listing": "Cette annonce",
+        "wanted": "Cette recherche",
+        "report": "Signaler cette conversation"
+      },
+      "report": {
+        "title": "Signaler la conversation",
+        "intro": "Votre signalement est envoyé à l'équipe Opti-Troc. L'autre membre n'en est pas informé.",
+        "reasonLegend": "Motif",
+        "reasons": {
+          "scam": "Arnaque ou tentative d’arnaque",
+          "behavior": "Comportement inapproprié",
+          "misleading": "Annonce trompeuse",
+          "other": "Autre"
+        },
+        "commentLabel": "Commentaire",
+        "optional": "facultatif",
+        "commentMax": 500,
+        "submit": "Envoyer",
+        "sending": "Envoi...",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "done": "Merci, nous examinons votre signalement sous 48 h.",
+        "errors": {
+          "reason": "Choisissez un motif.",
+          "generic": "Le signalement n'a pas pu être envoyé. Réessayez.",
+          "notParticipant": "Conversation introuvable.",
+          "auth": "Votre session a expiré. Reconnectez-vous."
+        }
+      }
+    }
+  },
+  "notfound": {
+    "notFoundCopy": {
+      "chartLabel": "Échelle de lecture d’opticien affichant : 404, page introuvable",
+      "chartCaption": "ÉCHELLE DE LECTURE · 5 M",
+      "lines": [
+        {
+          "text": "4 0 4",
+          "acuity": "1/10",
+          "tone": "pine"
+        },
+        {
+          "text": "P A G E",
+          "acuity": "2/10",
+          "tone": "ink"
+        },
+        {
+          "text": "INTROUVABLE",
+          "acuity": "4/10",
+          "tone": "ink"
+        },
+        {
+          "text": "ELLE A PEUT-ÊTRE",
+          "acuity": "6/10",
+          "tone": "ink"
+        },
+        {
+          "text": "TROUVÉ PRENEUR",
+          "acuity": "8/10",
+          "tone": "ink"
+        },
+        {
+          "text": "CHEZ UN CONFRÈRE",
+          "acuity": "10/10",
+          "tone": "ink2"
+        },
+        {
+          "text": "si vous lisez ceci, vos yeux vont très bien",
+          "acuity": "12/10",
+          "tone": "ink3"
+        }
+      ],
+      "logoAlt": "Le tanuki d’Opti-Troc, lunettes sur le nez",
+      "eyebrow": "Erreur 404",
+      "title": "Même avec ses lunettes, notre tanuki ne trouve pas cette page.",
+      "text": "Le lien est peut-être erroné, ou l’annonce a déjà trouvé preneur chez un confrère. Le reste du stock, lui, vous attend.",
+      "shop": {
+        "href": "/shop",
+        "label": "Retour aux annonces"
+      },
+      "home": {
+        "href": "/",
+        "label": "Accueil"
+      },
+      "search": {
+        "label": "Rechercher une annonce",
+        "placeholder": "Ou cherchez directement une marque, un modèle"
+      },
+      "latestTitle": "En attendant, les derniers arrivages",
+      "latestAll": {
+        "href": "/shop",
+        "label": "Toutes les annonces"
+      }
+    },
+    "notFoundMeta": {
+      "title": "Page introuvable"
+    }
+  },
+  "produits": {
+    "SHIPPING_LINE": "Envoi possible par transporteur, frais à convenir",
+    "deliveryCopy": {
+      "handDelivery": "Remise en main propre",
+      "handDeliveryHint": "Votre ville sera affichée.",
+      "shipping": "Envoi possible",
+      "shippingHint": "Par transporteur, frais à convenir.",
+      "required": "Cochez au moins une option : remise en main propre ou envoi."
+    },
+    "productFormCopy": {
+      "pickTitle": "Que vendez-vous ?",
+      "pickLabel": "Catégorie de l’annonce",
+      "type": "Type",
+      "title": "Titre de l'annonce",
+      "optional": "facultatif",
+      "compatibility": "Compatibilité",
+      "compatibilityPlaceholder": "Ex. charnières flex Silhouette, vis 1,4 mm",
+      "stateTitle": "État",
+      "stateHint": "La même définition pour tous les vendeurs.",
+      "expiry": "Date de péremption",
+      "expiryHint": "Affichée sur l'annonce.",
+      "expiryPlaceholder": "MM/AAAA",
+      "lastService": "Dernier entretien",
+      "lastServicePlaceholder": "Ex. Révisé en mars 2026",
+      "photosTitle": "Photos",
+      "priceTitle": "Prix, quantité et remise",
+      "price": "Prix",
+      "quantity": "Quantité",
+      "priceHintOne": "Prix pour une unité.",
+      "priceHintMany": "Prix pour l'ensemble de la quantité.",
+      "description": "Description",
+      "descriptionPlaceholder": "Décrivez le produit, son état, ce qui est inclus...",
+      "draftHint": "Brouillon : type, titre, état, quantité et prix suffisent (et la péremption pour l’entretien).",
+      "previewUntitled": "Votre produit",
+      "ready": {
+        "type": "Type choisi",
+        "title": "Titre de 3 caractères ou plus",
+        "fields": "Champs obligatoires remplis",
+        "state": "État choisi",
+        "photo": "Au moins 1 photo",
+        "price": "Prix indiqué",
+        "description": "Description de 20 caractères ou plus",
+        "delivery": "Remise ou envoi indiqué"
+      },
+      "errors": {
+        "category": "Catégorie inconnue.",
+        "type": "Choisissez un type.",
+        "title": "Le titre doit compter entre 3 et 120 caractères.",
+        "state": "Choisissez un état.",
+        "expiry": "Indiquez la date de péremption au format MM/AAAA.",
+        "year": "Année entre 1950 et 2100.",
+        "quantity": "Indiquez une quantité d’au moins 1.",
+        "price": "Indiquez un prix supérieur à 0.",
+        "description": "La description doit compter entre 20 et 2000 caractères.",
+        "photos": "Ajoutez entre 1 et 5 photos.",
+        "tooLong": "Valeur trop longue."
+      }
+    },
+    "productPageCopy": {
+      "specs": {
+        "categoryType": "Catégorie · type",
+        "brandModel": "Marque · modèle",
+        "reference": "Référence",
+        "year": "Année",
+        "color": "Couleur",
+        "capacity": "Contenance",
+        "dimensions": "Dimensions",
+        "compatibility": "Compatibilité",
+        "state": "État",
+        "lastService": "Dernier entretien",
+        "expiry": "Péremption",
+        "quantity": "Quantité",
+        "delivery": "Remise",
+        "deliveryShipping": "Envoi possible"
+      },
+      "sold": {
+        "bannerNoDate": "Ce produit a été vendu.",
+        "bannerText": "L’annonce reste visible pour mémoire. Des produits proches sont disponibles plus bas.",
+        "bannerCta": "Voir des produits proches",
+        "searchCta": "Publier une recherche pour ce produit"
+      },
+      "similarTitle": "Produits proches"
+    },
+    "productWantedCopy": {
+      "category": "Catégorie",
+      "type": "Type",
+      "typeAny": "Tous les types",
+      "title": "Ce que vous cherchez",
+      "titlePlaceholder": "Ex. Étuis rigides noirs, lot de 50",
+      "brand": "Marque",
+      "optional": "facultatif",
+      "errors": {
+        "title": "Décrivez votre recherche en 3 caractères ou plus.",
+        "type": "Type inconnu pour cette catégorie."
+      }
+    }
+  },
+  "seo": {
+    "seoCopy": {
+      "siteName": "Opti-Troc",
+      "titleTemplate": "%s · Opti-Troc",
+      "titleSuffix": " · Opti-Troc",
+      "defaultTitle": "Opti-Troc : marketplace de déstockage pour opticiens",
+      "defaultDescription": "Marketplace B2B entre opticiens vérifiés de France et du Benelux : montures, lots, accessoires et matériel en déstockage, sans commission.",
+      "shopCategories": {
+        "unit": {
+          "title": "Montures en déstockage pour opticiens",
+          "description": "Montures de vue, solaires et sport vendues à l’unité entre opticiens vérifiés. Calibre, état et ville sur chaque annonce."
+        },
+        "lot": {
+          "title": "Lots de montures en déstockage pour opticiens",
+          "description": "Lots de montures et fins de série vendus entre opticiens vérifiés de France et du Benelux, sans commission."
+        },
+        "accessoire": {
+          "title": "Accessoires d’optique en déstockage",
+          "description": "Étuis, cordons, présentoirs et chiffons vendus entre opticiens vérifiés, sans commission."
+        },
+        "entretien": {
+          "title": "Produits d’entretien pour opticiens en déstockage",
+          "description": "Sprays, lingettes et microfibres non entamés, avec leur date de péremption, vendus entre opticiens vérifiés."
+        },
+        "piece": {
+          "title": "Pièces détachées de lunettes en déstockage",
+          "description": "Plaquettes, charnières, vis et branches vendues entre opticiens vérifiés, avec l’état et la compatibilité."
+        },
+        "materiel": {
+          "title": "Matériel d’optique d’occasion pour opticiens",
+          "description": "Frontofocomètres, meuleuses, autoréfractomètres, lampes à fente et mobilier vendus entre opticiens vérifiés."
+        }
+      },
+      "legal": {
+        "cgv": "Conditions générales de vente d’Opti-Troc : abonnement, essai, résiliation et rôle de la plateforme entre professionnels de l’optique.",
+        "terms": "Conditions générales d’utilisation d’Opti-Troc, marketplace réservée aux professionnels de l’optique.",
+        "mentions": "Mentions légales d’Opti-Troc : éditeur, contact et hébergement du site.",
+        "privacy": "Politique de confidentialité d’Opti-Troc : données collectées, utilisation et droits des membres.",
+        "cookies": "Politique des cookies d’Opti-Troc : cookies utilisés et gestion de vos préférences."
+      },
+      "listingFallbackPlace": "Annonce entre opticiens vérifiés",
+      "organization": {
+        "name": "Opti-Troc",
+        "publisher": "Tanuki Corporation",
+        "email": "contact@opti-troc.com",
+        "logoPath": "/opti-troc-logo-rond.png"
+      },
+      "breadcrumbs": {
+        "home": "Accueil",
+        "shop": "Annonces"
+      },
+      "ogAlt": {
+        "defaut": "Opti-Troc, la marketplace des opticiens : revendez votre stock dormant entre confrères.",
+        "accueil": "Opti-Troc : le stock dormant, remis en circulation. La marketplace B2B réservée aux opticiens.",
+        "annonces": "Opti-Troc : montures et lots en déstockage, vendus par des opticiens vérifiés.",
+        "recherches": "Opti-Troc : modèle introuvable ? Un confrère l’a. Publiez votre recherche entre opticiens.",
+        "tarifs": "Opti-Troc : tout le métier, sans commission. Un abonnement simple pour revendre entre confrères.",
+        "aPropos": "Opti-Troc : pensé par et pour les opticiens. Une marketplace B2B née du terrain.",
+        "contact": "Opti-Troc : une question ? Écrivez-nous. Réponse rapide, par un vrai interlocuteur.",
+        "inscription": "Opti-Troc : réservez votre place entre confrères. Compte vérifié, accès réservé aux professionnels."
+      }
+    }
+  },
+  "shop": {
+    "shopCopy": {
+      "breadcrumbLabel": "Fil d’Ariane",
+      "home": {
+        "href": "/",
+        "label": "Accueil"
+      },
+      "current": "Annonces",
+      "subtitle": "Montures, accessoires et matériel en déstockage, vendus par des opticiens vérifiés",
+      "search": {
+        "label": "Rechercher une marque, un modèle, une référence, un calibre ou un produit",
+        "placeholder": "Marque, modèle, référence, calibre ou produit"
+      },
+      "categories": {
+        "label": "Catégories",
+        "all": "Tout"
+      },
+      "sort": {
+        "label": "Trier par",
+        "options": [
+          {
+            "value": "recent",
+            "label": "Plus récentes"
+          },
+          {
+            "value": "price_asc",
+            "label": "Prix croissant"
+          },
+          {
+            "value": "price_desc",
+            "label": "Prix décroissant"
+          },
+          {
+            "value": "views",
+            "label": "Plus consultées"
+          }
+        ]
+      },
+      "view": {
+        "label": "Affichage",
+        "grid": "Grille",
+        "list": "Liste"
+      },
+      "filters": {
+        "title": "Filtres",
+        "close": "Fermer les filtres",
+        "clear": "Tout effacer",
+        "showResults": "Voir les annonces",
+        "asideLabel": "Filtres",
+        "type": "Type d’annonce",
+        "typeOptions": [
+          {
+            "value": "",
+            "label": "Tout"
+          },
+          {
+            "value": "unit",
+            "label": "Unité"
+          },
+          {
+            "value": "lot",
+            "label": "Lot"
+          }
+        ],
+        "brand": "Marque",
+        "brandSearch": "Chercher une marque",
+        "brandAll": "Toutes les marques",
+        "brandMore": "Voir toutes les marques",
+        "brandLess": "Voir moins de marques",
+        "brandNone": "Aucune marque ne correspond.",
+        "state": "État",
+        "stateAll": "Tous les états",
+        "gender": "Genre",
+        "category": "Catégorie",
+        "price": "Prix",
+        "priceMin": "Prix minimum",
+        "priceMax": "Prix maximum",
+        "priceMinPlaceholder": "Min €",
+        "priceMaxPlaceholder": "Max €",
+        "priceTo": "à",
+        "priceApply": "Appliquer"
+      },
+      "chips": {
+        "label": "Filtres actifs"
+      },
+      "promo": {
+        "title": "Pas le bon calibre ou le bon coloris ?",
+        "text": "Publiez une recherche : les confrères qui l’ont en stock vous écrivent.",
+        "cta": {
+          "href": "/dashboard/wanted-items",
+          "label": "Publier une recherche"
+        }
+      },
+      "more": "Afficher 12 annonces de plus",
+      "launch": {
+        "title": "Les premières annonces arrivent.",
+        "text": "Opti-Troc ouvre avec ses premiers membres. Vous cherchez une monture ou un produit précis ? Publiez une recherche : les confrères qui l’ont en stock vous écrivent directement.",
+        "search": {
+          "href": "/dashboard/wanted-items",
+          "label": "Publier une recherche"
+        },
+        "publish": {
+          "href": "/dashboard/listings/new",
+          "label": "Publier une annonce"
+        },
+        "frameLabel": "Dessin d’une monture pantos dorée"
+      },
+      "empty": {
+        "title": "Aucune annonce ne correspond.",
+        "text": "Élargissez vos filtres, ou publiez une recherche : les confrères qui l’ont vous écrivent.",
+        "reset": {
+          "href": "/shop",
+          "label": "Effacer les filtres"
+        },
+        "search": {
+          "href": "/dashboard/wanted-items",
+          "label": "Publier une recherche"
+        }
+      },
+      "sold": {
+        "title": "Vendues récemment",
+        "text": "Les ventes conclues ces dernières 48 heures"
+      },
+      "card": {
+        "priceHidden": "Prix réservé aux membres",
+        "photoMissing": "Photo à venir"
+      }
+    },
+    "shopMeta": {
+      "title": "Montures, accessoires et matériel en déstockage pour opticiens",
+      "description": "Montures, lots, accessoires et matériel vendus entre opticiens vérifiés de France et du Benelux. Sans commission."
+    }
+  },
+  "tarifs": {
+    "tarifsCopy": {
+      "hero": {
+        "eyebrow": "Tarifs",
+        "title": "Tarifs de l’abonnement opticien : tout le métier, sans commission.",
+        "lead": "Vous payez seulement après la validation de votre dossier. Chaque formule débloque exactement les mêmes fonctionnalités.",
+        "navLabel": "Sur cette page",
+        "nav": [
+          {
+            "href": "#formules",
+            "label": "Formules"
+          },
+          {
+            "href": "#inclus",
+            "label": "Ce qui est inclus"
+          },
+          {
+            "href": "#conditions",
+            "label": "Conditions"
+          },
+          {
+            "href": "#reglement",
+            "label": "Règlement"
+          }
+        ]
+      },
+      "plans": {
+        "launch": {
+          "name": "Offre de lancement",
+          "badge": "500 places",
+          "price": "3 €",
+          "unit": "à la souscription, puis 90 jours d’essai",
+          "free": "3 € offerts aux 50 premiers",
+          "items": [
+            "Puis 129 € par an, automatiquement",
+            "Prévenu avant le premier prélèvement",
+            "Une place par numéro de TVA"
+          ],
+          "cta": {
+            "href": "/register",
+            "label": "Réserver ma place"
+          }
+        },
+        "annual": {
+          "name": "Annuel",
+          "price": "129 €",
+          "unit": "par an",
+          "items": [
+            "Soit 10,75 € par mois",
+            "Économisez 51 € par rapport au mensuel",
+            "Renouvelé chaque année",
+            "Résiliable à tout moment"
+          ],
+          "cta": {
+            "href": "/register",
+            "label": "Choisir l’annuel"
+          }
+        },
+        "monthly": {
+          "name": "Mensuel",
+          "price": "14,99 €",
+          "unit": "par mois",
+          "items": [
+            "Sans engagement",
+            "Prélevé chaque mois",
+            "Pour essayer à votre rythme"
+          ],
+          "cta": {
+            "href": "/register",
+            "label": "Choisir le mensuel"
+          }
+        },
+        "notes": "TVA non applicable, régime de franchise · Carte bancaire demandée dans tous les cas · Paiement de l’abonnement par Stripe"
+      },
+      "matrix": {
+        "eyebrow": "Ce que l’abonnement débloque",
+        "title": "Visiteur ou abonné : ce qui change",
+        "head": {
+          "feature": "Fonctionnalité",
+          "visitor": "Visiteur",
+          "member": "Abonné"
+        },
+        "included": "Inclus",
+        "notIncluded": "Non inclus",
+        "rows": [
+          {
+            "t": "Parcourir les annonces",
+            "d": "Montures, lots, accessoires et matériel, avec filtres. Prix réservés aux abonnés.",
+            "visitor": true
+          },
+          {
+            "t": "Voir les recherches de confrères",
+            "d": "Les modèles demandés en ce moment",
+            "visitor": true
+          },
+          {
+            "t": "Voir les prix",
+            "d": "Sur la liste et sur chaque fiche",
+            "visitor": false
+          },
+          {
+            "t": "Contacter un vendeur",
+            "d": "Messagerie intégrée, conversation liée à l’annonce",
+            "visitor": false
+          },
+          {
+            "t": "Publier des annonces à l’unité",
+            "d": "Sans limite de nombre, jusqu’à 5 photos chacune",
+            "visitor": false
+          },
+          {
+            "t": "Publier des lots de déstockage",
+            "d": "Prix global, vente partielle possible, jusqu’à 10 photos",
+            "visitor": false
+          },
+          {
+            "t": "Publier vos recherches",
+            "d": "Le modèle qu’un client attend, avec votre budget",
+            "visitor": false
+          },
+          {
+            "t": "Être prévenu des correspondances par e-mail",
+            "d": "Quand une annonce répond à l’une de vos recherches",
+            "visitor": false
+          },
+          {
+            "t": "Répondre aux recherches",
+            "d": "Proposer votre stock aux confrères qui cherchent",
+            "visitor": false
+          },
+          {
+            "t": "Catalogue marques et modèles",
+            "d": "Pour remplir vos annonces sans tout taper",
+            "visitor": false
+          },
+          {
+            "t": "Entreprise vérifiée",
+            "d": "Mention visible sur la fiche de chacune de vos annonces",
+            "visitor": false
+          }
+        ]
+      },
+      "conditions": {
+        "eyebrow": "Conditions d’utilisation",
+        "title": "L’essentiel, en clair",
+        "lead": "Ce résumé ne remplace pas les conditions complètes, qui font foi en cas de désaccord.",
+        "cta": {
+          "href": "/legal/cgv",
+          "label": "Lire les CGV complètes"
+        },
+        "items": [
+          {
+            "icon": "M4 21V5h10v16M14 9h6v12",
+            "t": "Réservé aux professionnels",
+            "d": "Opticiens et magasins d’optique enregistrés en France, Belgique, Pays-Bas ou Luxembourg."
+          },
+          {
+            "icon": "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z",
+            "t": "Dossier vérifié avant paiement",
+            "d": "Numéro d’entreprise et justificatif officiel contrôlés à la main."
+          },
+          {
+            "icon": "M3 6h18v13H3zM3 10h18",
+            "t": "Une offre de lancement par n° de TVA",
+            "d": "L’offre de lancement n’est accordée qu’une fois par numéro de TVA. Les groupes multi-magasins peuvent nous contacter."
+          },
+          {
+            "icon": "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
+            "t": "Offre de lancement",
+            "d": "500 places au total, dont 50 avec les 3 € offerts. Après 90 jours d’essai, passage automatique à l’annuel, avec un rappel avant le premier prélèvement."
+          },
+          {
+            "icon": "M6 6l12 12M18 6 6 18",
+            "t": "Résiliation libre",
+            "d": "Depuis Mon profil, à tout moment. La période de 30 jours en cours reste due. Pour la formule annuelle, les périodes complètes restantes sont remboursées sur demande.",
+            "link": {
+              "href": "/legal/cgv#abonnement",
+              "label": "Voir les CGV"
+            }
+          },
+          {
+            "icon": "M7 7h11l-3-3M17 17H6l3 3",
+            "t": "Transactions entre membres",
+            "d": "Prix, paiement et remise se règlent directement entre vous. Opti-Troc ne prend aucune commission."
+          },
+          {
+            "icon": "M4 5h16v11H9l-5 4z",
+            "t": "Données et messages",
+            "d": "Votre e-mail et votre téléphone ne sont pas affichés sur le site. Vos annonces montrent le nom de votre entreprise et votre ville."
+          },
+          {
+            "icon": "M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
+            "t": "Fraude avérée",
+            "d": "Compte fermé sans remboursement."
+          }
+        ]
+      },
+      "rules": {
+        "eyebrow": "Règlement intérieur",
+        "title": "Neuf règles pour que tout le monde ait envie de revenir.",
+        "items": [
+          {
+            "t": "Des annonces honnêtes",
+            "d": "Photos réelles du produit vendu, état choisi selon la grille commune, défauts décrits."
+          },
+          {
+            "t": "Un prix affiché est un prix tenu",
+            "d": "Le prix publié est celui que vous acceptez. Mettez l’annonce à jour plutôt que de renégocier à la hausse."
+          },
+          {
+            "t": "Uniquement des produits conformes",
+            "d": "Pas de contrefaçon, pas de produit sans marquage CE, pas de dispositif hors du champ de l’optique."
+          },
+          {
+            "t": "Répondre dans les 48 h ouvrées",
+            "d": "Même pour dire non. Un confrère sans réponse est un confrère qui ne revient pas."
+          },
+          {
+            "t": "Un colis bien protégé",
+            "d": "Matériel fragile : emballez soigneusement, protégez contre les chocs et signalez le colis comme fragile. Le choix du transporteur et de l'assurance vous revient."
+          },
+          {
+            "t": "Une vente conclue, une annonce fermée",
+            "d": "Marquez l’annonce comme vendue dès l’accord, pour ne pas faire perdre de temps aux autres."
+          },
+          {
+            "t": "Pas de démarchage dans la messagerie",
+            "d": "La messagerie sert aux annonces et aux recherches, pas à la prospection commerciale ni à la publicité."
+          },
+          {
+            "t": "Courtoisie entre confrères",
+            "d": "Aucun propos insultant, discriminant ou dénigrant envers un membre ou une enseigne."
+          },
+          {
+            "t": "Signaler plutôt que régler seul",
+            "d": "Un abus, une annonce douteuse ou un litige : prévenez-nous, nous examinons les échanges et appliquons ce règlement."
+          }
+        ],
+        "sanctionsTitle": "En cas de manquement",
+        "sanctions": [
+          {
+            "t": "Avertissement",
+            "d": "Message de l’équipe avec la règle concernée."
+          },
+          {
+            "t": "Suspension",
+            "d": "Compte suspendu le temps de régulariser."
+          },
+          {
+            "t": "Exclusion",
+            "d": "Compte fermé en cas de récidive ou de faute grave."
+          }
+        ],
+        "fraud": "En cas de fraude avérée, le compte est fermé sans remboursement.",
+        "report": {
+          "href": "/contact",
+          "label": "Signaler un abus"
+        }
+      },
+      "final": {
+        "title": "Une question avant de vous inscrire ?",
+        "textBefore": "Écrivez-nous à ",
+        "email": "contact@opti-troc.com",
+        "register": {
+          "href": "/register",
+          "label": "Créer un compte pro"
+        },
+        "contact": {
+          "href": "/contact",
+          "label": "Nous contacter"
+        }
+      }
+    },
+    "tarifsMeta": {
+      "title": "Tarifs et conditions",
+      "description": "Offre de lancement, annuel ou mensuel : les mêmes fonctionnalités, sans commission. Paiement après validation de votre dossier professionnel."
+    }
+  },
+  "vendre": {
+    "CATEGORY_OPTIONS": [
+      {
+        "value": "vue",
+        "label": "Vue"
+      },
+      {
+        "value": "solaires",
+        "label": "Solaire"
+      },
+      {
+        "value": "sport",
+        "label": "Sport"
+      }
+    ],
+    "GENDER_OPTIONS": [
+      {
+        "value": "homme",
+        "label": "Homme"
+      },
+      {
+        "value": "femme",
+        "label": "Femme"
+      },
+      {
+        "value": "mixte",
+        "label": "Mixte"
+      },
+      {
+        "value": "enfant",
+        "label": "Enfant"
+      }
+    ],
+    "STATE_CARDS": [
+      {
+        "value": "neuf_etiquette",
+        "label": "Neuf, étiqueté",
+        "def": "Jamais porté, étiquette fournisseur présente",
+        "level": 4
+      },
+      {
+        "value": "neuf_sans_etiquette",
+        "label": "Neuf, sans étiquette",
+        "def": "Jamais porté, vitrine ou présentoir",
+        "level": 3
+      },
+      {
+        "value": "tres_bon",
+        "label": "Très bon état",
+        "def": "Traces d'essayage invisibles à 30 cm",
+        "level": 2
+      },
+      {
+        "value": "bon",
+        "label": "Bon état",
+        "def": "Micro-rayures, décrites dans l'annonce",
+        "level": 1
+      }
+    ],
+    "vendreCopy": {
+      "close": "Fermer",
+      "closeHref": "/dashboard/listings",
+      "newTitle": "Nouvelle annonce",
+      "editTitle": "Modifier l'annonce",
+      "editDraftTitle": "Reprendre le brouillon",
+      "saveDraft": "Enregistrer en brouillon",
+      "saveDraftQuit": "Enregistrer et quitter",
+      "savingDraft": "Enregistrement...",
+      "draftHint": "Brouillon : marque, modèle, catégorie, genre, état et prix suffisent.",
+      "draftLotHint": "Brouillon : au moins un article complet et le prix total suffisent.",
+      "typeLabel": "Type d'annonce",
+      "typeUnit": "Une monture",
+      "typeLot": "Un lot",
+      "unitHeading": "Que vendez-vous ?",
+      "lotHeading": "Que vendez-vous ?",
+      "editHeading": "Modifier l'annonce",
+      "required": "obligatoire",
+      "model": {
+        "title": "Quel modèle ?",
+        "hint": "Tapez une marque, un modèle ou une référence : le catalogue remplit le reste.",
+        "searchLabel": "Marque, modèle ou référence",
+        "searchPlaceholder": "Ex. Ray-Ban RB3025",
+        "clear": "Effacer",
+        "searching": "Recherche dans le catalogue...",
+        "nothing": "Rien dans le catalogue. Vous pouvez saisir la marque et le modèle à la main.",
+        "found": "Trouvé dans le catalogue",
+        "change": "Changer",
+        "manualTitle": "Saisie libre",
+        "backToCatalog": "Chercher dans le catalogue",
+        "brand": "Marque",
+        "brandPlaceholder": "Ex. Ray-Ban",
+        "modelName": "Modèle",
+        "modelPlaceholder": "Ex. Aviator",
+        "reference": "Référence",
+        "referencePlaceholder": "Ex. RB3025-001",
+        "optional": "facultatif",
+        "category": "Catégorie",
+        "gender": "Genre"
+      },
+      "calibre": {
+        "title": "Calibre",
+        "hint": "Tel que gravé à l'intérieur de la branche. Le dessin suit votre saisie.",
+        "known": "Calibres connus pour ce modèle :",
+        "lens": "Verre",
+        "bridge": "Pont",
+        "temple": "Branche",
+        "unit": "mm",
+        "colorFrame": "Coloris monture",
+        "colorFramePlaceholder": "Ex. Noir brillant",
+        "colorLens": "Coloris verres",
+        "colorLensPlaceholder": "Ex. Vert G-15",
+        "material": "Matière",
+        "materialPlaceholder": "Ex. Acétate"
+      },
+      "state": {
+        "title": "État",
+        "hint": "La même définition pour tous les vendeurs."
+      },
+      "photos": {
+        "title": "Photos",
+        "add": "Prendre ou ajouter",
+        "thumb": "Vignette",
+        "limit": "JPG, PNG ou WEBP, 5 Mo maximum par photo."
+      },
+      "price": {
+        "title": "Prix et description",
+        "price": "Prix",
+        "description": "Description",
+        "descriptionPlaceholder": "Décrivez l'état, les détails, les accessoires inclus...",
+        "minChars": "20 caractères minimum",
+        "handDelivery": "Remise en main propre possible",
+        "handDeliveryHint": "Votre ville sera affichée sur l'annonce."
+      },
+      "lot": {
+        "itemsTitle": "Articles du lot",
+        "itemsHint": "Une ligne par modèle, avec sa quantité.",
+        "addItem": "Ajouter un article",
+        "brand": "Marque",
+        "model": "Modèle",
+        "reference": "Référence",
+        "state": "État",
+        "quantity": "Quantité",
+        "priceTitle": "Prix et description",
+        "totalPrice": "Prix total du lot",
+        "partialSale": "Vente partielle possible",
+        "partialSaleHint": "Un confrère peut vous demander une partie du lot.",
+        "description": "Description du lot",
+        "descriptionPlaceholder": "Décrivez le lot, l'état général, les accessoires inclus...",
+        "photosTitle": "Photos"
+      },
+      "preview": {
+        "title": "Aperçu en direct",
+        "buyer": "Vue acheteur",
+        "untitled": "Votre monture",
+        "lotUntitled": "Votre lot"
+      },
+      "ready": {
+        "title": "Annonce prête à",
+        "model": "Modèle identifié",
+        "calibre": "Calibre complet",
+        "state": "État choisi",
+        "photo": "Au moins 1 photo",
+        "price": "Prix indiqué",
+        "description": "Description de 20 caractères ou plus",
+        "items": "Au moins un article complet"
+      },
+      "publish": "Publier l'annonce",
+      "publishShort": "Publier",
+      "publishing": "Publication...",
+      "saveChanges": "Enregistrer les modifications",
+      "saving": "Enregistrement...",
+      "publishHint": "Visible tout de suite par les comptes vérifiés.",
+      "draftPublishHint": "Le brouillon passe en ligne, visible par les comptes vérifiés.",
+      "uploadingPhotos": "Upload des photos...",
+      "creating": "Création de l'annonce...",
+      "creatingLot": "Création du lot...",
+      "updating": "Mise à jour de l'annonce...",
+      "error": "Une erreur est survenue",
+      "fixErrors": "Vérifiez les champs signalés.",
+      "fieldErrors": {
+        "model": "Indiquez la marque et le modèle.",
+        "gender": "Choisissez un genre.",
+        "category": "Choisissez une catégorie.",
+        "state": "Choisissez un état.",
+        "price": "Indiquez un prix supérieur à 0.",
+        "description": "La description doit compter entre 20 et 2000 caractères.",
+        "photos": "Ajoutez entre 1 et 5 photos.",
+        "lotPhotos": "Ajoutez entre 1 et 10 photos.",
+        "items": "Complétez chaque article : marque, modèle, état et quantité.",
+        "size": "Valeur trop longue."
+      },
+      "draftMissing": {
+        "model": "Indiquez au moins la marque et le modèle pour enregistrer un brouillon.",
+        "items": "Indiquez au moins un article complet pour enregistrer un brouillon."
+      }
+    }
+  },
+  "wanted": {
+    "WANTED_SIZE_RANGES": {
+      "size_lens": {
+        "min": 30,
+        "max": 70
+      },
+      "size_bridge": {
+        "min": 10,
+        "max": 30
+      },
+      "size_temple": {
+        "min": 110,
+        "max": 160
+      }
+    },
+    "wantedAlertCopy": {
+      "subject": "Une annonce correspond à votre recherche",
+      "title": "Une annonce correspond à votre recherche",
+      "intro": "Un confrère vient de publier une monture qui correspond à l’une de vos recherches sur Opti-Troc.",
+      "introItem": "Un confrère vient de publier un produit qui correspond à l’une de vos recherches sur Opti-Troc.",
+      "categoryType": "Catégorie · type",
+      "itemTitle": "Annonce",
+      "brand": "Marque",
+      "model": "Modèle",
+      "calibre": "Calibre",
+      "price": "Prix",
+      "viewListing": "Voir l’annonce",
+      "mySearches": "Gérer mes recherches",
+      "footer": "Vous recevez cet e-mail parce que vous avez une recherche active sur Opti-Troc."
+    },
+    "wantedDashboardCopy": {
+      "title": "Mes recherches",
+      "lead": "Visibles par tous les confrères. Vous êtes prévenu par e-mail dès qu’une annonce correspond.",
+      "newAnchor": {
+        "href": "#nouvelle",
+        "label": "Nouvelle recherche"
+      },
+      "budget": "budget",
+      "noBudget": "sans budget",
+      "status": {
+        "active": "Active",
+        "fulfilled": "Trouvée",
+        "cancelled": "Suspendue"
+      },
+      "matchBadge": "Correspond",
+      "newMatch": "Nouveau",
+      "noMatch": "Aucune annonce pour l’instant. Vous recevrez un e-mail dès qu’un confrère publie ce modèle ou vous écrit.",
+      "empty": "Vous n’avez pas encore de recherche. Créez la première avec le formulaire.",
+      "actions": {
+        "edit": "Modifier",
+        "suspend": "Suspendre",
+        "resume": "Réactiver",
+        "delete": "Supprimer"
+      },
+      "editTitle": "Modifier la recherche",
+      "editDescription": "Modifiez les critères de votre recherche.",
+      "deleteTitle": "Supprimer la recherche",
+      "deleteDescription": "Êtes-vous sûr de vouloir supprimer cette recherche ? Cette action est irréversible.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "deleting": "Suppression...",
+      "form": {
+        "eyebrow": "Nouvelle recherche",
+        "title": "Quel modèle vous manque ?",
+        "brand": "Marque",
+        "brandPlaceholder": "Ex. Lindberg",
+        "model": "Modèle",
+        "modelPlaceholder": "Ex. Air Titanium Rim 9704",
+        "reference": "Référence",
+        "referencePlaceholder": "Ex. RB2140, OO9102",
+        "optional": "facultatif",
+        "calibre": "Calibre en mm",
+        "calibreHint": "Verre et pont comparés à 1 mm près. Branche indicative.",
+        "lens": "Verre",
+        "bridge": "Pont",
+        "temple": "Branche",
+        "lensPlaceholder": "52",
+        "bridgePlaceholder": "18",
+        "templePlaceholder": "140",
+        "budget": "Budget maximum",
+        "budgetPlaceholder": "220",
+        "details": "Précisions",
+        "detailsPlaceholder": "Coloris, état minimum, quantité...",
+        "submit": "Publier la recherche",
+        "submitting": "Publication...",
+        "notLogged": "Vous devez être connecté"
+      }
+    },
+    "wantedMeta": {
+      "title": "Recherches de confrères",
+      "description": "Les montures et produits recherchés par des opticiens vérifiés. Vous l’avez en stock ? Répondez au confrère depuis la messagerie."
+    },
+    "wantedPublicCopy": {
+      "eyebrow": "Recherches de confrères",
+      "title": "Montures et produits recherchés par des opticiens.",
+      "lead": "Si l’un de ces modèles dort dans votre stock, répondez : le confrère est prévenu par e-mail et la conversation s’ouvre dans la messagerie.",
+      "publishTitle": "Un client attend un modèle introuvable ?",
+      "publishText": "Publiez votre recherche, ça prend 30 secondes.",
+      "publish": {
+        "href": "/dashboard/wanted-items",
+        "label": "Publier une recherche"
+      },
+      "ref": "Réf.",
+      "budget": "Budget max.",
+      "noBudget": "À discuter",
+      "reply": "J’ai ce modèle",
+      "own": "Votre recherche",
+      "locked": "Compte validé requis",
+      "login": {
+        "href": "/login",
+        "label": "Connectez-vous pour répondre"
+      },
+      "more": "Afficher plus de recherches",
+      "launch": {
+        "title": "Les premières recherches arrivent.",
+        "text": "Un client attend une monture introuvable ? Publiez votre recherche avec le calibre et votre budget : les confrères qui l’ont en stock vous écrivent, et vous êtes prévenu par e-mail dès qu’une annonce correspond.",
+        "publish": {
+          "href": "/dashboard/wanted-items",
+          "label": "Publier une recherche"
+        },
+        "shop": {
+          "href": "/shop",
+          "label": "Voir les annonces"
+        }
+      }
+    }
+  },
+  "product-categories": {
+    "ITEM_CATEGORIES": {
+      "accessoire": {
+        "key": "accessoire",
+        "label": "Accessoires",
+        "examples": "Étuis, cordons, présentoirs",
+        "icon": "M3 10c0-2 2-3.5 9-3.5S21 8 21 10v4c0 2-2 3.5-9 3.5S3 16 3 14zM3 12h18",
+        "heading": "Quel accessoire ?",
+        "hint": "Décrivez-le comme vous le chercheriez.",
+        "titlePlaceholder": "Ex. Étuis rigides noirs, lot de 50",
+        "types": [
+          {
+            "value": "etuis",
+            "label": "Étuis"
+          },
+          {
+            "value": "cordons",
+            "label": "Cordons et chaînettes"
+          },
+          {
+            "value": "presentoirs",
+            "label": "Présentoirs"
+          },
+          {
+            "value": "chiffons",
+            "label": "Chiffons"
+          },
+          {
+            "value": "autre",
+            "label": "Autre"
+          }
+        ],
+        "states": [
+          {
+            "value": "neuf",
+            "label": "Neuf",
+            "definition": "Jamais utilisé, emballage d'origine"
+          },
+          {
+            "value": "tres_bon",
+            "label": "Très bon état",
+            "definition": "Utilisé en vitrine, sans défaut"
+          },
+          {
+            "value": "bon",
+            "label": "Bon état",
+            "definition": "Traces d'usage, décrites"
+          }
+        ],
+        "fields": [
+          {
+            "key": "brand",
+            "label": "Marque",
+            "required": false,
+            "placeholder": "Sans marque"
+          },
+          {
+            "key": "color",
+            "label": "Couleur",
+            "required": false,
+            "placeholder": "Noir"
+          },
+          {
+            "key": "dimensions",
+            "label": "Dimensions",
+            "required": false,
+            "placeholder": "16 x 6 cm"
+          }
+        ],
+        "compatibility": false,
+        "expiry": false,
+        "lastService": false
+      },
+      "entretien": {
+        "key": "entretien",
+        "label": "Entretien",
+        "examples": "Sprays, lingettes, microfibres",
+        "icon": "M9 8h5v12H9zM10 8V5h3v3M13 5h3l1 2M7 13h2",
+        "heading": "Quel produit ?",
+        "hint": "Seuls les produits non entamés peuvent être vendus.",
+        "titlePlaceholder": "Ex. Spray nettoyant 30 ml, carton de 100",
+        "types": [
+          {
+            "value": "sprays",
+            "label": "Sprays"
+          },
+          {
+            "value": "lingettes",
+            "label": "Lingettes"
+          },
+          {
+            "value": "microfibres",
+            "label": "Microfibres"
+          },
+          {
+            "value": "autre",
+            "label": "Autre"
+          }
+        ],
+        "states": [
+          {
+            "value": "neuf_scelle",
+            "label": "Neuf, scellé",
+            "definition": "Emballage d'origine fermé"
+          },
+          {
+            "value": "neuf_carton_ouvert",
+            "label": "Neuf, carton ouvert",
+            "definition": "Produits scellés, carton entamé"
+          },
+          {
+            "value": "fin_de_serie",
+            "label": "Fin de série",
+            "definition": "Ancien packaging, produit intact"
+          }
+        ],
+        "fields": [
+          {
+            "key": "brand",
+            "label": "Marque",
+            "required": true,
+            "placeholder": "Ex. Zeiss"
+          },
+          {
+            "key": "capacity",
+            "label": "Contenance",
+            "required": true,
+            "placeholder": "Ex. 30 ml"
+          }
+        ],
+        "compatibility": false,
+        "expiry": true,
+        "lastService": false
+      },
+      "piece": {
+        "key": "piece",
+        "label": "Pièces détachées",
+        "examples": "Plaquettes, charnières, vis",
+        "icon": "M12 3v7M9 6h6M8 10h8l-1 4H9zM12 14v7",
+        "heading": "Quelle pièce ?",
+        "hint": "Indiquez la marque ou la compatibilité si vous la connaissez.",
+        "titlePlaceholder": "Ex. Charnières flex, sachet de 20",
+        "types": [
+          {
+            "value": "plaquettes",
+            "label": "Plaquettes"
+          },
+          {
+            "value": "charnieres",
+            "label": "Charnières"
+          },
+          {
+            "value": "vis",
+            "label": "Vis"
+          },
+          {
+            "value": "branches",
+            "label": "Branches"
+          },
+          {
+            "value": "autre",
+            "label": "Autre"
+          }
+        ],
+        "states": [
+          {
+            "value": "neuf",
+            "label": "Neuf",
+            "definition": "Jamais monté"
+          },
+          {
+            "value": "recuperation",
+            "label": "Récupération",
+            "definition": "Démonté, en état de fonctionner"
+          },
+          {
+            "value": "pour_pieces",
+            "label": "Pour pièces",
+            "definition": "À réparer ou à cannibaliser"
+          }
+        ],
+        "fields": [
+          {
+            "key": "brand",
+            "label": "Marque",
+            "required": false,
+            "placeholder": "Ex. Silhouette"
+          },
+          {
+            "key": "reference",
+            "label": "Référence",
+            "required": false,
+            "mono": true
+          }
+        ],
+        "compatibility": true,
+        "expiry": false,
+        "lastService": false
+      },
+      "materiel": {
+        "key": "materiel",
+        "label": "Matériel",
+        "examples": "Frontofocomètre, meuleuse",
+        "icon": "M4 19h16M7 19v-4h10v4M9 15V9h6v6M12 9V5M10 5h4M8 12h1",
+        "heading": "Quel matériel ?",
+        "hint": "Marque, modèle et année aident l'acheteur à se décider.",
+        "titlePlaceholder": "Ex. Frontofocomètre Nidek LM-1800P",
+        "types": [
+          {
+            "value": "frontofocometre",
+            "label": "Frontofocomètre"
+          },
+          {
+            "value": "meuleuse",
+            "label": "Meuleuse"
+          },
+          {
+            "value": "autorefractometre",
+            "label": "Autoréfractomètre"
+          },
+          {
+            "value": "lampe_a_fente",
+            "label": "Lampe à fente"
+          },
+          {
+            "value": "mobilier",
+            "label": "Mobilier"
+          },
+          {
+            "value": "autre",
+            "label": "Autre"
+          }
+        ],
+        "states": [
+          {
+            "value": "parfait",
+            "label": "Fonctionne parfaitement",
+            "definition": "Testé, aucun défaut connu"
+          },
+          {
+            "value": "a_reviser",
+            "label": "Fonctionne, à réviser",
+            "definition": "Utilisable, entretien conseillé"
+          },
+          {
+            "value": "pour_pieces",
+            "label": "Pour pièces",
+            "definition": "Ne fonctionne pas ou incomplet"
+          }
+        ],
+        "fields": [
+          {
+            "key": "brand",
+            "label": "Marque",
+            "required": true,
+            "placeholder": "Ex. Nidek"
+          },
+          {
+            "key": "model",
+            "label": "Modèle",
+            "required": true,
+            "placeholder": "Ex. LM-1800P"
+          },
+          {
+            "key": "year",
+            "label": "Année",
+            "required": false,
+            "placeholder": "Ex. 2019",
+            "mono": true
+          }
+        ],
+        "compatibility": false,
+        "expiry": false,
+        "lastService": true
+      }
+    },
+    "ITEM_CATEGORY_KEYS": [
+      "accessoire",
+      "entretien",
+      "piece",
+      "materiel"
+    ],
+    "OFFER_CATEGORIES": [
+      {
+        "key": "monture",
+        "tile": "Une monture",
+        "pill": "Montures",
+        "examples": "Vue, solaire, sport"
+      },
+      {
+        "key": "lot",
+        "tile": "Un lot de montures",
+        "pill": "Lots de montures",
+        "examples": "Plusieurs pièces, un prix"
+      },
+      {
+        "key": "accessoire",
+        "tile": "Accessoires",
+        "pill": "Accessoires",
+        "examples": "Étuis, cordons, présentoirs"
+      },
+      {
+        "key": "entretien",
+        "tile": "Entretien",
+        "pill": "Entretien",
+        "examples": "Sprays, lingettes, microfibres"
+      },
+      {
+        "key": "piece",
+        "tile": "Pièces détachées",
+        "pill": "Pièces détachées",
+        "examples": "Plaquettes, charnières, vis"
+      },
+      {
+        "key": "materiel",
+        "tile": "Matériel",
+        "pill": "Matériel",
+        "examples": "Frontofocomètre, meuleuse"
+      }
+    ],
+    "OFFER_CATEGORY_KEYS": [
+      "monture",
+      "lot",
+      "accessoire",
+      "entretien",
+      "piece",
+      "materiel"
+    ],
+    "OFFER_ICONS": {
+      "monture": "M3 11h4.5a3.5 3.5 0 1 1-7 0M3 11a3.5 3.5 0 0 0 7 0m4 0a3.5 3.5 0 0 0 7 0m-7 0h7M10 11c.6-.8 1.4-1.2 2-1.2s1.4.4 2 1.2",
+      "lot": "M4 8h16v11H4zM4 8l2-3h12l2 3M9 12h6",
+      "accessoire": "M3 10c0-2 2-3.5 9-3.5S21 8 21 10v4c0 2-2 3.5-9 3.5S3 16 3 14zM3 12h18",
+      "entretien": "M9 8h5v12H9zM10 8V5h3v3M13 5h3l1 2M7 13h2",
+      "piece": "M12 3v7M9 6h6M8 10h8l-1 4H9zM12 14v7",
+      "materiel": "M4 19h16M7 19v-4h10v4M9 15V9h6v6M12 9V5M10 5h4M8 12h1"
+    }
+  }
+}

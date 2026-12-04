@@ -2,7 +2,7 @@
  * Mes annonces (bloc 7), design-ref/espace/MesAnnonces.dc.html. Affichage
  * seul : filtres, recherche et pagination sur les annonces chargées par la page.
  */
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { euros } from '@/lib/copy/home'
 import { espaceCommon, myListingsCopy as c } from '@/lib/copy/espace'
 import {
@@ -17,6 +17,8 @@ import { ListingActions } from './ListingActions'
 import { BillingButton } from './BillingButton'
 import shop from '@/components/shop/shop.module.css'
 import e from './espace.module.css'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 const PAGE_SIZES = [25, 50, 100]
 
@@ -37,6 +39,7 @@ export interface MyListingsViewProps {
 }
 
 export function MyListingsView({ all, params, type, subscriptionActive, paymentPastDue }: MyListingsViewProps) {
+  const locale = useLocale() as AppLocale
   // Compteurs réels par statut, sur toutes les annonces du membre.
   const filters = listingStatusFilters().map((f) => ({
     ...f,
@@ -204,7 +207,7 @@ export function MyListingsView({ all, params, type, subscriptionActive, paymentP
               </div>
               <ul className={e.list}>
                 {pageRows.map((l) => {
-                  const price = l.card.price != null ? euros(Number(l.card.price)) : null
+                  const price = l.card.price != null ? euros(Number(l.card.price), locale) : null
                   const spec = listingSpec(l.card)
                   return (
                     <li key={l.card.id} className={e.tr}>

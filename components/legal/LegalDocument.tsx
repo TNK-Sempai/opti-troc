@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import {
   LEGAL_DOC_ORDER,
   LEGAL_TEXTS_VERSION,

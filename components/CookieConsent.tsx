@@ -1,8 +1,9 @@
 'use client'
 
 import { Suspense, useEffect, useId, useState } from 'react'
-import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { Link } from '@/i18n/navigation'
+import { useSearchParams } from 'next/navigation'
+import { usePathname } from '@/i18n/navigation'
 import {
   CONSENT_EVENT,
   FULL_CONSENT,

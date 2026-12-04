@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { deleteListing } from '@/app/(dashboard)/dashboard/listings/[id]/actions'
+import { deleteListing } from '@/app/[locale]/(dashboard)/dashboard/listings/[id]/actions'
 import { espaceCommon } from '@/lib/copy/espace'
 import {
   DRAFT_STATUS,

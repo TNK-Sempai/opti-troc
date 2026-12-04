@@ -4,24 +4,28 @@
  */
 import {
   ANNUAL_PRICE_EUROS,
+  ANNUAL_PRICE_PER_MONTH_EUROS,
+  ANNUAL_SAVING_EUROS,
   EARLY_BIRD_FEE_EUROS,
   MONTHLY_PRICE_EUROS,
   VAT_MENTION,
 } from '@/lib/pricing'
+import { formatPrice } from '@/lib/format'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 const LAUNCH_TOTAL_PLACES = 500
 const LAUNCH_FREE_PLACES = 50
 
-/** Montant en euros à la française : "129 €", "14,99 €", "10,75 €". */
-export function euros(amount: number): string {
-  const text = Number.isInteger(amount)
-    ? String(amount)
-    : amount.toFixed(2).replace('.', ',')
-  return `${text} €`
+/**
+ * Montant en euros dans la langue demandée (français par défaut) :
+ * "129 €", "14,99 €", "10,75 €" (lib/format.ts, Intl).
+ */
+export function euros(amount: number, locale?: AppLocale): string {
+  return formatPrice(amount, locale)
 }
 
-const annualPerMonth = Math.round((ANNUAL_PRICE_EUROS / 12) * 100) / 100
-const annualSaving = Math.round(MONTHLY_PRICE_EUROS * 12 - ANNUAL_PRICE_EUROS)
+const annualPerMonth = ANNUAL_PRICE_PER_MONTH_EUROS
+const annualSaving = ANNUAL_SAVING_EUROS
 
 /** "il reste 1 place", "il reste 312 places". */
 function placesText(count: number): string {

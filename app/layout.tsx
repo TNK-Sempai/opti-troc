@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
-import { SITE_URL, ogImage } from "@/lib/seo";
+import { NO_INDEX, SITE_URL, ogImage } from "@/lib/seo";
 import { seoCopy } from "@/lib/copy/seo";
 import CookieConsent from "@/components/CookieConsent";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { currentLocale } from "@/i18n/server";
+import { OG_LOCALES, isIndexedLocale } from "@/lib/i18n/locales";
 import { SignupRefCapture } from "@/components/SignupRefCapture";
 
 // Polices servies par le site (app/fonts), sous-ensemble latin de Google
@@ -40,37 +44,51 @@ const plexMono = localFont({
 // défaut (sans image pour l'instant). Vérification Bing facultative.
 const bingVerification = process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim()
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: seoCopy.defaultTitle, template: seoCopy.titleTemplate },
-  description: seoCopy.defaultDescription,
-  applicationName: seoCopy.siteName,
-  openGraph: {
-    siteName: seoCopy.siteName,
-    locale: "fr_BE",
-    type: "website",
-    images: [ogImage("defaut")],
-  },
-  twitter: { card: "summary_large_image", images: [ogImage("defaut")] },
-  ...(bingVerification ? { verification: { other: { "msvalidate.01": bingVerification } } } : {}),
-  // Vérification du domaine dans Meta Business.
-  other: { "facebook-domain-verification": "yln3nryky3st368l0vsjo8hbsiiks0" },
-};
+// Métadonnées par défaut ; og:locale suit la langue de la page (fr_BE à la
+// racine, comme avant).
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await currentLocale();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: seoCopy.defaultTitle, template: seoCopy.titleTemplate },
+    description: seoCopy.defaultDescription,
+    applicationName: seoCopy.siteName,
+    openGraph: {
+      siteName: seoCopy.siteName,
+      locale: OG_LOCALES[locale],
+      type: "website",
+      images: [ogImage("defaut")],
+    },
+    twitter: { card: "summary_large_image", images: [ogImage("defaut")] },
+    ...(bingVerification ? { verification: { other: { "msvalidate.01": bingVerification } } } : {}),
+    // Langue pas encore publiée (/nl, /en avant traduction) : noindex.
+    ...(isIndexedLocale(locale) ? {} : { robots: NO_INDEX }),
+    // Vérification du domaine dans Meta Business.
+    other: { "facebook-domain-verification": "yln3nryky3st368l0vsjo8hbsiiks0" },
+  };
+}
 
-export default function RootLayout({
+// Langue de la page : fr à la racine et dans l'admin, nl ou en sous /nl et
+// /en. Seuls les messages communs partent au navigateur (sélecteur de
+// langue) : les textes des pages restent rendus côté serveur.
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await currentLocale();
+  const messages = await getMessages();
   return (
     <html
-      lang="fr"
+      lang={locale}
       className={`${inter.variable} ${interTight.variable} ${plexMono.variable}`}
     >
       <body className="font-sans">
-        {children}
-        <SignupRefCapture />
-        <CookieConsent />
+        <NextIntlClientProvider locale={locale} messages={{ locale: messages.locale }}>
+          {children}
+          <SignupRefCapture />
+          <CookieConsent />
+        </NextIntlClientProvider>
         <SpeedInsights />
       </body>
     </html>

@@ -2,7 +2,7 @@
 import { CONSENT_EVENT } from "@/lib/analytics";
 
 import { useId, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Facebook, Instagram, Linkedin } from "lucide-react";
 import {
@@ -11,6 +11,7 @@ import {
   isLinkAvailable,
   SOCIAL_URLS,
 } from "@/lib/copy/common";
+import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 
 /** Même seuil que l'accordéon dans globals.css (.ot-fx, 640 px). */
 const ACCORDION_QUERY = "(max-width: 639.98px)";
@@ -122,6 +123,7 @@ export default function Footer() {
         <div className="ot-fx-bar">
           <p>{footerCopy.copyright}</p>
           <div className="ot-fx-bar-r">
+            <LocaleSwitcher />
             <a href={`mailto:${footerCopy.email}`}>
               <svg
                 viewBox="0 0 24 24"

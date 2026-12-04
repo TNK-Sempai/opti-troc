@@ -3,7 +3,7 @@
 import { track } from '@/lib/analytics'
 
 import { useState, type ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { uploadMultipleFiles } from '@/lib/cloudinary/client-upload'
 import { euros } from '@/lib/copy/home'
 import { vendreCopy as c } from '@/lib/copy/vendre'
@@ -16,11 +16,13 @@ import {
   type ItemCategoryKey,
 } from '@/lib/product-categories'
 import { validateItemInput, type ItemErrors, type ItemInput } from '@/lib/validations/item'
-import { createItemListing } from '@/app/(dashboard)/dashboard/listings/new/actions'
-import { publishDraftListing, updateItemListing } from '@/app/(dashboard)/dashboard/listings/[id]/edit/actions'
+import { createItemListing } from '@/app/[locale]/(dashboard)/dashboard/listings/new/actions'
+import { publishDraftListing, updateItemListing } from '@/app/[locale]/(dashboard)/dashboard/listings/[id]/edit/actions'
 import { ProductIcon } from '@/components/shop/ProductIcon'
 import shop from '@/components/shop/shop.module.css'
 import v from './vendre.module.css'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 import {
   EditorShell,
   FieldError,
@@ -76,6 +78,7 @@ interface ItemListingFormProps {
  * aperçu et « Annonce prête à N % » : même fonctionnement que les montures.
  */
 export function ItemListingForm({ category, tiles, sellerCity, listing, initial, existingPhotos = [] }: ItemListingFormProps) {
+  const locale = useLocale() as AppLocale
   const router = useRouter()
   const def = ITEM_CATEGORIES[category]
   const editing = !!listing
@@ -245,7 +248,7 @@ export function ItemListingForm({ category, tiles, sellerCity, listing, initial,
             photoUrl={firstPhoto}
             title={previewTitle}
             spec={previewSpec}
-            price={price !== null ? euros(price) : null}
+            price={price !== null ? euros(price, locale) : null}
             badge={state?.label ?? null}
             badgeOk={state?.value === def.states[0]?.value}
             categoryBadge={def.label}

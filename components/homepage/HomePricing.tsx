@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { isLinkAvailable } from '@/lib/copy/common'
 import { homePricing } from '@/lib/copy/home'
 import { ChevronIcon } from './HomeIcons'

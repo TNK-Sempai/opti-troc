@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { usePathname } from 'next/navigation'
-import Link from "next/link"
+import { usePathname } from '@/i18n/navigation'
+import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher'
+import { Link } from "@/i18n/navigation"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import {
@@ -130,6 +131,7 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
 
         {/* Actions */}
         <div className="ot-nb-act">
+          <LocaleSwitcher className="ot-nb-wide" />
           <Link href={headerCopy.search.href} className="ot-nb-icon" aria-label={headerCopy.search.label}>
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
@@ -340,6 +342,11 @@ export function HeaderClient({ user, profile }: HeaderClientProps) {
                   </div>
                 </div>
               )}
+              <LocaleSwitcher
+                variant="list"
+                className="mx-4 mt-4 pt-4 border-t border-light-grey"
+                itemClassName={panelLinkClass}
+              />
             </SheetContent>
           </Sheet>
         </div>

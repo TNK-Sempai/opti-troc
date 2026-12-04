@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { countryLabels, euros, homeListings } from '@/lib/copy/home'
 import { listingStateLabels } from '@/lib/copy/listing'
 import { RESERVED_STATUS, listingStatusLabel } from '@/lib/copy/listing-statuses'
@@ -9,6 +9,8 @@ import s from './home.module.css'
 import shop from '@/components/shop/shop.module.css'
 import { ProductIcon } from '@/components/shop/ProductIcon'
 import { itemState } from '@/lib/product-categories'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 interface HomeListingRailProps {
   title: string
@@ -45,6 +47,7 @@ function cardBadge(card: HomeListingCard, sold: boolean) {
 }
 
 function CardBody({ card, showPrices, sold }: { card: HomeListingCard; showPrices: boolean; sold: boolean }) {
+  const locale = useLocale() as AppLocale
   const title = cardTitle(card)
   const spec = cardSpec(card)
   const badge = cardBadge(card, sold)
@@ -74,7 +77,7 @@ function CardBody({ card, showPrices, sold }: { card: HomeListingCard; showPrice
       </span>
       <span className={s.pcFoot}>
         {showPrices && card.price != null ? (
-          <span className={s.pcP}>{euros(Number(card.price))}</span>
+          <span className={s.pcP}>{euros(Number(card.price), locale)}</span>
         ) : (
           <span className={s.pcHidden}>{homeListings.priceHidden}</span>
         )}

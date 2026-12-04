@@ -9,6 +9,8 @@ import { messagerieCopy as c } from '@/lib/copy/messagerie'
 import shop from '@/components/shop/shop.module.css'
 import m from './messaging.module.css'
 import type { ConversationData, ConversationMember } from './types'
+import { formatDate, formatTime } from '@/lib/format'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 const PATHS = {
   search: 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm2 9-3.5-3.5',
@@ -106,29 +108,24 @@ export function AboutThumb({ photoUrl, wanted = false }: { photoUrl: string | nu
   )
 }
 
-const PARIS = 'Europe/Paris'
-const dayKey = (d: Date) => d.toLocaleDateString('fr-FR', { timeZone: PARIS })
+/** Clé de jour (comparaison seulement, jamais affichée). */
+const dayKey = (d: Date) => formatDate(d)
 
 /** Séparateur de date : Aujourd'hui, Hier, puis "lundi 24 novembre 2026". */
-export function dateSeparator(value: string, now = new Date()): string {
+export function dateSeparator(value: string, locale?: AppLocale, now = new Date()): string {
   const d = new Date(value)
   if (dayKey(d) === dayKey(now)) return c.thread.today
   if (dayKey(d) === dayKey(new Date(now.getTime() - 86_400_000))) return c.thread.yesterday
-  const label = d.toLocaleDateString('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: PARIS,
-  })
+  const label = formatDate(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, locale)
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
+/** Clé de jour d'un message (comparaison seulement, jamais affichée). */
 export function dayOf(value: string): string {
   return dayKey(new Date(value))
 }
 
 /** Heure d'un message : "10:42". */
-export function messageTime(value: string): string {
-  return new Date(value).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: PARIS })
+export function messageTime(value: string, locale?: AppLocale): string {
+  return formatTime(value, { hour: '2-digit', minute: '2-digit' }, locale)
 }

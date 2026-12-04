@@ -72,16 +72,16 @@ export function ContactForm() {
         <legend className={p.fieldLabel}>{form.subject}</legend>
         <div className={p.subjects}>
           {form.subjects.map((subject, index) => (
-            <label key={subject}>
+            <label key={subject.value}>
               <input
                 type="radio"
                 name="subject"
-                value={subject}
+                value={subject.value}
                 defaultChecked={index === 0}
                 required
                 disabled={isSubmitting}
               />
-              <span className={s.chip}>{subject}</span>
+              <span className={s.chip}>{subject.label}</span>
             </label>
           ))}
         </div>

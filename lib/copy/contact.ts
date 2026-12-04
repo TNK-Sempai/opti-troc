@@ -1,6 +1,30 @@
 /** Textes de la page Contact. Le formulaire garde sa logique (app/actions/contact.ts). */
 import { CONTACT_EMAIL } from '@/lib/copy/common'
 
+/**
+ * Sujets du formulaire : identifiant enregistré en base
+ * (contact_messages.subject), libellé affiché. Avant la migration
+ * 20261205120000_contact_subject_keys.sql, la base contenait les libellés :
+ * contactSubjectLabel() affiche aussi ces anciennes valeurs telles quelles.
+ */
+export const CONTACT_SUBJECTS = [
+  { value: 'signup', label: 'Inscription' },
+  { value: 'subscription', label: 'Abonnement' },
+  { value: 'listing', label: 'Une annonce' },
+  { value: 'other', label: 'Autre' },
+] as const
+
+export type ContactSubject = (typeof CONTACT_SUBJECTS)[number]['value']
+
+export function isContactSubject(value: unknown): value is ContactSubject {
+  return CONTACT_SUBJECTS.some((s) => s.value === value)
+}
+
+/** Libellé d'un sujet ; une ancienne valeur (libellé, texte libre) est rendue telle quelle. */
+export function contactSubjectLabel(value: string | null | undefined): string {
+  return CONTACT_SUBJECTS.find((s) => s.value === value)?.label ?? value ?? ''
+}
+
 export const contactMeta = {
   title: 'Contact',
   description:
@@ -16,7 +40,7 @@ export const contactCopy = {
     email: 'E-mail',
     company: 'Entreprise (facultatif)',
     subject: 'Sujet',
-    subjects: ['Inscription', 'Abonnement', 'Une annonce', 'Autre'],
+    subjects: CONTACT_SUBJECTS,
     message: 'Message',
     submit: 'Envoyer',
     sending: 'Envoi en cours...',

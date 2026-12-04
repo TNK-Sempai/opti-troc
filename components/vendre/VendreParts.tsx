@@ -6,7 +6,7 @@
  * d'envoi : chaque formulaire garde la sienne.
  */
 import { useEffect, useMemo, type FormEventHandler, type ReactNode } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { FrameDrawing } from '@/components/brand/FrameDrawing'
 import { CalibreDrawing } from '@/components/brand/CalibreDrawing'
 import { STATE_CARDS, vendreCopy as c } from '@/lib/copy/vendre'

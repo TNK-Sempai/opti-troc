@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
 import { listingCategoryLabels, listingGenderLabels, listingStateLabels, listingTypeLabels } from '@/lib/copy/listing'
 import { shopCopy } from '@/lib/copy/shop'

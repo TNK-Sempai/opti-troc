@@ -1,7 +1,7 @@
 'use client'
 
 import { logError } from '@/lib/logger'
-import { getOfficialDocumentUploadSignature } from '@/app/(auth)/onboarding/document-actions'
+import { getOfficialDocumentUploadSignature } from '@/app/[locale]/(auth)/onboarding/document-actions'
 
 export interface UploadedPrivateDocument {
   publicId: string

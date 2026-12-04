@@ -7,7 +7,8 @@
  * - Consent Mode v2 : tout est refusé par défaut, avant le chargement de GTM,
  *   puis mis à jour à chaque choix.
  * - Les événements sont poussés dans window.dataLayer sous une forme fixe,
- *   lue telle quelle par GTM : { event, event_id, value?, currency?, category? }.
+ *   lue telle quelle par GTM : { event, event_id, language, value?, currency?, category? }.
+ *   language : langue de la page (fr, nl, en), lue sur <html lang>.
  *   Jamais d'e-mail, de nom, de téléphone ni de numéro de TVA.
  * - Sans NEXT_PUBLIC_GTM_ID, rien n'est chargé ni poussé.
  */
@@ -219,12 +220,17 @@ function allows(name: AnalyticsEvent): boolean {
 export function track(name: AnalyticsEvent, params: AnalyticsParams = {}, eventId?: string): string | null {
   if (typeof window === 'undefined' || !GTM_ID || !allows(name)) return null
   const id = eventId ?? newEventId()
-  const payload: Record<string, string | number> = { event: name, event_id: id }
+  const payload: Record<string, string | number> = { event: name, event_id: id, language: pageLanguage() }
   if (typeof params.value === 'number' && Number.isFinite(params.value)) payload.value = params.value
   if (params.currency) payload.currency = params.currency
   if (params.category) payload.category = params.category
   tagWindow().dataLayer!.push(payload)
   return id
+}
+
+/** Langue de la page (attribut lang de <html>, posé par le layout racine). */
+function pageLanguage(): string {
+  return document.documentElement.lang || 'fr'
 }
 
 /** Paramètres retirés de la clé de page : leur disparition n'est pas une navigation. */

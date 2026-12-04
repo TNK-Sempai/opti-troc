@@ -4,6 +4,8 @@
  * oublié. Les messages d'erreur de validation restent dans
  * lib/validations/auth.ts et dans les actions serveur.
  */
+import { ANNUAL_PRICE_EUROS, ANNUAL_PRICE_PER_MONTH_EUROS, ANNUAL_SAVING_EUROS, EARLY_BIRD_FEE_EUROS } from '@/lib/pricing'
+import { formatPrice } from '@/lib/format'
 
 export const authCommon = {
   logoLabel: "Opti-Troc, retour à l'accueil",
@@ -177,20 +179,20 @@ export const plansCopy = {
     name: 'Offre de lancement',
     places: (n: number) => (n > 1 ? `${n} places restantes` : `${n} place restante`),
     descFree:
-      "3 € offerts à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
+      `${formatPrice(EARLY_BIRD_FEE_EUROS)} offerts à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.`,
     descPaid:
-      "3 € à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.",
+      `${formatPrice(EARLY_BIRD_FEE_EUROS)} à la souscription, puis 90 jours d'essai et bascule automatique sur l'annuel. Une place par n° de TVA. Carte bancaire demandée dans tous les cas.`,
     per: "puis 90 jours d'essai",
     after: (date: string) =>
-      `Puis 129 € par an à partir du ${date}, sauf résiliation avant cette date depuis votre profil. Vous serez prévenu 3 jours avant.`,
+      `Puis ${formatPrice(ANNUAL_PRICE_EUROS)} par an à partir du ${date}, sauf résiliation avant cette date depuis votre profil. Vous serez prévenu 3 jours avant.`,
   },
   annual: {
     name: 'Annuel',
-    desc: 'Le plus avantageux sur la durée, soit 10,75 € par mois. Économisez 51 € par rapport au mensuel.',
+    desc: `Le plus avantageux sur la durée, soit ${formatPrice(ANNUAL_PRICE_PER_MONTH_EUROS)} par mois. Économisez ${formatPrice(ANNUAL_SAVING_EUROS)} par rapport au mensuel.`,
     per: 'par an',
     after: 'Renouvelé chaque année, résiliable à tout moment.',
     promoAfter: (percent: string, price: string) =>
-      `${percent} % de réduction sur la première année : ${price} €, puis 129 € par an. Résiliable à tout moment.`,
+      `${percent} % de réduction sur la première année : ${price} €, puis ${formatPrice(ANNUAL_PRICE_EUROS)} par an. Résiliable à tout moment.`,
   },
   monthly: {
     name: 'Mensuel',
@@ -205,7 +207,7 @@ export const plansCopy = {
     apply: 'Appliquer',
     remove: 'Retirer le code',
     applied: (percent: string, price: string) =>
-      `${percent} % de réduction sur la première année : ${price} €, puis 129 € par an`,
+      `${percent} % de réduction sur la première année : ${price} €, puis ${formatPrice(ANNUAL_PRICE_EUROS)} par an`,
     notCombinable: "Un code promo ne se cumule pas avec l'offre de lancement.",
   },
   includedTitle: 'Inclus dans toutes les formules',

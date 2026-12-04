@@ -633,6 +633,47 @@
     align-items: center;
     gap: 8px;
   }
+  /* Sélecteur de langue (FR · NL · EN) : discret, sans effet ni animation.
+     Couleurs héritées de l'endroit où il est posé (en-tête, panneau, pied). */
+  .ot-lang ul {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ot-lang li + li::before {
+    content: "·";
+    padding: 0 6px;
+    opacity: 0.45;
+  }
+  /* Langues inactives : opacité 0,68, soit au moins 4,5:1 sur le fond vert
+     de l'en-tête (4,7:1) et du pied de page (4,9:1). */
+  .ot-lang a {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    opacity: 0.68;
+  }
+  .ot-lang a:hover,
+  .ot-lang a[aria-current='true'] {
+    opacity: 1;
+  }
+  .ot-lang a[aria-current='true'] {
+    font-weight: 600;
+  }
+  .ot-nb-act .ot-lang a {
+    min-height: 44px;
+  }
+  /* Cible d'au moins 24 x 24 px (WCAG 2.5.8), sans changer l'aspect. */
+  .ot-fx-bar .ot-lang a {
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+  }
   .ot-fx-bar button {
     all: unset;
     cursor: pointer;

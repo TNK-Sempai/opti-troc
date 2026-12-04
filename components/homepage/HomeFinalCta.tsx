@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { homeFinal } from '@/lib/copy/home'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'

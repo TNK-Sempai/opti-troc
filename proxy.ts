@@ -1,11 +1,37 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import createIntlMiddleware from 'next-intl/middleware'
 import { loginHref } from '@/lib/safe-redirect'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { canAccessApp } from '@/lib/subscription'
+import { routing } from '@/i18n/routing'
+import { localizePath, splitLocale } from '@/lib/i18n/locales'
+
+/**
+ * Langues (next-intl) : français sans préfixe, /nl et /en. Réécrit
+ * l'adresse vers app/[locale]/..., sans jamais rediriger la racine
+ * française (voir i18n/routing.ts).
+ */
+const handleI18n = createIntlMiddleware(routing)
+
+/** Hors du routage des langues : admin (français seulement) et API. */
+const NON_LOCALIZED_PREFIXES = ['/admin', '/api']
+
+const isUnder = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+
+/** Fichiers servis par Next.js (sitemap.xml, robots.txt, icônes...). */
+const isFile = (pathname: string) => /\/[^/]+\.[a-z0-9]+$/i.test(pathname)
 
 export async function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname
+  // Langue de l'adresse, et chemin sans préfixe : toute la logique ci-dessous
+  // travaille sur ce chemin, comme avant l'ajout des langues.
+  const { locale, path: pathname, prefixed } = splitLocale(request.nextUrl.pathname)
+  const localized = !isFile(pathname) && !NON_LOCALIZED_PREFIXES.some((prefix) => isUnder(pathname, prefix))
+
+  // /nl/admin, /en/api/... : pas de version traduite, adresse française.
+  if (prefixed && !localized) {
+    return NextResponse.redirect(new URL(`${pathname}${request.nextUrl.search}`, request.url))
+  }
 
   let supabaseResponse = NextResponse.next({
     request,
@@ -35,14 +61,25 @@ export async function proxy(request: NextRequest) {
   // getUser() valide le token côté serveur ET rafraîchit le JWT si expiré
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Redirection qui préserve les cookies Supabase (tokens rafraîchis)
-  function redirectTo(path: string) {
-    const url = new URL(path, request.url)
-    const redirectResponse = NextResponse.redirect(url)
+  // Copie les cookies Supabase (tokens rafraîchis) sur une autre réponse.
+  function withSupabaseCookies(response: NextResponse) {
     supabaseResponse.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie.name, cookie.value, cookie)
+      response.cookies.set(cookie.name, cookie.value, cookie)
     })
-    return redirectResponse
+    return response
+  }
+
+  // Suite normale : réécriture de langue pour les pages, rien pour l'admin,
+  // l'API et les fichiers.
+  function proceed() {
+    return localized ? withSupabaseCookies(handleI18n(request)) : supabaseResponse
+  }
+
+  // Redirection dans la langue de l'adresse (/nl/dashboard vers /nl/login),
+  // qui préserve les cookies Supabase. L'admin reste sans préfixe.
+  function redirectTo(path: string) {
+    const target = localized ? localizePath(path, locale) : path
+    return withSupabaseCookies(NextResponse.redirect(new URL(target, request.url)))
   }
 
   // Seuls ces préfixes exigent une session (et suivent le parcours selon le
@@ -57,16 +94,15 @@ export async function proxy(request: NextRequest) {
     '/auth',        // pages compte refusé ou suspendu
   ]
 
-  const isProtectedRoute = protectedPrefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  )
+  const isProtectedRoute = protectedPrefixes.some((prefix) => isUnder(pathname, prefix))
 
   if (!isProtectedRoute) {
-    return supabaseResponse
+    return proceed()
   }
 
   // Si pas connecté → Login
-  // Adresse complète demandée (chemin et paramètres), pour y revenir après la connexion.
+  // Adresse complète demandée (chemin sans langue et paramètres), pour y
+  // revenir après la connexion ; la page de connexion est dans la même langue.
   if (!user && !pathname.startsWith('/login')) {
     return redirectTo(loginHref(`${pathname}${request.nextUrl.search}`))
   }
@@ -154,7 +190,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  return supabaseResponse
+  return proceed()
 }
 
 export const config = {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { reportConversation } from '@/app/(dashboard)/dashboard/messages/actions'
+import { reportConversation } from '@/app/[locale]/(dashboard)/dashboard/messages/actions'
 import { REPORT_REASONS, messagerieCopy, type ReportReason } from '@/lib/copy/messagerie'
 import shop from '@/components/shop/shop.module.css'
 import m from './messaging.module.css'

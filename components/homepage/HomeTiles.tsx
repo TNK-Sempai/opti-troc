@@ -1,10 +1,12 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { FrameDrawing, FRAME_COLORS } from '@/components/brand/FrameDrawing'
 import { countryLabels, euros, homeTiles } from '@/lib/copy/home'
 import type { HomeWantedItem } from './home-data'
 import { wantedProductLine, wantedTitle } from '@/lib/copy/produits'
 import { ChevronIcon } from './HomeIcons'
 import s from './home.module.css'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 interface HomeTilesProps {
   launch: boolean
@@ -17,6 +19,7 @@ function placeOf(item: { city: string | null; country: string | null }) {
 }
 
 export function HomeTiles({ launch, wanted }: HomeTilesProps) {
+  const locale = useLocale() as AppLocale
   const lots = launch ? homeTiles.lots.launch : homeTiles.lots.active
   const { wantedLaunch: wl, wantedActive: wa } = homeTiles
 
@@ -122,7 +125,7 @@ export function HomeTiles({ launch, wanted }: HomeTilesProps) {
                         {item.maxPrice != null ? (
                           <>
                             {wa.upTo}
-                            <b>{euros(Number(item.maxPrice))}</b>
+                            <b>{euros(Number(item.maxPrice), locale)}</b>
                           </>
                         ) : (
                           wa.noBudget

@@ -8,6 +8,7 @@ import { logError } from '@/lib/logger'
 import { notifyAdminContactMessage } from '@/lib/notifications/discord'
 import { CONTACT_INBOX, sendEmail } from '@/lib/email'
 import { escapeHtml, escapeHtmlMultiline } from '@/lib/html'
+import { contactSubjectLabel, isContactSubject } from '@/lib/copy/contact'
 
 /** Format d'adresse minimal : sert à décider si on la met en reply-to. */
 const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
@@ -30,8 +31,9 @@ async function emailContactMessage(data: ContactData): Promise<void> {
   // dans ce cas on garde le reply-to par défaut, l'adresse reste dans le corps.
   const replyTo = EMAIL_PATTERN.test(senderEmail) ? senderEmail : undefined
 
-  // Objet d'email : sans retour à la ligne, longueur bornée.
-  const subjectLine = data.subject.replace(/[\r\n]+/g, ' ').trim().slice(0, 150)
+  // Objet d'email : libellé du sujet (l'équipe lit le français), sans
+  // retour à la ligne, longueur bornée.
+  const subjectLine = contactSubjectLabel(data.subject).replace(/[\r\n]+/g, ' ').trim().slice(0, 150)
 
   await sendEmail({
     context: 'contact-message',
@@ -48,7 +50,7 @@ async function emailContactMessage(data: ContactData): Promise<void> {
           <p><strong>Nom :</strong> ${escapeHtml(data.name)}</p>
           <p><strong>Email :</strong> ${escapeHtml(senderEmail)}</p>
           ${data.company ? `<p><strong>Entreprise :</strong> ${escapeHtml(data.company)}</p>` : ''}
-          <p><strong>Sujet :</strong> ${escapeHtml(data.subject)}</p>
+          <p><strong>Sujet :</strong> ${escapeHtml(contactSubjectLabel(data.subject))}</p>
           <div style="background: #f4f4f4; padding: 16px; border-radius: 8px; margin: 20px 0;">
             ${escapeHtmlMultiline(data.message)}
           </div>
@@ -92,7 +94,9 @@ export async function submitContactMessage(formData: FormData) {
     name: formData.get('name') as string,
     email: formData.get('email') as string,
     company: formData.get('company') as string || null,
-    subject: formData.get('subject') as string,
+    // Identifiant du sujet (signup, subscription, listing, other) ; toute
+    // autre valeur devient « other ».
+    subject: isContactSubject(formData.get('subject')) ? (formData.get('subject') as string) : 'other',
     message: formData.get('message') as string,
   }
 
@@ -121,7 +125,7 @@ export async function submitContactMessage(formData: FormData) {
   // sort ces envois de la réponse, et aucune des deux fonctions ne lève :
   // un échec de notification ne fait pas échouer le formulaire.
   const priority = await isSubscribedSender()
-  after(() => notifyAdminContactMessage({ ...data, priority }))
+  after(() => notifyAdminContactMessage({ ...data, subject: contactSubjectLabel(data.subject), priority }))
   after(() => emailContactMessage(data))
 
   return { success: true }

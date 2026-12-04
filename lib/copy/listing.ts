@@ -2,6 +2,8 @@
  * Textes de la fiche annonce, et libellés d'annonce partagés
  * (liste /shop, accueil, fiche). Français, accents corrects.
  */
+import { formatDate } from '@/lib/format'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 /** État d'une monture (valeurs de unit_listings.state et lot_items.state). */
 export const listingStateLabels: Record<string, string> = {
@@ -45,32 +47,19 @@ export function formatCalibre(
   return text
 }
 
-const LONG_DATE: Intl.DateTimeFormatOptions = {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'Europe/Paris',
+/** "4 décembre 2026" (français par défaut). */
+export function formatLongDate(value: string, locale?: AppLocale): string {
+  return formatDate(value, { day: 'numeric', month: 'long', year: 'numeric' }, locale)
 }
 
-export function formatLongDate(value: string): string {
-  return new Date(value).toLocaleDateString('fr-FR', LONG_DATE)
+/** "4 déc. 2026" (français par défaut). */
+export function formatShortDate(value: string, locale?: AppLocale): string {
+  return formatDate(value, { day: 'numeric', month: 'short', year: 'numeric' }, locale)
 }
 
-export function formatShortDate(value: string): string {
-  return new Date(value).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'Europe/Paris',
-  })
-}
-
-export function formatMonthYear(value: string): string {
-  return new Date(value).toLocaleDateString('fr-FR', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Europe/Paris',
-  })
+/** "décembre 2026" (français par défaut). */
+export function formatMonthYear(value: string, locale?: AppLocale): string {
+  return formatDate(value, { month: 'long', year: 'numeric' }, locale)
 }
 
 export const listingCopy = {

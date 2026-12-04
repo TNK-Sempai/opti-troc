@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { logError } from '@/lib/logger'
 import { euros } from '@/lib/copy/home'
@@ -14,6 +14,8 @@ import m from './messaging.module.css'
 import { ConversationInfo } from './ConversationAside'
 import { AboutThumb, Avatar, MIcon, dateSeparator, dayOf, memberName, memberPlace, messageTime } from './MessagingParts'
 import type { ConversationData, ConversationListing, MessageData } from './types'
+import { useLocale } from 'next-intl'
+import type { AppLocale } from '@/lib/i18n/locales'
 
 const c = messagerieCopy.thread
 const menuCopy = messagerieCopy.menu
@@ -34,6 +36,7 @@ function listingLink(listing: ConversationListing, isSeller: boolean): string | 
 }
 
 function AboutCard({ conversation }: { conversation: ConversationData }) {
+  const locale = useLocale() as AppLocale
   const { listing, wantedTitle } = conversation
   if (listing) {
     const href = listingLink(listing, conversation.role === 'seller')
@@ -50,7 +53,7 @@ function AboutCard({ conversation }: { conversation: ConversationData }) {
         </span>
         {listing.price !== null && (
           <span className={`${shop.price} ${m.aboutPrice} ${listing.status === SOLD_STATUS ? m.aboutPriceDim : ''}`}>
-            {euros(listing.price)}
+            {euros(listing.price, locale)}
           </span>
         )}
       </>
@@ -210,6 +213,7 @@ export function ConversationView({
   onDeleted,
   onReport,
 }: ConversationViewProps) {
+  const locale = useLocale() as AppLocale
   const [messages, setMessages] = useState<MessageData[]>([])
   const [loading, setLoading] = useState(true)
   const [content, setContent] = useState('')
@@ -396,10 +400,10 @@ export function ConversationView({
             const newDay = i === 0 || dayOf(messages[i - 1].created_at) !== dayOf(msg.created_at)
             return (
               <Fragment key={msg.id}>
-                {newDay && <span className={m.dateSep}>{dateSeparator(msg.created_at)}</span>}
+                {newDay && <span className={m.dateSep}>{dateSeparator(msg.created_at, locale)}</span>}
                 <div className={`${m.msg} ${own ? m.msgOut : ''}`}>
                   <div className={m.bubble}>{msg.content}</div>
-                  <span className={m.msgTime}>{messageTime(msg.created_at)}</span>
+                  <span className={m.msgTime}>{messageTime(msg.created_at, locale)}</span>
                 </div>
               </Fragment>
             )

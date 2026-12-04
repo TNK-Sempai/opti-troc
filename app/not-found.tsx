@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { getValidatedUser } from '@/lib/auth-helpers'
 import { notFoundCopy, notFoundMeta } from '@/lib/copy/notfound'
 import {

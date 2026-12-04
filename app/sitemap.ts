@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logError } from '@/lib/logger'
-import { SITE_URL } from '@/lib/seo'
+import { SITE_URL, languageAlternates } from '@/lib/seo'
+import { INDEXED_LOCALES, localizePath } from '@/lib/i18n/locales'
 import { PUBLIC_LIST_STATUSES } from '@/lib/copy/listing-statuses'
 import { LEGAL_DOC_ORDER, legalDocs } from '@/lib/copy/legal'
 import { ITEM_CATEGORY_KEYS } from '@/lib/product-categories'
@@ -13,11 +14,33 @@ export const revalidate = 3600
  * Plan du site (bloc 14) : pages publiques, catégories de /shop, pages
  * légales, et fiches des annonces en ligne ou réservées. Jamais les fiches
  * vendues (non indexées) ni les pages privées.
+ *
+ * Langues : une entrée par langue publiée (INDEXED_LOCALES), avec ses
+ * variantes (hreflang). Tant que seul le français est publié, le plan est
+ * identique à avant (adresses sans préfixe, sans variantes).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Next.js n'échappe pas les adresses : « & » doit devenir « &amp; » dans le XML.
-  const url = (path: string) => `${SITE_URL}${path}`.replace(/&/g, '&amp;')
+  // Ici, url() garde le chemin français ; withLanguages() produit les langues.
+  const escape = (path: string) => `${SITE_URL}${path}`.replace(/&/g, '&amp;')
+  const url = (path: string) => path
   const now = new Date()
+
+  /** Une entrée par langue publiée, chacune avec la liste des variantes. */
+  function withLanguages(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
+    return entries.flatMap((entry) => {
+      const path = entry.url
+      const alternates = languageAlternates(path)
+      const languages = alternates
+        ? Object.fromEntries(Object.entries(alternates).map(([lang, p]) => [lang, escape(p)]))
+        : undefined
+      return INDEXED_LOCALES.map((locale) => ({
+        ...entry,
+        url: escape(localizePath(path, locale)),
+        ...(languages ? { alternates: { languages } } : {}),
+      }))
+    })
+  }
 
   const pages: MetadataRoute.Sitemap = [
     { url: url('/'), lastModified: now, changeFrequency: 'daily', priority: 1 },
@@ -56,5 +79,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  return [...pages, ...listings]
+  return withLanguages([...pages, ...listings])
 }

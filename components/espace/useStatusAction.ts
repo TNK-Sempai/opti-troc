@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
-import { changeListingStatus } from '@/app/(dashboard)/dashboard/listings/status-actions'
+import { useRouter } from '@/i18n/navigation'
+import { changeListingStatus } from '@/app/[locale]/(dashboard)/dashboard/listings/status-actions'
 import {
   LISTING_STATUS_ACTIONS,
   statusActionMessages,

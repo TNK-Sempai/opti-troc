@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { contactSubjectLabel } from '@/lib/copy/contact'
 import { validateMessageStatus } from '@/lib/validations/query-params'
 import { adminShortDate, messageStatusLabels, messagesCopy as c } from '@/lib/copy/admin'
 import { AdminAvatar, AdminPager, AdminSearch, FilterChips } from '@/components/admin/AdminParts'
@@ -48,7 +49,7 @@ export default async function AdminMessagesPage({
       (msg) =>
         msg.name.toLowerCase().includes(searchLower) ||
         msg.email.toLowerCase().includes(searchLower) ||
-        msg.subject.toLowerCase().includes(searchLower) ||
+        contactSubjectLabel(msg.subject).toLowerCase().includes(searchLower) ||
         (msg.company && msg.company.toLowerCase().includes(searchLower))
     )
   }
@@ -108,7 +109,7 @@ export default async function AdminMessagesPage({
                 id: message.id,
                 name: message.name,
                 email: message.email,
-                subject: message.subject,
+                subject: contactSubjectLabel(message.subject),
                 status: message.status,
                 archived: !!message.archived_at,
               }
@@ -122,7 +123,7 @@ export default async function AdminMessagesPage({
                         {message.company ? `${message.name} · ${message.company}` : message.name}
                       </span>
                       <span className={a.rowSub}>
-                        {[message.subject, adminShortDate(message.created_at)].filter(Boolean).join(' · ')}
+                        {[contactSubjectLabel(message.subject), adminShortDate(message.created_at)].filter(Boolean).join(' · ')}
                       </span>
                     </span>
                     <span className={a.rowSide}>
