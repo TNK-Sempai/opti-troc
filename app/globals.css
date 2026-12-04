@@ -557,6 +557,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     height: 36px;
     padding: 0 14px;
     border-radius: 999px;

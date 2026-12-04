@@ -1,5 +1,6 @@
 import { SITE_URL, jsonLd } from '@/lib/seo'
 import { seoCopy } from '@/lib/copy/seo'
+import { SOCIAL_URLS } from '@/lib/copy/common'
 
 /** Données structurées (bloc 14), rendues dans le HTML du serveur. */
 export function JsonLd({ data }: { data: unknown }) {
@@ -20,6 +21,7 @@ export function OrganizationJsonLd() {
           url: SITE_URL,
           logo: `${SITE_URL}${o.logoPath}`,
           email: o.email,
+          sameAs: Object.values(SOCIAL_URLS).filter(Boolean),
           parentOrganization: { '@type': 'Organization', name: o.publisher },
           contactPoint: { '@type': 'ContactPoint', email: o.email, contactType: 'customer support', availableLanguage: ['fr'] },
         },

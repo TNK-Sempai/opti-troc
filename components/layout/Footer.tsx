@@ -4,6 +4,7 @@ import { CONSENT_EVENT } from "@/lib/analytics";
 import { useId, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Facebook, Instagram, Linkedin } from "lucide-react";
 import {
   brandCopy,
   footerCopy,
@@ -28,7 +29,11 @@ function useIsAccordion() {
   );
 }
 
-const SOCIAL_KEYS = ["facebook", "instagram", "linkedin"] as const;
+/** Ordre d'affichage : LinkedIn, Instagram, Facebook. */
+const SOCIAL_KEYS = ["linkedin", "instagram", "facebook"] as const;
+
+/** Icônes simples, au trait, de la couleur du texte. */
+const SOCIAL_ICONS = { linkedin: Linkedin, instagram: Instagram, facebook: Facebook } as const;
 
 export default function Footer() {
   const isAccordion = useIsAccordion();
@@ -57,11 +62,21 @@ export default function Footer() {
             <p>{footerCopy.tagline}</p>
             {socials.length > 0 && (
               <nav className="ot-fx-soc" aria-label={footerCopy.socialLabel}>
-                {socials.map((key) => (
-                  <a key={key} href={SOCIAL_URLS[key]} target="_blank" rel="noopener noreferrer">
-                    {footerCopy.social[key]}
-                  </a>
-                ))}
+                {socials.map((key) => {
+                  const Icon = SOCIAL_ICONS[key];
+                  return (
+                    <a
+                      key={key}
+                      href={SOCIAL_URLS[key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={footerCopy.socialAria(footerCopy.social[key])}
+                    >
+                      <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+                      {footerCopy.social[key]}
+                    </a>
+                  );
+                })}
               </nav>
             )}
           </div>

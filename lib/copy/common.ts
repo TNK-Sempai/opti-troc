@@ -9,13 +9,14 @@ export interface CopyLink {
 }
 
 /**
- * Pages Opti-Troc sur les réseaux sociaux, en cours de création.
- * Une pilule ne s'affiche dans le pied de page que si son URL est renseignée.
+ * Comptes officiels d'Opti-Troc sur les réseaux sociaux : source unique
+ * (pied de page, données structurées sameAs). Ordre d'affichage : LinkedIn,
+ * Instagram, Facebook. Une URL vide masque le lien.
  */
-export const SOCIAL_URLS: Record<'facebook' | 'instagram' | 'linkedin', string> = {
-  facebook: '',
-  instagram: '',
-  linkedin: '',
+export const SOCIAL_URLS: Record<'linkedin' | 'instagram' | 'facebook', string> = {
+  linkedin: 'https://www.linkedin.com/company/opti-troc-com',
+  instagram: 'https://www.instagram.com/opti_troc/',
+  facebook: 'https://www.facebook.com/profile.php?id=61597302655078',
 }
 
 export const CONTACT_EMAIL = 'contact@opti-troc.com'
@@ -73,10 +74,12 @@ export const footerCopy = {
     "Marketplace B2B pour professionnels de l'optique. Achetez et vendez votre stock entre opticiens vérifiés.",
   socialLabel: 'Réseaux sociaux',
   social: {
-    facebook: 'Facebook',
-    instagram: 'Instagram',
     linkedin: 'LinkedIn',
+    instagram: 'Instagram',
+    facebook: 'Facebook',
   },
+  /** Nom accessible d'un lien de réseau social. */
+  socialAria: (network: string) => `Opti-Troc sur ${network}`,
   columns: [
     {
       title: 'Navigation',
