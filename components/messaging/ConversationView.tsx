@@ -245,6 +245,9 @@ export function ConversationView({
 
   // Chargement des messages et abonnement temps réel (inchangés).
   useEffect(() => {
+    // Remise à zéro voulue à chaque changement de conversation (règle
+    // ajoutée par eslint-plugin-react-hooks 7.1 avec Next.js 16.5).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setMessages([])
     setDetailsOpen(false)
